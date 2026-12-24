@@ -1,0 +1,1 @@
+"""CareerForge local job discovery."""
