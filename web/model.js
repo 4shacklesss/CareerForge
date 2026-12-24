@@ -50,7 +50,7 @@ const Forge = (() => {
     out.grad=raw.grad;
     for (const [key,r] of Object.entries(raw.records)) {
       if (!/^[a-z0-9_-]{1,50}:[1-9]\d{0,15}$/.test(key) || !obj(r) ||
-          !Object.hasOwn(tabs,r.status) || typeof r.date!=="string" ||
+          typeof r.status!=="string" || !Object.hasOwn(tabs,r.status) || typeof r.date!=="string" ||
           (r.status==="applied" ? (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
            !Number.isFinite(Date.parse(r.date)) || new Date(r.date).toISOString().slice(0,10)!==r.date) : r.date!=="") ||
           typeof r.resume!=="string" || r.resume.length>100 || typeof r.note!=="string" || r.note.length>1500)

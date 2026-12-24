@@ -62,7 +62,7 @@ test("corrupt, invalid date and prototype-shaped backups are rejected",()=>{
   fail({...blank,version:99});
   fail({...blank,grad:"winter"});
   fail({...blank,records:{constructor:{}}});
-  for(const patch of [{date:"2027-02-29"},{resume:[]},{status:"deleted"},{note:"x".repeat(1501)}]){
+  for(const patch of [{date:"2027-02-29"},{resume:[]},{status:"deleted"},{status:["saved"]},{note:"x".repeat(1501)}]){
     fail(Forge.update(blank,jobs[0].key,{status:"applied",...patch},today));
   }
 });
