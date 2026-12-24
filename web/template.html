@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>CareerForge · 求职工作台</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="bound bar">
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><path d="M10 29V12h21M10 21h14" stroke="#d8f699" stroke-width="4"/><path d="M28 23v9m-4.5-4.5h9" stroke="#fff" stroke-width="2.5"/></svg>CareerForge</div>
+  <nav id="nav" aria-label="求职视图"></nav>
+  <button id="settings" class="quiet">数据与备份</button>
+</div></header>
+<main class="bound">
+  <div class="heading"><div><div class="kicker">美国 · 2027 届　 /　 SWE</div><h1 id="heading">岗位发现</h1><div id="runinfo"></div></div>
+  <label>预计毕业时间<select id="grad"><option value="year">2027 年 · 月份待定</option><option value="spring">2027 年春季</option><option value="summer">2027 年夏季</option><option value="fall">2027 年秋季（12 月前）</option><option value="dec">2027 年 12 月</option></select></label>
+  </div>
+  <p id="memory" role="alert" hidden></p>
+  <div class="controls">
+    <div id="kinds" role="group" aria-label="招聘类型"></div>
+    <input id="search" type="search" aria-label="搜索岗位" placeholder="搜索公司、技术或城市">
+    <select id="area" aria-label="岗位方向"><option value="">全部方向</option><option value="backend">后端</option><option value="full">全栈</option><option value="ai">AI 应用</option><option value="data">数据 / ML</option></select>
+    <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
+  </div>
+  <div class="split">
+    <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span><select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="time">最近发现优先</option></select></div><div id="list"></div>
+    <label class="check" id="extras"><input type="checkbox" id="more">也显示研究生限定、来源暂未列出的岗位</label></section>
+    <aside id="detail" aria-label="岗位详情"></aside>
+  </div>
+  <footer>CareerForge · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
+</main>
+<dialog id="backup">
+  <div class="line"><h2>数据与备份</h2><button id="close" aria-label="关闭">关闭</button></div>
+  <p>标记、简历版本和备注保存在当前浏览器中。换目录、浏览器或设备前请导出，备份文件包含你的求职记录。</p>
+  <div class="tools"><button id="export">导出记录</button><button id="import">导入记录</button><input type="file" id="restore" accept=".json" hidden></div>
+  <p id="result" role="status"></p>
+  <h3>公开岗位来源</h3><p>以下为各公司 Greenhouse 招聘页。完整项目中的 Refresh.cmd 可尝试联网更新。刷新后重新打开岗位页即可。</p>
+  <div id="sources"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script id="feed" type="application/json"><!--CATALOG--></script>
+<script>/*LOGIC*/</script>
+<script>/*VIEW*/</script>
+</body>
+</html>
