@@ -157,8 +157,7 @@
       "location": "Los Angeles / New York / SF / Sunnyvale / Seattle",
       "kind": "grad",
       "areas": [
-        "backend",
-        "full"
+        "backend"
       ],
       "skills": [
         "Python",
@@ -166,10 +165,53 @@
         "Kotlin"
       ],
       "window": "summer",
-      "reason": "方向包括后端和全栈。熟悉 Python、Java 或 Kotlin 等一门面向对象语言。",
+      "reason": "可选后端方向。熟悉 Python、Java 或 Kotlin 等一门面向对象语言。",
       "check": "2026 秋至 2027 夏毕业。至少两次软件工程实习或同等实践，全职专业经验不超过两年。",
       "quote": "At least two previous software engineering internships or equivalent practical experience",
       "dateQuote": "graduating between Fall 2026 and Summer 2027"
+    },
+    {
+      "board": "verkada",
+      "id": 5210813007,
+      "title": "Backend Software Engineering Intern 2027",
+      "location": "San Mateo, CA",
+      "kind": "intern",
+      "areas": ["backend"],
+      "skills": ["Python", "Go", "AWS", "Docker", "Linux"],
+      "window": "student",
+      "reason": "用 Python 或 Go 设计和实现 API，涉及分布式系统和 Linux。",
+      "check": "要求相关专业本科或硕士在读，2028 年 6 月前毕业，已有开发和发布产品的实习经历。2027 年暑期须能到总部。",
+      "quote": "Prior internship experience developing and launching products",
+      "dateQuote": "graduating by June 2028",
+      "visaQuote": "We do sponsor and take over sponsorship of employment visas for this role."
+    },
+    {
+      "board": "doordashusa",
+      "id": 8171041,
+      "title": "Software Engineer, Intern (Summer 2027) - US",
+      "location": "New York / San Francisco / Sunnyvale / Los Angeles / Seattle",
+      "kind": "intern",
+      "areas": [],
+      "skills": ["Python", "Java", "Kotlin"],
+      "window": "fall",
+      "reason": "为期 12 周的软件工程实习，要求至少掌握一种面向对象语言。",
+      "check": "2027 秋至 2028 夏毕业，2027 年 5 或 6 月开始，须有美国工作许可。原文提到 F-1 使用 CPT 可参加，暂不支持 J-1。",
+      "quote": "graduating between Fall 2027 to Summer 2028",
+      "authQuote": "F-1 students are eligible if they are using Curricular Practical Training (CPT)."
+    },
+    {
+      "board": "doordashusa",
+      "id": 8263774,
+      "title": "Software Engineer, Intern - Labs (Summer 2027)",
+      "location": "San Francisco / Sunnyvale",
+      "kind": "intern",
+      "areas": ["ai", "data"],
+      "skills": ["Python", "Java"],
+      "window": "fall",
+      "reason": "自动配送方向，可关注感知、自动驾驶平台与云服务相关团队。",
+      "check": "2027 秋至 2028 夏毕业，须有美国工作许可。原文提到 F-1 使用 CPT 可参加，暂不支持 J-1 实习。",
+      "quote": "graduating between Fall 2027 to Summer 2028",
+      "authQuote": "F-1 students are eligible if they are using Curricular Practical Training (CPT)."
     }
   ]
 }

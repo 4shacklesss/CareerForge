@@ -1,0 +1,620 @@
+{
+  "jobs": [
+    {
+      "board": "gofundme",
+      "id": 8380406,
+      "title": "Software Engineer Intern, Summer 2027",
+      "location": "San Francisco, CA",
+      "kind": "intern",
+      "areas": [
+        "backend",
+        "full"
+      ],
+      "skills": [
+        "Python",
+        "Java",
+        "Spring Boot",
+        "React",
+        "TypeScript"
+      ],
+      "window": "recent",
+      "reason": "后端可用 Python、Java 或 Spring Boot。申请时选择方向，一次申请即可。",
+      "check": "接受在读或近期毕业的计算机本科生。6 月初到 8 月初，旧金山混合办公。",
+      "quote": "Are enrolled in or have recently completed a four-year Computer Science degree program",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-12-02",
+      "key": "gofundme:8380406",
+      "company": "GoFundMe",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/gofundme/jobs/8380406"
+    },
+    {
+      "board": "ziprecruiter",
+      "id": 8127108,
+      "title": "Software Engineer - New Grad",
+      "location": "Santa Monica, CA",
+      "kind": "grad",
+      "areas": [
+        "full",
+        "data"
+      ],
+      "skills": [
+        "Python",
+        "Java",
+        "React",
+        "Kubernetes"
+      ],
+      "window": "year",
+      "reason": "可选全栈、数据或机器学习方向。Python、Java 等语言掌握其一即可，React 是加分项。",
+      "check": "2027 年毕业的全日制相关专业学生。需实习或同等实践经验，混合办公。",
+      "quote": "with an expected graduation date in 2027",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-09-24",
+      "key": "ziprecruiter:8127108",
+      "company": "ZipRecruiter",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8127108"
+    },
+    {
+      "board": "authenticinsurance",
+      "id": 4114318009,
+      "title": "New Grad Software Engineer",
+      "location": "New York, New York, United States",
+      "kind": "grad",
+      "areas": [
+        "full",
+        "backend"
+      ],
+      "skills": [
+        "React",
+        "Python",
+        "FastAPI",
+        "PostgreSQL"
+      ],
+      "window": "spring",
+      "reason": "前端 React、后端 Python 与 FastAPI。个人 Web 项目和课程项目都可以用来说明经历。",
+      "check": "2027 年对应春季毕业窗口。需要在纽约现场工作，实习经验列为加分项。",
+      "quote": "Experience building web applications (personal projects, coursework, or internships)",
+      "dateQuote": "graduating Fall 2026/Spring 2027",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-02-16",
+      "key": "authenticinsurance:4114318009",
+      "company": "Authentic",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/authenticinsurance/jobs/4114318009"
+    },
+    {
+      "board": "verkada",
+      "id": 5280545007,
+      "title": "Backend Software Engineer - University Graduate 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "grad",
+      "areas": [
+        "backend"
+      ],
+      "skills": [
+        "Python",
+        "Go",
+        "Postgres",
+        "Redis",
+        "Kafka"
+      ],
+      "window": "year",
+      "reason": "使用 Python 或 Go 写 API。涉及 Postgres、Redis、消息队列和高并发系统。",
+      "check": "要求有开发并发布产品的实习经历，且每周五天到总部办公。未明确具体毕业月份。",
+      "quote": "Internship experience developing and launching products",
+      "visaQuote": "We do sponsor and take over sponsorship of employment visas for this role.",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-11-02",
+      "key": "verkada:5280545007",
+      "company": "Verkada",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5280545007"
+    },
+    {
+      "board": "c3ascend",
+      "id": 8739036002,
+      "title": "Software Engineer - Intern (Summer 2027)",
+      "location": "Redwood City, CA",
+      "kind": "intern",
+      "areas": [
+        "ai",
+        "full"
+      ],
+      "skills": [
+        "Java",
+        "JavaScript",
+        "Python"
+      ],
+      "window": "student",
+      "reason": "涉及企业 AI 应用开发。可查看核心平台和客户项目方向的区别。",
+      "check": "要求攻读计算机相关学士或硕士学位，关注面向对象、算法及性能优化。需核对在读时间。",
+      "quote": "Pursuing a Bachelor of Science or Master of Science in Computer Science, Computer Engineering, or related fields.",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-08-31",
+      "key": "c3ascend:8739036002",
+      "company": "C3 AI",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/c3ascend/jobs/8739036002"
+    },
+    {
+      "board": "ziprecruiter",
+      "id": 8180455,
+      "title": "Software Engineer - Intern",
+      "location": "Santa Monica, CA",
+      "kind": "intern",
+      "areas": [
+        "full",
+        "data"
+      ],
+      "skills": [
+        "Python",
+        "Java",
+        "React",
+        "Kubernetes"
+      ],
+      "window": "dec",
+      "reason": "12 到 16 周的暑期实习，可选全栈方向，涉及开发、测试和部署。",
+      "check": "预计 2027 年 12 月至 2028 年 11 月毕业，要求在读和实习或同等实践经历。",
+      "quote": "expected graduation date between December 2027 and November 2028",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-09-23",
+      "key": "ziprecruiter:8180455",
+      "company": "ZipRecruiter",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/ziprecruiter/jobs/8180455"
+    },
+    {
+      "board": "scaleai",
+      "id": 4730836005,
+      "title": "Software Engineer - New Grad",
+      "location": "San Francisco, CA",
+      "kind": "grad",
+      "areas": [
+        "full"
+      ],
+      "skills": [
+        "Python",
+        "React",
+        "TypeScript",
+        "MongoDB"
+      ],
+      "window": "spring",
+      "reason": "重视从全栈 Web 开发到 API 集成的产品经验，还希望能根据用户反馈迭代。",
+      "check": "毕业窗口为 2026 年秋季或 2027 年春季，要求产品或软件工程实习经历。",
+      "quote": "Previous Product/Software Engineering internship experience",
+      "dateQuote": "A graduation date in Fall 2026 or Spring 2027",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-09-04",
+      "key": "scaleai:4730836005",
+      "company": "Scale AI",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/scaleai/jobs/4730836005"
+    },
+    {
+      "board": "doordashusa",
+      "id": 8163709,
+      "title": "Software Engineer I, Entry-Level",
+      "location": "Los Angeles, CA; New York, NY; San Francisco, CA; Sunnyvale, CA; Seattle, WA",
+      "kind": "grad",
+      "areas": [
+        "backend"
+      ],
+      "skills": [
+        "Python",
+        "Java",
+        "Kotlin"
+      ],
+      "window": "summer",
+      "reason": "可选后端方向。熟悉 Python、Java 或 Kotlin 等一门面向对象语言。",
+      "check": "2026 秋至 2027 夏毕业。至少两次软件工程实习或同等实践，全职专业经验不超过两年。",
+      "quote": "At least two previous software engineering internships or equivalent practical experience",
+      "dateQuote": "graduating between Fall 2026 and Summer 2027",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-09-04",
+      "key": "doordashusa:8163709",
+      "company": "DoorDash",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/doordashusa/jobs/8163709"
+    },
+    {
+      "board": "verkada",
+      "id": 5210813007,
+      "title": "Backend Software Engineering Intern 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "intern",
+      "areas": [
+        "backend"
+      ],
+      "skills": [
+        "Python",
+        "Go",
+        "AWS",
+        "Docker",
+        "Linux"
+      ],
+      "window": "student",
+      "reason": "用 Python 或 Go 设计和实现 API，涉及分布式系统和 Linux。",
+      "check": "要求相关专业本科或硕士在读，2028 年 6 月前毕业，已有开发和发布产品的实习经历。2027 年暑期须能到总部。",
+      "quote": "Prior internship experience developing and launching products",
+      "dateQuote": "graduating by June 2028",
+      "visaQuote": "We do sponsor and take over sponsorship of employment visas for this role.",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-08-25",
+      "key": "verkada:5210813007",
+      "company": "Verkada",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5210813007"
+    },
+    {
+      "board": "doordashusa",
+      "id": 8171041,
+      "title": "Software Engineer, Intern (Summer 2027) - US",
+      "location": "New York, NY; San Francisco, CA; Sunnyvale, CA; Los Angeles, CA; Seattle, WA",
+      "kind": "intern",
+      "areas": [],
+      "skills": [
+        "Python",
+        "Java",
+        "Kotlin"
+      ],
+      "window": "fall",
+      "reason": "为期 12 周的软件工程实习，要求至少掌握一种面向对象语言。",
+      "check": "2027 秋至 2028 夏毕业，2027 年 5 或 6 月开始，须有美国工作许可。原文提到 F-1 使用 CPT 可参加，暂不支持 J-1。",
+      "quote": "graduating between Fall 2027 to Summer 2028",
+      "authQuote": "F-1 students are eligible if they are using Curricular Practical Training (CPT).",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-09-14",
+      "key": "doordashusa:8171041",
+      "company": "DoorDash",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/doordashusa/jobs/8171041"
+    },
+    {
+      "board": "doordashusa",
+      "id": 8263774,
+      "title": "Software Engineer, Intern - Labs (Summer 2027)",
+      "location": "San Francisco, CA",
+      "kind": "intern",
+      "areas": [
+        "ai",
+        "data"
+      ],
+      "skills": [
+        "Python",
+        "Java"
+      ],
+      "window": "fall",
+      "reason": "自动配送方向，可关注感知、自动驾驶平台与云服务相关团队。",
+      "check": "2027 秋至 2028 夏毕业，须有美国工作许可。原文提到 F-1 使用 CPT 可参加，暂不支持 J-1 实习。",
+      "quote": "graduating between Fall 2027 to Summer 2028",
+      "authQuote": "F-1 students are eligible if they are using Curricular Practical Training (CPT).",
+      "reviewed": "2026-12-23",
+      "changed": false,
+      "published": "2026-10-08",
+      "key": "doordashusa:8263774",
+      "company": "DoorDash",
+      "first": "2026-12-23",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/doordashusa/jobs/8263774"
+    },
+    {
+      "board": "gofundme",
+      "id": 8438752,
+      "title": "Machine Learning Engineer Intern, Summer 2027",
+      "location": "San Francisco, CA",
+      "kind": "intern",
+      "areas": [
+        "data"
+      ],
+      "skills": [
+        "AWS",
+        "Docker",
+        "Kubernetes"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "open to Masters or PhD students entering their final year of study",
+      "reviewed": null,
+      "higher": true,
+      "published": "2026-12-02",
+      "key": "gofundme:8438752",
+      "company": "GoFundMe",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/gofundme/jobs/8438752"
+    },
+    {
+      "board": "verkada",
+      "id": 5211595007,
+      "title": "Embedded Software Engineering Intern 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "intern",
+      "areas": [],
+      "skills": [
+        "Go",
+        "C++"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "graduating by June 2028 Internship experience developing and launching products Work experience",
+      "reviewed": null,
+      "higher": false,
+      "published": "2026-08-25",
+      "key": "verkada:5211595007",
+      "company": "Verkada",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5211595007"
+    },
+    {
+      "board": "verkada",
+      "id": 5298961007,
+      "title": "Embedded Software Engineer - University Graduate 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "grad",
+      "areas": [],
+      "skills": [
+        "Python",
+        "Go",
+        "C++"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "Graduating in Summer of 2027 or earlier Internship experience developing and launching",
+      "reviewed": null,
+      "higher": false,
+      "published": "2026-12-01",
+      "key": "verkada:5298961007",
+      "company": "Verkada",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5298961007"
+    },
+    {
+      "board": "verkada",
+      "id": 5210942007,
+      "title": "Frontend Software Engineering Intern 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "intern",
+      "areas": [],
+      "skills": [
+        "React",
+        "TypeScript",
+        "JavaScript"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "graduating by June 2028 Internship experience developing and launching products Experience building",
+      "reviewed": null,
+      "higher": false,
+      "published": "2026-08-25",
+      "key": "verkada:5210942007",
+      "company": "Verkada",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5210942007"
+    },
+    {
+      "board": "verkada",
+      "id": 5219131007,
+      "title": "Mobile Software Engineering Intern 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "intern",
+      "areas": [],
+      "skills": [],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "graduate date in early to mid 2028 Proficient understanding of Swift and",
+      "reviewed": null,
+      "higher": false,
+      "published": "2026-08-25",
+      "key": "verkada:5219131007",
+      "company": "Verkada",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5219131007"
+    },
+    {
+      "board": "verkada",
+      "id": 5213881007,
+      "title": "Security Software Engineering Intern 2027",
+      "location": "San Mateo, CA United States",
+      "kind": "intern",
+      "areas": [],
+      "skills": [
+        "Python",
+        "Go",
+        "Postgres",
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "Redis",
+        "Kafka"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "graduating by June 2028 Prior internship experience developing and launching products Familiar",
+      "reviewed": null,
+      "higher": false,
+      "published": "2026-08-25",
+      "key": "verkada:5213881007",
+      "company": "Verkada",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/verkada/jobs/5213881007"
+    },
+    {
+      "board": "scaleai",
+      "id": 4735665005,
+      "title": "Machine Learning Research Intern (Summer 2027)",
+      "location": "New York, NY; San Francisco, CA",
+      "kind": "intern",
+      "areas": [
+        "data"
+      ],
+      "skills": [
+        "Python",
+        "JavaScript"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "enrolled in a BS, MS or PhD program with a focus on",
+      "reviewed": null,
+      "higher": false,
+      "published": "2026-10-19",
+      "key": "scaleai:4735665005",
+      "company": "Scale AI",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/scaleai/jobs/4735665005"
+    },
+    {
+      "board": "doordashusa",
+      "id": 8204111,
+      "title": "Machine Learning Intern (Masters) - Summer 2027",
+      "location": "San Francisco, CA; Sunnyvale, CA ; New York City, NY; Seattle, WA",
+      "kind": "intern",
+      "areas": [
+        "data"
+      ],
+      "skills": [
+        "Python",
+        "Java",
+        "C++"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "(Masters)",
+      "reviewed": null,
+      "higher": true,
+      "published": "2026-09-23",
+      "key": "doordashusa:8204111",
+      "company": "DoorDash",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/doordashusa/jobs/8204111"
+    },
+    {
+      "board": "doordashusa",
+      "id": 8233953,
+      "title": "Machine Learning Intern (PhD) - Summer 2027",
+      "location": "San Francisco, CA; Sunnyvale, CA ; New York City, NY; Seattle, WA",
+      "kind": "intern",
+      "areas": [
+        "data"
+      ],
+      "skills": [
+        "Python",
+        "Java",
+        "C++"
+      ],
+      "window": "unknown",
+      "reason": "标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
+      "check": "请确认招聘年份、毕业窗口、工作地点与经验要求。",
+      "quote": "(PhD)",
+      "reviewed": null,
+      "higher": true,
+      "published": "2026-09-25",
+      "key": "doordashusa:8233953",
+      "company": "DoorDash",
+      "first": "2026-12-24T06:53:01+00:00",
+      "last": "2026-12-24T06:53:01+00:00",
+      "missing": null,
+      "url": "https://job-boards.greenhouse.io/doordashusa/jobs/8233953"
+    }
+  ],
+  "boards": {
+    "gofundme": "GoFundMe",
+    "ziprecruiter": "ZipRecruiter",
+    "authenticinsurance": "Authentic",
+    "verkada": "Verkada",
+    "c3ascend": "C3 AI",
+    "scaleai": "Scale AI",
+    "doordashusa": "DoorDash"
+  },
+  "syncs": {
+    "gofundme": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    },
+    "ziprecruiter": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    },
+    "authenticinsurance": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    },
+    "verkada": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    },
+    "c3ascend": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    },
+    "scaleai": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    },
+    "doordashusa": {
+      "checked": "2026-12-24T06:53:01+00:00",
+      "success": "2026-12-24T06:53:01+00:00",
+      "error": null
+    }
+  }
+}

@@ -1,0 +1,117 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from forge.catalog import connect, seed, snapshot, refresh, apply_board, extract, render, validate, BOARDS
+
+
+def post(pid=12, title="Backend Software Engineer Intern", where="San Francisco, CA", text="JavaScript and React; expected graduation 2027."):
+    return dict(id=pid,title=title,location={"name":where},content=text)
+
+
+def board(*jobs):
+    return {"jobs":list(jobs),"meta":{"total":len(jobs)}}
+
+
+class Catalog(unittest.TestCase):
+    def setUp(self):
+        self.db=connect(":memory:")
+        self.addCleanup(self.db.close)
+        seed(self.db)
+
+    def test_seed(self):
+        seed(self.db)
+        jobs=snapshot(self.db)["jobs"]
+        self.assertEqual(len(jobs),11)
+        self.assertEqual({j["board"] for j in jobs},set(BOARDS))
+        self.assertEqual(sum(bool(j.get("visaQuote")) for j in jobs),2)
+        self.assertTrue(all(j["url"].endswith(str(j["id"])) for j in jobs))
+
+    def test_complete_response_only(self):
+        for bad in [board(),{},dict(jobs=[post()],meta={"total":3}),board(post(),post(title="different")),board(post(pid=True))]:
+            with self.assertRaises(ValueError):
+                validate(bad)
+
+    def test_duplicate_is_idempotent(self):
+        data=board(post(),post())
+        for t in ["2026-12-24","2026-12-25"]:
+            apply_board(self.db,"scaleai",data,t)
+        js=[j for j in snapshot(self.db)["jobs"] if j["id"]==12]
+        self.assertEqual(len(js),1)
+        self.assertEqual(js[0]["first"],"2026-12-24")
+        self.assertEqual(js[0]["last"],"2026-12-25")
+        self.assertNotIn("Java",js[0]["skills"])
+        self.assertIn("JavaScript",js[0]["skills"])
+
+    def test_missing_never_erased(self):
+        original=snapshot(self.db)["jobs"][0]
+        apply_board(self.db,original["board"],board(post()),"2026-12-24")
+        seed(self.db)
+        self.assertEqual(snapshot(self.db)["jobs"][0]["missing"],"2026-12-24")
+        data=board(post(original["id"],original["title"],text=original["quote"]))
+        apply_board(self.db,original["board"],data,"2026-12-25")
+        current=snapshot(self.db)["jobs"][0]
+        self.assertIsNone(current["missing"])
+        self.assertFalse(current["changed"])
+
+    def test_lost_evidence_invalidates_old_advice(self):
+        v=next(j for j in snapshot(self.db)["jobs"] if j.get("visaQuote"))
+        data=board(post(v["id"],v["title"],text=v["quote"]))
+        apply_board(self.db,v["board"],data,"2026-12-25")
+        newer=next(j for j in snapshot(self.db)["jobs"] if j["id"]==v["id"])
+        self.assertTrue(newer["changed"])
+        self.assertFalse(newer.get("visaQuote"))
+        self.assertEqual(newer["window"],"unknown")
+
+    def test_network_failure_isolated(self):
+        def fetch(company):
+            if company=="gofundme":
+                raise TimeoutError("failure")
+            return board(post())
+        failed=refresh(self.db,["gofundme","scaleai"],fetch,"2026-12-25")
+        self.assertEqual(failed,{"gofundme":"TimeoutError"})
+        s=snapshot(self.db)
+        self.assertIsNone(s["jobs"][0]["missing"])
+        self.assertEqual(len(s["jobs"]),12)
+        self.assertEqual(s["syncs"]["scaleai"]["success"],"2026-12-25")
+
+    def test_rollback_bad_content(self):
+        before=snapshot(self.db)["jobs"]
+        data=board(post(),post(pid=14,text=222))
+        self.assertIn("verkada",refresh(self.db,["verkada"],lambda _:data))
+        self.assertEqual(before,snapshot(self.db)["jobs"])
+
+    def test_filters(self):
+        for p in [post(where="London, UK"),post(title="Senior Backend Software Engineer"),post(title="Marketing Intern")]:
+            self.assertIsNone(extract("scaleai",p,""))
+        self.assertEqual(extract("scaleai",post(title="Software Engineer I"),"")["kind"],"grad")
+
+    def test_graduate_degree_evidence(self):
+        self.assertTrue(extract("scaleai",post(title="Machine Learning Intern (PhD)"),"")["higher"])
+        self.assertTrue(extract("scaleai",post(),"open to Masters or PhD students entering their final year of study")["higher"])
+        self.assertFalse(extract("scaleai",post(),"enrolled in a BS, MS or PhD program")["higher"])
+
+    def test_bundled_snapshot_does_not_resurrect_jobs_after_failure(self):
+        seed(self.db,include_snapshot=True)
+        data=snapshot(self.db)
+        self.assertEqual(len(data["jobs"]),20)
+        self.assertEqual(sum(bool(j.get("higher")) for j in data["jobs"]),3)
+        apply_board(self.db,"gofundme",board(post()),"2027-01-01")
+        seed(self.db,include_snapshot=True)
+        refresh(self.db,["gofundme"],lambda _:{},"2027-01-02")
+        current=snapshot(self.db)
+        self.assertEqual(current["syncs"]["gofundme"]["success"],"2027-01-01")
+        self.assertEqual(current["jobs"][0]["missing"],"2027-01-01")
+        self.assertEqual(len(current["jobs"]),21)
+
+    def test_payload_escaping(self):
+        data=snapshot(self.db)
+        data["jobs"][0]["title"]="</script><script>alert(1)</script>"
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp)/"preview.html"
+            render(data,target)
+            result=target.read_text(encoding="utf-8")
+            self.assertNotIn(data["jobs"][0]["title"],result)
+            encoded=result.split('id="feed" type="application/json">')[1].split("</script>")[0]
+            self.assertEqual(json.loads(encoded),data)
+            self.assertNotIn("/*VIEW*/",result)
