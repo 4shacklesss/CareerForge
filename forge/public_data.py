@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 
-from . import board_fields, directory, feeds, recovery, submission, technical
+from . import board_fields, directory, feeds, recovery, submission, technical, tracks
 
 
 COLUMNS={
@@ -38,7 +38,8 @@ MODE={"attendance","hybrid","onsite","remote","conflict"}
 JOB={
     **dict.fromkeys(("board title location reason check quote dateQuote experienceQuote roleQuote "
                      "visaQuote noSponsorQuote visaCaution authQuote ruleLimit sourceTitle sourceLocation").split(),str),
-    "id":"id","kind":{"intern","grad"},"areas":[{"ai","data","backend","full"}],"skills":[str],
+    "id":"id","kind":{"intern","grad"},"areas":[set(tracks.AREAS)],"skills":[str],
+    "areaEvidence":[{"area":set(tracks.AREAS),"kind":set(tracks.KINDS),"quote":str,"lead":str}],
     "window":{"recent","year","spring","summer","summerTerm","fallTerm","fall","dec","student","winter","unknown"},
     "reviewed":"day?","published":"day","changed":bool,"indexed":bool,"higher":bool,
     "dateConflict":bool,"visaConflict":[str],"fieldsChecked":bool,
@@ -64,6 +65,7 @@ OBJECT_FIELDS={
     "locationEvidence":("primary","office","source","quote")
 }
 ROW_FIELDS={
+    "areaEvidence":("area","kind","quote"),
     "technical":("kind","skills","quote"),"conditions":("type","quote"),"submission":("kind","quote"),
     "pay":("quote",),"workplace":("source","mode","quote"),"degree":("kind","quote","source"),
     "deadline":("source","quote"),
@@ -165,6 +167,11 @@ def posting(job,board,pid):
     for row in job.get("workplace",{}).get("evidence",[]):
         if row["source"]=="field":
             require(job.get("fieldsChecked") and board_fields.MODES.get(row["quote"].lower())==row["mode"],"workplace field")
+    areas=job.get("areaEvidence",[])
+    require(len({r["area"] for r in areas})==len(areas) and
+            all(len(row["quote"])<=tracks.MAX_QUOTE and
+                ("lead" not in row or row["kind"]=="option" and 0<len(row["lead"].strip())<=90)
+                for row in areas),"direction evidence")
     for row in job.get("technical",[]):
         if row.get("headingSource"):
             require(board.startswith(("lv-","xlv-")) and job.get("fieldsChecked") and row.get("heading"),"section title")

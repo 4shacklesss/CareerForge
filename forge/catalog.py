@@ -12,7 +12,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               technical, watchlist, worksites)
+               technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,10 +112,7 @@ def extract(board, p, text):
         end=text.find(". ",activity.end())
         role_quote=text[start:min(end+1 if end>=0 else len(text),activity.end()+100)].strip()
     kind = "intern" if p.get("internship") or re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
-    areas = [key for key, regex in [
-        ("backend", r"\bback[ -]?end\b"), ("full", r"\bfull[ -]?stack\b"),
-        ("ai", r"\b(?:AI|LLM|agentic)\b"), ("data",r"machine learning|big data"),
-    ] if re.search(regex,title,re.I)]
+    areas = tracks.titles(title)
     degree=education.classify(title,text)
     higher=bool(degree and degree["status"]=="advanced")
     # Preserve alternatives and preference labels. Starting at "graduate" can
@@ -141,6 +138,7 @@ def extract(board, p, text):
         job["quote"]=""
         job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
     technical.enrich(job,p,text)
+    tracks.enrich(job,p,text)
     conditions.enrich(job,text)
     board_fields.attach(job,p)
     closing.enrich(job,p,text)
@@ -196,6 +194,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                         job["locationEvidence"]=proof
                 education.enrich(job,text)
                 technical.enrich(job,p,text)
+                tracks.enrich(job,p,text)
                 conditions.enrich(job,text)
                 board_fields.attach(job,p)
                 closing.enrich(job,p,text)
@@ -208,6 +207,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     continue
             matched+=1
             if job.get("changed"):
+                job.pop("areaEvidence",None)
                 job.pop("locationEvidence",None)
                 job.pop("deadline",None)
                 job.pop("degree",None)
@@ -319,7 +319,7 @@ def snapshot(db, directory_enabled=True):
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
-                          "visaConflict","dateConflict","technical","locationEvidence","deadline","degree","boardPay",*conditions.FIELDS):
+                          "visaConflict","dateConflict","technical","areaEvidence","locationEvidence","deadline","degree","boardPay",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
