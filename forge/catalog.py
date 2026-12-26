@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
-from . import (__version__, changes, closing, conditions, directory, eligibility, reader,
+from . import (__version__, changes, closing, conditions, directory, education, eligibility, reader,
                technical, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
@@ -30,16 +30,14 @@ BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
                             r"(?:software|code|APIs?|applications?))\b", re.I)
 LEVEL = re.compile(r"\b(?:interns?|internships?|new grad\w*|university grad\w*|college grad\w*|early career|entry[ -]level|engineer I|graduate 2027)\b", re.I)
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
-ADVANCED = re.compile(r"\b(?:Ph\.?D\.?|doctorate|doctoral|master(?:['’]?s)?)\b",re.I)
-UNDERGRAD = re.compile(r"\b(?:BS|B\.S\.|BA|undergrad\w*|bachelor\w*)\b",re.I)
 
 
-def restriction(title,location):
+def restriction(title,location,degree=None):
     if not worksites.is_us(location):
         return "美国地点待核"
     if re.search(r"\bhigh school\b",title,re.I):
         return "高中生项目"
-    if ADVANCED.search(title) and not UNDERGRAD.search(title):
+    if (degree or {}).get("status")!="conflict" and education.title_kind(title)=="track":
         return "研究生岗位"
     if re.search(r"\bgrad(?:uation)? year:\s*(?:spring|summer|fall|winter)?\s*2028\b",title,re.I):
         return "限 2028 届"
@@ -118,16 +116,18 @@ def extract(board, p, text):
         ("backend", r"\bback[ -]?end\b"), ("full", r"\bfull[ -]?stack\b"),
         ("ai", r"\b(?:AI|LLM|agentic)\b"), ("data",r"machine learning|big data"),
     ] if re.search(regex,title,re.I)]
-    higher = (None if UNDERGRAD.search(title) else ADVANCED.search(title)) or re.search(
-        r"open to Masters or PhD students entering their final year of study",text,re.I)
+    degree=education.classify(title,text)
+    higher=bool(degree and degree["status"]=="advanced")
     # Preserve alternatives and preference labels. Starting at "graduate" can
     # accidentally omit "undergraduate or" and reverse the apparent meaning.
-    hint = higher or eligibility.EDUCATION.search(text)
+    hint=eligibility.EDUCATION.search(text)
     job=dict(board=board,id=p["id"],title=title,location=location,kind=kind,
                 areas=areas,skills=[],window="unknown",
                 reason="标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
                 check="请确认招聘年份、毕业窗口、工作地点与经验要求。",
-                quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
+                quote=hint.group(0).strip() if hint else "", reviewed=None, higher=higher)
+    if degree:
+        job["degree"]=degree
     facts=eligibility.extract(text)
     job.update(facts)
     if location_proof:
@@ -152,7 +152,7 @@ def is_target(board, post):
         return False
     job=extract(board,post,clean(post.get("content") or ""))
     return bool(job and not (job["higher"] or job.get("ruleLimit") or
-                             restriction(job["title"],job["location"])))
+                             restriction(job["title"],job["location"],job.get("degree"))))
 
 
 def apply_board(db, board, data, now, run=None, sites=SITES):
@@ -193,6 +193,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     job["location"]=place or "地点待核对"
                     if proof:
                         job["locationEvidence"]=proof
+                education.enrich(job,text)
                 technical.enrich(job,p,text)
                 conditions.enrich(job,text)
                 closing.enrich(job,p,text)
@@ -207,6 +208,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
             if job.get("changed"):
                 job.pop("locationEvidence",None)
                 job.pop("deadline",None)
+                job.pop("degree",None)
             # Keep legacy content digests stable while tracking structured
             # fields that can change independently of the location label.
             extra_changed=bool(previous and any(previous.get(k)!=job.get(k)
@@ -312,13 +314,16 @@ def snapshot(db, directory_enabled=True):
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
-                          "visaConflict","dateConflict","technical","locationEvidence","deadline",*conditions.FIELDS):
+                          "visaConflict","dateConflict","technical","locationEvidence","deadline","degree",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
                           reason="原文或职位标题有变化，已暂停使用旧判断。",
                           check="请重新查看公司招聘页。",quote="",dateQuote="",visaQuote="",authQuote="",higher=False)
-        record["limit"]=restriction(record["title"],record["location"]) or record.get("ruleLimit","")
+        degree=record.get("degree")
+        if degree and degree["status"] in ("advanced","conflict"):
+            record["higher"]=degree["status"]=="advanced"
+        record["limit"]=restriction(record["title"],record["location"],degree) or record.get("ruleLimit","")
         if b in automatic:
             record["discovered"]=True
         if custom.get(b) is False or (b in automatic and not directory_enabled):
