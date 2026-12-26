@@ -130,6 +130,10 @@ def inspect(board,site,batch):
         if job.get("changed"):
             changed+=1
             continue
+        if job.get("published"):
+            counts["published"]+=1
+            if job["published"]!=feeds.publication_day(post,site[0]):
+                issues.append(dict(id=pid,field="published"))
         for field,ok in evidence(job,post):
             counts[field]+=1
             if not ok:

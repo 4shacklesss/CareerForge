@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
                records, technical, tracks, watchlist, worksites)
-from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
+from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE_LIMIT = 64*1024*1024
@@ -217,14 +217,12 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
             # fields that can change independently of the location label.
             extra_changed=bool(previous and (board_fields.changed(previous,job) or
                 any(previous.get(k)!=job.get(k) for k in ("locationEvidence","deadline"))))
-            published = p.get("first_published")
-            if isinstance(published,str) and re.match(r"^\d{4}-\d\d-\d\d",published):
-                try:
-                    records.day(published[:10])
-                except ValueError:
-                    pass  # Discard an invalid optional date, never invent one.
-                else:
-                    job["published"] = published[:10]
+            published=publication_day(p,sites[board][0])
+            job.pop("published",None)
+            if published:
+                job["published"]=published
+                if previous and previous.get("published") and previous["published"]!=published:
+                    extra_changed=True
             payload=records.stored(job,board,pid)
             changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
                             missing.get(pid),baseline,extra_changed=extra_changed)

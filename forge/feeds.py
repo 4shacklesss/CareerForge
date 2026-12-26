@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
-from . import __version__, board_fields
+from . import __version__, board_fields, records
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORMS = {"gh":"Greenhouse","lv":"Lever","ash":"Ashby"}
@@ -138,19 +138,34 @@ def adapt(board, raw, sites=SITES):
         # Keep the stable body used for cross-version change detection.
         content = " ".join(body for _,body in sections if body)
         # createdAt is creation time, not necessarily a public release.
-        published = None
+        publication = {}
         internship = (cats.get("commitment") or "").lower()=="internship"
     else:
         location = _location(raw.get("location"),raw.get("secondaryLocations") or [])
         title = raw["title"]
         content = raw.get("descriptionPlain") or raw.get("descriptionHtml") or ""
-        published = raw.get("publishedAt")
+        # Ashby exposes its LAST publication time. Never treat it as a
+        # Greenhouse first_published value or a local discovery timestamp.
+        publication = {"publishedAt":raw.get("publishedAt")}
         internship = raw.get("employmentType")=="Intern"
     adapted=dict(id=pid,title=title,location={"name":location},content=content,
-                 first_published=published,internship=internship,boardFields=board_fields.read(provider,raw))
+                 internship=internship,boardFields=board_fields.read(provider,raw),**publication)
     if provider=="lv":
         adapted["sections"]=sections
     return adapted
+
+
+def publication_day(post,provider):
+    """Keep the calendar date of the provider field, not another date in the JD."""
+    key={"gh":"first_published","ash":"publishedAt"}.get(provider)
+    value=post.get(key) if key else None
+    if not isinstance(value,str):
+        return None
+    try:
+        records.stamp(value)
+    except ValueError:
+        return None
+    return value[:10]
 
 
 def download(board, read=get_json, sites=SITES):
