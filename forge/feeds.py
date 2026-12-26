@@ -8,6 +8,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
+from . import __version__
+
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORMS = {"gh":"Greenhouse","lv":"Lever","ash":"Ashby"}
 GUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
@@ -75,7 +77,8 @@ def get_json(url):
     u = urlsplit(url)
     if u.scheme!="https" or u.netloc not in allowed or not u.path.startswith(allowed[u.netloc]):
         raise ValueError("outside public job APIs")
-    req = Request(url, method="GET", headers={"Accept":"application/json","User-Agent":"CareerForge/0.8 public-jobs"})
+    req = Request(url, method="GET", headers={"Accept":"application/json",
+                                            "User-Agent":f"CareerForge/{__version__} public-jobs"})
     with build_opener(NoRedirect).open(req, timeout=22) as response:
         if response.status != 200:
             raise ValueError("partial response")

@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
-from . import changes, conditions, directory, eligibility, reader, technical, watchlist
+from . import __version__, changes, conditions, directory, eligibility, reader, technical, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -333,7 +333,8 @@ def document(data):
         return (ROOT/"web"/file).read_text(encoding="utf-8")
     encoded = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     vocabulary=json.dumps(technical.TECHNOLOGIES,separators=(",",":")).replace("<",r"\u003c")
-    doc = (read("template.html").replace("/*STYLE*/",read("style.css"))
+    doc = (read("template.html").replace("<!--VERSION-->",__version__)
+           .replace("/*STYLE*/",read("style.css"))
            .replace("/*MATCH*/",read("match.js").replace("/*VOCAB*/{}",vocabulary))
            .replace("/*LOGIC*/",read("model.js")).replace("/*PROFILE*/",read("profile.js"))
            .replace("/*READER*/",read("reader.js").replace("/*PDFJS*/null",reader.bundle()))
