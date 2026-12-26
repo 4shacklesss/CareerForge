@@ -21,7 +21,7 @@ class DailyTests(unittest.TestCase):
         return board(post(pid=12288))
 
     def run_at(self,t):
-        return build(self.folder,"daily",now=t,boards=["gofundme"],loader=self.fetch)
+        return build(self.folder,"daily",now=t,boards=["gofundme"],loader=self.fetch,include_directory=False)
 
     def test_clock_same_day_and_next_day_after_restart(self):
         self.run_at(self.day-timedelta(seconds=1))
@@ -44,7 +44,7 @@ class DailyTests(unittest.TestCase):
 
     def test_interrupted_batch_retries_and_keeps_history(self):
         with self.assertRaises(KeyboardInterrupt):
-            build(self.folder,"daily",now=self.day,boards=["stripe"],loader=lambda _:board(post()),
+            build(self.folder,"daily",now=self.day,boards=["stripe"],loader=lambda _:board(post()),include_directory=False,
                   progress=lambda *args: (_ for _ in ()).throw(KeyboardInterrupt()))
         self.run_at(self.day)
         self.assertEqual(self.calls,["gofundme"])
@@ -101,15 +101,15 @@ class DailyTests(unittest.TestCase):
             finished.append(key)
             raise KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
-            build(self.folder,"daily",now=self.day,boards=keys,loader=self.fetch,progress=stop_after_one)
+            build(self.folder,"daily",now=self.day,boards=keys,loader=self.fetch,progress=stop_after_one,include_directory=False)
         self.calls.clear()
-        build(self.folder,"daily",now=self.day,boards=keys,loader=self.fetch)
+        build(self.folder,"daily",now=self.day,boards=keys,loader=self.fetch,include_directory=False)
         self.assertCountEqual(self.calls,[key for key in keys if key not in finished])
         db=connect(self.folder/".local/jobs.sqlite")
         self.addCleanup(db.close)
         self.assertEqual(snapshot(db)["reports"][0]["success"],3)
         self.calls.clear()
-        build(self.folder,"daily",now=self.day+timedelta(days=1),boards=keys,loader=self.fetch)
+        build(self.folder,"daily",now=self.day+timedelta(days=1),boards=keys,loader=self.fetch,include_directory=False)
         self.assertCountEqual(self.calls,keys)
 
     def test_starter_roundtrip_on_fresh_checkout_only(self):

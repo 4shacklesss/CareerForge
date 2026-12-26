@@ -3,7 +3,8 @@ const Forge = (() => {
   const matcher=typeof module!=="undefined"?require("./match.js"):Matching;
   const tabs = {new: "发现", saved: "待投", applied: "已投", later: "暂缓"};
   const periods = ["year","spring","summer","fall","dec"];
-  const windows = {spring:["spring"],summer:["spring","summer"],fall:["fall","dec"],fallTerm:["fall"],dec:["dec"]};
+  const windows = {spring:["spring"],summer:["spring","summer"],summerTerm:["summer"],
+                   fall:["fall","dec"],fallTerm:["fall"],dec:["dec"]};
   const blank = () => ({version:1,grad:"year",records:{},visits:{},remember:true});
   const validKey = key=>/^[a-z0-9_.-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key);
   function visit(state,key,time=Date.now()){
@@ -27,6 +28,7 @@ const Forge = (() => {
     if (j.window === "student") return [1,"需核对在读时间"];
     if (j.window === "winter") return [2,"需核对冬季学期"];
     if (j.window === "fallTerm" && grad === "dec") return [2,"需核对秋季学期"];
+    if (j.window === "summerTerm" && grad === "spring") return [2,"需核对夏季学期"];
     const valid = windows[j.window];
     if (!valid) return [3,"毕业要求待核"];
     if (grad === "year") return [2,"需核对毕业季"];
@@ -35,7 +37,8 @@ const Forge = (() => {
   function filter(jobs, state, f, match=()=>({rank:4,entries:[],overlap:[]})) {
     const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
-      if (f.platform && j.source!==f.platform) return false;
+      if (f.platform==="directory"&&!j.discovered) return false;
+      if (f.platform&&f.platform!=="directory"&&j.source!==f.platform) return false;
       if (f.keys ? !f.keys.has(j.key) : info(state,j.key).status !== f.tab) return false;
       if (!f.keys && f.tab==="new" && !f.more && (j.limit || j.higher || j.missing)) return false;
       if (f.kind && j.kind!==f.kind) return false;

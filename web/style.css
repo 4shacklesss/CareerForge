@@ -256,6 +256,13 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .expand{border-radius:10px;background:var(--soft);padding:10px 13px;font-size:13px}
 .expand summary{color:var(--green);font-weight:600;cursor:pointer}
 .expand p:last-child{margin-bottom:2px}
+.directoryInfo{margin-bottom:10px;background:var(--paper)}
+.directoryCheck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.directoryCheck small{grid-column:1/-1;font-size:12px}
+.directoryCheck span{text-align:right;font-size:12px;color:var(--green)}
+#directoryChecks{max-height:220px;overflow:auto;padding-right:6px}
+#showDiscovered{margin-top:10px;font-size:13px}
+.discoveryTag{display:block;margin-top:5px}
 #sources strong{overflow-wrap:anywhere;min-width:0}
 .pfoot{border-top:1px solid var(--line);padding-top:14px}
 #pstatus{font-size:13px;color:var(--muted);overflow-wrap:anywhere}

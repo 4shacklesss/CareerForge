@@ -28,7 +28,7 @@
     <div id="kinds" role="group" aria-label="招聘类型"></div>
     <input id="search" type="search" aria-label="搜索岗位" placeholder="搜索公司、技术或城市">
     <select id="area" aria-label="岗位方向"><option value="">全部方向</option><option value="backend">后端</option><option value="full">全栈</option><option value="ai">AI 应用</option><option value="data">数据 / ML</option></select>
-    <select id="platform" aria-label="招聘平台"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option></select>
+    <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
     <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
   </div>
   <div class="split">
@@ -106,10 +106,18 @@
   <p id="result" role="status"></p>
   <h3>公开岗位来源</h3><p>下方显示各招聘平台最近一次检查的结果。运行 Start.cmd 并保持窗口开启，每天本地时间 08:00 自动同步。Refresh.cmd 可随时手动刷新。更新后请重新载入页面。</p>
   <p id="coverage"></p>
+  <details class="expand directoryInfo">
+    <summary id="directoryTitle">自动发现招聘板</summary>
+    <p id="directoryState"></p>
+    <div id="directoryChecks"></div>
+    <button id="showDiscovered">查看自动发现的岗位</button>
+    <p>正式日报从随版本提供的公开目录试查新来源。首次接入的存量职位单独统计。只有招聘板标识时，请到官网核实公司名称。</p>
+    <p>在项目根目录创建空文件 Discovery.off 可暂停自动发现及其来源，原有记录保留。移走该文件后恢复。运行一次离线构建或刷新，再重新打开页面即可生效。</p>
+  </details>
   <details class="expand">
     <summary>添加想关注的公司</summary>
     <p>在完整项目中双击 EditSources.cmd，把 Greenhouse、Lever 或 Ashby 的公开招聘页或职位网址粘贴到 Watch.txt，每行一个，保存。下次同步自动去重和验证。移除一行可暂停该来源，历史岗位仍保留。</p>
-    <p>每天最多验证 5 个候选招聘板，首次失败 7 天后再试。已通过的来源每轮复查。单独的 HTML 只能查看最近快照。</p>
+    <p>手动添加的链接优先。每天共验证最多 5 个候选招聘板，自选来源首次失败 7 天后再试。已通过的来源每轮复查。单独的 HTML 只能查看最近快照。</p>
   </details>
   <p id="watchState"></p>
   <input id="findSource" type="search" aria-label="查找公司来源" placeholder="搜索公司、平台或更新失败"><div id="sources"></div>

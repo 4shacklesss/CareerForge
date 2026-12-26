@@ -19,6 +19,7 @@ __pycache__/
 *.rtf
 /private/
 /Watch.txt
+/Discovery.off
 *credentials*.json
 *token*.json
 node_modules/

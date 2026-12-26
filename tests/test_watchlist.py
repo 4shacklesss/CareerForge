@@ -30,7 +30,8 @@ class WatchlistTests(unittest.TestCase):
                 raise TimeoutError("offline fixture")
             return board(post(801))
         self.log.clear()
-        build(self.root,mode,boards=["gofundme"],loader=loader,now=self.day+timedelta(days=offset))
+        build(self.root,mode,boards=["gofundme"],loader=loader,now=self.day+timedelta(days=offset),
+              include_directory=False)
         return read_page(self.root)
 
     def test_only_public_ats_urls(self):

@@ -58,6 +58,16 @@ class EligibilityTests(unittest.TestCase):
         self.assertNotIn("ruleLimit",mixed)
         self.assertNotIn("window",mixed)
 
+    def test_summer_deadline_and_named_term_are_distinct(self):
+        for expression,kind in [("graduating by December 2026 or Summer 2027","summer"),
+                                ("graduating December 2026 or Summer 2027","summerTerm")]:
+            with self.subTest(expression=expression):
+                result=facts("Related degree, "+expression+" - Programming experience.")
+                self.assertEqual(result["window"],kind)
+                self.assertEqual(result["dateQuote"],expression)
+                self.assertEqual(facts("Preferred: "+expression),{})
+                self.assertEqual(facts(expression+" or later"),{})
+
     def test_education_snippets_keep_alternatives_and_preferences(self):
         for text in ["undergraduate or graduate degree", "undergraduate/graduate degree",
                      "We prefer: Currently pursuing a graduate degree (Master's or PhD)",

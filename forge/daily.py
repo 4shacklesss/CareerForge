@@ -5,11 +5,12 @@ import json
 import os
 import time
 
-from .catalog import ROOT, connect, render, seed, snapshot, refresh
-from . import watchlist
+from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target
+from . import directory, watchlist
 from .feeds import EMPLOYERS, check_id, SITES
 
-TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6,"volume_drops":3}
+TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6,
+        "volume_drops":3,"directory_checks":9}
 
 
 def initialize(db, starter=ROOT/"data/starter.json"):
@@ -31,9 +32,15 @@ def restore(db, starter):
         seed(db,include_snapshot=True)
         return
     data=json.loads(starter.read_text(encoding="utf8"))
+    data.setdefault("directory_checks",[])
+    sites=dict(SITES)
+    for row in data["directory_checks"]:
+        directory.validate_row(row)
+        if row[5]=="tracked":
+            sites[row[0]]=tuple(row[1:4])
     for b,pid,payload,*_ in data["listings"]:
         record=json.loads(payload)
-        if not check_id(SITES[b][0],pid) or record["board"]!=b or record["id"]!=pid:
+        if b not in sites or not check_id(sites[b][0],pid) or record["board"]!=b or record["id"]!=pid:
             raise ValueError("invalid release data")
     with db:
         data.setdefault("volume_drops",[])  # Pre-guard public snapshots.
@@ -45,6 +52,15 @@ def export_public(db, target):
     """Explicit release operation on a public-only catalog, never invoked on refresh."""
     if watchlist.status(db):
         raise ValueError("refusing to publish a personal watchlist")
+    allowed=directory.pool()
+    for row in db.execute("SELECT * FROM directory_checks"):
+        directory.validate_row(row)
+        if allowed.get(row[0])!=tuple(row[1:3]):
+            raise ValueError("refusing to publish an unknown directory source")
+    sources=SITES.keys()|directory.tracked(db).keys()
+    for table in ("listings","syncs","observations","events","checks","volume_drops"):
+        if any(b not in sources for (b,) in db.execute(f"SELECT DISTINCT board FROM {table}")):
+            raise ValueError("refusing to publish a non-public source")
     data={k:db.execute("SELECT * FROM "+k+" ORDER BY rowid").fetchall() for k in TABLES}
     target.write_text(json.dumps(data,ensure_ascii=False,indent=1)+"\n",encoding="utf8",newline="\n")
 
@@ -78,28 +94,45 @@ def due(db, now, hour):
         AND finished IS NOT NULL LIMIT 1""",(day,)).fetchone()
 
 
-def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, **kwargs):
+def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory=True, **kwargs):
     """Guard both the database and HTML. Daily checks do not fetch before the chosen hour."""
     local=folder/".local"
     local.mkdir(exist_ok=True)
     with exclusive(local/"update.lock"), closing(connect(local/"jobs.sqlite")) as db:
         initialize(db)
+        enabled=include_directory and not (folder/"Discovery.off").exists()
         page=folder/"CareerForge.html"
         marker=local/"pending-report"
         if mode=="daily" and not due(db,now or datetime.now(),hour):
             if not page.exists() or marker.exists():
-                render(snapshot(db),page)
+                render(snapshot(db,enabled),page)
                 marker.unlink(missing_ok=True)
             return 0
         summary_info=watchlist.configure(db,folder/"Watch.txt")
         errors={}
+        warning=""
         if mode in ("manual","daily"):
             marker.touch()
-            boards=[*boards,*watchlist.select(db,(now or datetime.now()).astimezone().date())]
+            today=(now or datetime.now()).astimezone().date()
+            personal=watchlist.select(db,today,directory.reserved(db,today))
+            prefetched={}
+            if mode=="daily" and enabled:
+                try:
+                    candidates=directory.pool()
+                except (OSError,ValueError,TypeError):
+                    warning="无法读取候选目录，本次仅检查已有来源。"
+                else:
+                    prefetched=directory.discover(db,today,candidates,is_target,
+                        loader=kwargs.get("loader"),progress=kwargs.get("progress"))
+            manual=watchlist.status(db)
+            tracked=[b for b in directory.tracked(db) if b not in manual] if enabled else []
+            boards=[*boards,*personal,*tracked]
             print(f"Reading {len(boards)} public job boards...",flush=True)
             errors=refresh(db,boards=boards,now=now.astimezone().isoformat() if now else None,
-                           trigger=mode,**kwargs)
-        data=snapshot(db)
+                           trigger=mode,prefetched=prefetched,**kwargs)
+        data=snapshot(db,enabled)
+        if warning:
+            data["discovery"]["warning"]=warning
         data["watchInfo"]=summary_info
         render(data,page)
         marker.unlink(missing_ok=True)

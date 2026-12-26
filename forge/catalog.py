@@ -10,7 +10,7 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import changes, eligibility, reader, technical, watchlist
+from . import changes, directory, eligibility, reader, technical, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +60,7 @@ def connect(path):
         board TEXT PRIMARY KEY, checked TEXT NOT NULL, successful TEXT, error TEXT)""")
     changes.install(db)
     watchlist.install(db)
+    directory.install(db)
     return db
 
 
@@ -143,6 +144,15 @@ def extract(board, p, text):
     return job
 
 
+def is_target(board, post):
+    """Use the same public screening rules to decide which trial boards to keep."""
+    if not ROLE.search(post["title"]):
+        return False
+    job=extract(board,post,clean(post.get("content") or ""))
+    return bool(job and not (job["higher"] or job.get("ruleLimit") or
+                             restriction(job["title"],job["location"])))
+
+
 def apply_board(db, board, data, now, run=None, sites=SITES):
     """Update one employer atomically. Missing from the feed does not mean closed."""
     posts = validate(data,sites[board][0])
@@ -205,12 +215,14 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
         db.execute("INSERT OR REPLACE INTO syncs VALUES(?,?,?,NULL)",(board,now,now))
 
 
-def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progress=None):
+def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progress=None, prefetched=None):
     """Commit per board, never hold a database lock while waiting for the network."""
     boards = list(dict.fromkeys(boards))
-    sites=watchlist.sites(db)
+    sites=directory.registry(db)
     if loader is None:
         loader=partial(fetch,sites=sites)
+    def load(board):
+        return prefetched[board] if prefetched and board in prefetched else loader(board)
     if not boards or not set(boards).issubset(sites):
         raise ValueError("empty or unknown employer")
     start = now or clock()
@@ -240,7 +252,7 @@ def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progr
         def submit():
             key=next(queue,None)
             if key is not None:
-                pending[pool.submit(loader,key)]=key
+                pending[pool.submit(load,key)]=key
         for _ in range(4):
             submit()
         while pending:
@@ -268,11 +280,13 @@ def clock():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def snapshot(db):
+def snapshot(db, directory_enabled=True):
     """Only public data is shipped. Preferences and application history stay in the browser."""
     jobs = []
-    sites=watchlist.sites(db)
+    sites=directory.registry(db)
     custom=watchlist.status(db)
+    discovery=directory.summary(db,directory_enabled)
+    automatic=set(discovery["tracked"])-custom.keys()
     withdrawn={(b,p):t for b,p,t in db.execute("SELECT board,post,withdrawn FROM observations WHERE withdrawn IS NOT NULL")}
     for b,pid,payload,first,last,missing in db.execute("SELECT * FROM listings ORDER BY rowid"):
         record = json.loads(payload)
@@ -286,7 +300,9 @@ def snapshot(db):
                           reason="原文或职位标题有变化，已暂停使用旧判断。",
                           check="请重新查看公司招聘页。",quote="",dateQuote="",visaQuote="",authQuote="",higher=False)
         record["limit"]=restriction(record["title"],record["location"]) or record.get("ruleLimit","")
-        if custom.get(b) is False:
+        if b in automatic:
+            record["discovered"]=True
+        if custom.get(b) is False or (b in automatic and not directory_enabled):
             record["paused"]=True
             record["limit"]="该来源已暂停"
         jobs.append(record)
@@ -295,7 +311,7 @@ def snapshot(db):
     audits=json.loads((ROOT/"docs/source-audit.json").read_text(encoding="utf8"))
     verified={v["board"]:dict(checked=v["checked"],count=v["count"]) for v in audits
               if v["board"] in EMPLOYERS and "error" not in v}
-    return dict(jobs=jobs,boards={k:s[2] for k,s in sites.items()},custom=custom,
+    return dict(jobs=jobs,boards={k:s[2] for k,s in sites.items()},custom=custom,discovery=discovery,
                 syncs=syncs,reports=changes.reports(db),verified=verified,
                 platforms={key:PLATFORMS[site[0]] for key,site in sites.items()})
 

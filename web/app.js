@@ -1,7 +1,8 @@
 "use strict";
 (() => {
   const $ = id=>document.getElementById(id);
-  const {jobs,boards,syncs,reports=[],platforms={},verified={},custom={},watchInfo={}}=JSON.parse($("feed").textContent);
+  const {jobs,boards,syncs,reports=[],platforms={},verified={},custom={},watchInfo={},discovery={}}=JSON.parse($("feed").textContent);
+  const automated=new Set((discovery.tracked||[]).filter(k=>!Object.hasOwn(custom,k)));
   const storageKey="careerforge:v1";
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
   const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
@@ -354,6 +355,8 @@
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
+    if(j.discovered)panel.append(el("small","discoveryTag","自动发现 · "+
+      (j.source==="Greenhouse"?"名称来自招聘方公开数据。":"显示招聘板标识，公司全名请核对官网。")));
     if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));
     if(j.paused) panel.append(el("p","notice","该招聘板已暂停同步，以下为历史资料。"));
     if(reports[0]?.drops?.[j.board]) panel.append(el("p","notice","该公司本轮返回的职位数骤降。已保留旧记录，请打开官网核对。"));
@@ -463,13 +466,42 @@
     group.append(fields,defaults,field("备注","note","area",1500));
     return {group,choose};
   }
+  function showDirectory(){
+    const checked=discovery.checked||0;
+    const active=discovery.enabled!==false;
+    const total=automated.size;
+    $("directoryTitle").textContent="自动发现 · "+(active?"已接入 "+total+" 个招聘板":"已暂停")+" · 已试查 "+checked+" 个";
+    $("directoryState").textContent=discovery.warning||(active?
+      "每日最多试查 "+(discovery.maxProbes||3)+" 个，累计最多接入 "+(discovery.maxTracked||40)+
+      " 个。有美国目标岗位才接入。这里显示最近 12 个入口的试查记录，日常更新结果见下方来源列表。":
+      "自动来源已暂停。已有岗位可以从包含受限记录的视图中找到。");
+    const states={tracked:"接入",checking:"本次未完成",empty:"无目标岗位",duplicate:"可能重复"};
+    const notes={network:"网络或接口异常",invalid:"响应未通过检查",limit:"接口限流"};
+    $("directoryChecks").replaceChildren();
+    for(const item of discovery.recent||[]){
+      const row=el("div","directoryCheck");
+      const state=states[item.result]||notes[item.note]||"未通过";
+      row.append(el("strong","",item.name),el("span","",state+(item.matches?" · "+item.matches+" 条符合初筛":"")),
+        el("small","",item.day+" · "+item.source+" · "+item.slug+(item.seen?" · "+item.seen+" 条原始职位":"")));
+      $("directoryChecks").append(row);
+    }
+    $("showDiscovered").hidden=!jobs.some(j=>j.discovered);
+    $("showDiscovered").onclick=()=>{
+      $("backup").close();clearFilters();selected="";f.tab="new";
+      f.platform=$("platform").value="directory";
+      if(!active)f.more=$("more").checked=true;
+      draw();
+    };
+  }
   function sources(){
     const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort();
-    const failed=Object.keys(syncs).filter(k=>syncs[k].error&&custom[k]!==false).length;
-    const base=Object.keys(boards).length-Object.keys(custom).length;
+    const paused=key=>custom[key]===false||(automated.has(key)&&discovery.enabled===false);
+    const failed=Object.keys(syncs).filter(k=>syncs[k].error&&!paused(k)).length;
+    const base=Object.keys(boards).length-Object.keys(custom).length-automated.size;
+    const found=discovery.enabled===false?0:[...automated].filter(k=>syncs[k]?.success).length;
     const active=Object.keys(custom).filter(k=>custom[k]);
     const passed=active.filter(k=>syncs[k]?.success).length;
-    $("runinfo").textContent=base+" 家内置公司"+(passed?" + "+passed+" 个自选招聘板":"")+"　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 个来源失败":"");
+    $("runinfo").textContent=base+" 家内置公司"+(found?" + "+found+" 个自动发现":"")+(passed?" + "+passed+" 个自选招聘板":"")+"　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 个来源失败":"");
     $("watchState").textContent=watchInfo.warning||("自选招聘板 · 已通过 "+passed+" 个，待验证 "+(active.length-passed)+" 个，已暂停 "+(Object.keys(custom).length-active.length)+" 个。"+
       (watchInfo.duplicates?"已跳过重复链接 "+watchInfo.duplicates+" 条。":"")+(watchInfo.rejected?"未识别 "+watchInfo.rejected+" 行，请核对 Watch.txt。":""));
     $("sources").replaceChildren();
@@ -480,13 +512,14 @@
     for(const [key,name] of Object.entries(boards).sort((a,b)=>a[1].localeCompare(b[1]))){
       const s=syncs[key];
       const line=el("div","line");
-      const status=custom[key]===false?"已暂停":s ? (s.error?(s.success?"更新失败，保留旧数据 · ":"首次验证失败 · ")+s.error:"最近成功 "+date(s.success)) : "尚未同步";
+      const status=paused(key)?"已暂停":s ? (s.error?(s.success?"更新失败，保留旧数据 · ":"首次验证失败 · ")+s.error:"最近成功 "+date(s.success)) : "尚未同步";
       const verifiedInfo=verified[key]?" · 验证时 "+verified[key].count+" 条":"";
-      const title=(Object.hasOwn(custom,key)?"自选 · ":"")+name+" · "+(platforms[key]||"Greenhouse");
+      const title=(Object.hasOwn(custom,key)?"自选 · ":automated.has(key)?"自动发现 · ":"")+name+" · "+(platforms[key]||"Greenhouse");
       if(term&&!(title+status).toLowerCase().includes(term)) continue;
       line.append(el("strong","",title),el("span","",status+verifiedInfo)); $("sources").append(line);
     }
   }
+  showDirectory();
   $("findSource").oninput=sources;
   for(const id of ["search","area","order","sponsor","more","platform","matchMode"]){
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };

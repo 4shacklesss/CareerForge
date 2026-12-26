@@ -1,0 +1,219 @@
+"""Public directory selection, targeted promotion and daily replay without a network."""
+from contextlib import closing
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+from forge import catalog, daily, directory, feeds, watchlist
+from test_catalog import board, post
+from test_feeds import uid
+from test_offline_flow import read_page
+
+
+def candidate(s):
+    return watchlist.key("gh",s)
+
+
+def candidates(*slugs):
+    return {candidate(s):("gh",s) for s in slugs}
+
+
+def public(name="Sample Tools",pid=10,**kw):
+    return board(dict(post(pid=pid,**kw),company_name=name))
+
+
+class DirectoryTests(unittest.TestCase):
+    def setUp(self):
+        root=TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.folder=Path(root.name)
+        self.now=datetime(2027,1,12,9)
+        self.day=self.now.date()
+        self.db=catalog.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.items=candidates("CampusJobs","OtherRoles","BadFeed","NextBoard","ExtraBoard")
+        self.calls=[]
+
+    def load(self,key):
+        self.calls.append(key)
+        if key==candidate("CampusJobs"):
+            return public()
+        if key==candidate("OtherRoles"):
+            return public("Other",title="Software Engineer Intern",where="London, UK")
+        if key==candidate("BadFeed"):
+            raise TimeoutError("This must not be written to a report")
+        if key=="gofundme":
+            return board(post(1000413))
+        return public("Extra",title="Technical Sales")
+
+    def trial(self,items=None,loader=None):
+        return directory.discover(self.db,self.day,items or self.items,catalog.is_target,loader or self.load)
+
+    def test_collect_discards_untrusted_status_duplicates_and_disallowed_locations(self):
+        good=dict(provider="greenhouse",slug="Mixed.Case",name="Key",status="ok")
+        rows=[good,good.copy()]
+        for item in [dict(provider="other"),dict(site="tenant"),dict(region="eu"),dict(status="dead"),
+                     dict(slug="github/path"),dict(slug="foo?api"),dict(slug="DooRDashUSA"),dict(name="GoFundMe"),
+                     dict(slug="Example",name="Blocked"),dict(slug="."),dict(slug="AA"),dict(slug="SalesDemo-us")]:
+            rows.append({**good,**item})
+        result=directory.collect(rows,["# no contact", "Greenhouse:example"])
+        self.assertEqual(result,[("gh","Mixed.Case")])
+        self.assertEqual(directory.collect(reversed(rows),["greenhouse:example"]),result)
+        verified=directory.pool()
+        self.assertGreater(len(verified),1000)
+        self.assertFalse(verified.keys() & feeds.SITES.keys())
+        self.assertEqual({p for p,_ in verified.values()},set(feeds.PLATFORMS))
+
+    def test_pool_rejects_unknown_hosts_and_duplicates(self):
+        f=self.folder/"directory.json"
+        for items in [[],[["gh","../x"]],[["gh","stripe"]],[["other","sample"]],
+                      [["lv","lower"],["lv","LOWER"]]]:
+            f.write_text(json.dumps(items),encoding="utf8")
+            with self.assertRaises(ValueError):
+                directory.pool(f)
+
+    def test_probe_limits_and_retry_cooldowns(self):
+        ready=self.trial()
+        self.assertEqual(list(ready),[candidate("CampusJobs")])
+        self.assertEqual(len(self.calls),3)
+        self.assertEqual(self.trial(),{})
+        self.assertEqual(len(self.calls),3)
+        state=directory.summary(self.db)
+        self.assertEqual(state["checked"],3)
+        self.assertNotIn("must not be written",str(state))
+        self.assertEqual({r["result"] for r in state["recent"]},{"tracked","empty","error"})
+        for days,slugs in [(1,[]),(14,["BadFeed"]),(45,["OtherRoles","BadFeed"])]:
+            group=candidates("CampusJobs","OtherRoles","BadFeed")
+            self.assertCountEqual(directory.select(self.db,group,self.day+timedelta(days=days)),
+                                  [candidate(s) for s in slugs])
+
+    def test_active_and_paused_personal_boards_take_priority_with_a_shared_limit(self):
+        path=self.folder/"Watch.txt"
+        links=["https://job-boards.greenhouse.io/"+n for n in
+               ["CampusJobs","ExampleOne","ExampleTwo","ExampleThree","ExampleFour"]]
+        path.write_text("\n".join(links),encoding="utf8")
+        watchlist.configure(self.db,path)
+        path.write_text("\n".join(links[1:]),encoding="utf8")
+        watchlist.configure(self.db,path)
+        self.assertEqual(len(watchlist.select(self.db,self.day)),4)
+        self.trial()
+        self.assertEqual(self.calls,[candidate("OtherRoles")])
+        path.write_text("\n".join(links+["https://job-boards.greenhouse.io/Added"]),encoding="utf8")
+        watchlist.configure(self.db,path)
+        reserved=directory.reserved(self.db,self.day)
+        self.assertEqual(len(watchlist.select(self.db,self.day,reserved)),4)
+        self.assertEqual(directory.select(self.db,self.items,self.day),[])
+
+    def test_inconsistent_or_existing_identity_and_invalid_feeds_are_not_adopted(self):
+        samples=[public(name="Stripe"),public(name="bad\nname"),board(post()),
+                 board(dict(post(),company_name="Example"),dict(post(13),company_name="Other")),
+                 board(),public(title="Software Engineer Intern (PhD)"),
+                 public(title="Software Engineer Intern",text="Must be graduating in 2028.")]
+        for i,data in enumerate(samples):
+            with self.subTest(i=i),closing(catalog.connect(":memory:")) as db:
+                got=directory.discover(db,self.day,candidates("NewExample"),catalog.is_target,lambda _:data)
+                self.assertFalse(got)
+                self.assertFalse(directory.tracked(db))
+
+    def test_rate_limits_stop_remaining_probes_and_interruptions_reserve_a_slot(self):
+        def quota(key):
+            raise HTTPError("https://example.test",429,"rate limited",None,None)
+        self.trial(loader=quota)
+        self.assertEqual(directory.reserved(self.db,self.day),1)
+        self.assertEqual(directory.summary(self.db)["recent"][0]["note"],"limit")
+        with self.assertRaises(KeyboardInterrupt):
+            self.trial(loader=lambda _:(_ for _ in ()).throw(KeyboardInterrupt()))
+        self.assertEqual(directory.reserved(self.db,self.day),2)
+        self.assertEqual(len(directory.select(self.db,self.items,self.day)),1)
+
+    def test_lever_probe_honors_request_cap(self):
+        name="auditCampus"
+        b=watchlist.key("lv",name)
+        data={b:("lv",name,name)}
+        counter=[]
+        def batch(url):
+            counter.append(url)
+            return [dict(id=uid(i),text="Software Engineer Intern",hostedUrl=feeds.job_url(b,uid(i),data))
+                    for i in range(100*len(counter),100*len(counter)+100)]
+        with patch("forge.feeds.get_json",side_effect=batch),self.assertRaisesRegex(ValueError,"request cap"):
+            directory.read_board(b,data)
+        self.assertEqual(len(counter),4)
+        self.assertTrue(all(url.startswith("https://api.lever.co/v0/postings/auditCampus?") for url in counter))
+
+    def test_adoption_limit_duplicate_names_and_failed_maintenance(self):
+        with patch.object(directory,"TRACK_LIMIT",1):
+            self.trial()
+            self.assertEqual(len(self.calls),1)
+        self.assertEqual(self.trial(candidates("AnotherSlug"),lambda _:public()),{})
+        self.assertEqual(directory.summary(self.db)["recent"][0]["result"],"duplicate")
+        key=candidate("CampusJobs")
+        catalog.refresh(self.db,[key],loader=self.load,now=self.now.isoformat())
+        catalog.refresh(self.db,[key],loader=lambda _:board(),now=(self.now+timedelta(days=1)).isoformat())
+        job=catalog.snapshot(self.db)["jobs"][0]
+        self.assertIsNone(job["missing"])
+        self.assertTrue(job["discovered"])
+
+    def test_daily_promotes_a_target_once_with_baseline_and_respects_pause(self):
+        # Use a clean database to keep this test independent of the shipped starter day.
+        local=self.folder/".local"
+        local.mkdir()
+        with closing(catalog.connect(local/"jobs.sqlite")) as db:
+            catalog.seed(db)
+        def run(mode="daily",offset=0):
+            with patch.object(directory,"pool",return_value=self.items):
+                self.assertEqual(daily.build(self.folder,mode,now=self.now+timedelta(days=offset),
+                                             boards=["gofundme"],loader=self.load),0)
+            return read_page(self.folder)
+        run("offline")
+        self.assertFalse(self.calls)
+        run("manual")
+        self.assertEqual(self.calls,["gofundme"])
+        self.calls.clear()
+        data=run()
+        key=candidate("CampusJobs")
+        ref=key+":10"
+        job=next(j for j in data["jobs"] if j["key"]==ref)
+        self.assertEqual((job["company"],job["url"]),("Sample Tools","https://job-boards.greenhouse.io/CampusJobs/jobs/10"))
+        self.assertEqual(self.calls.count(key),1)
+        self.assertIn(ref,data["reports"][0]["events"]["baseline"])
+        self.assertNotIn(ref,data["reports"][0]["events"].get("new",[]))
+        self.assertEqual(data["reports"][0]["expected"],2)
+        self.calls.clear()
+        run()
+        self.assertFalse(self.calls)
+        (self.folder/"Discovery.off").touch()
+        paused=run(offset=1)
+        self.assertEqual(self.calls,["gofundme"])
+        self.assertFalse(paused["discovery"]["enabled"])
+        self.assertTrue(next(j for j in paused["jobs"] if j["key"]==ref)["paused"])
+        (self.folder/"Discovery.off").unlink()
+        self.calls.clear()
+        run("manual",offset=2)
+        self.assertCountEqual(self.calls,["gofundme",key])
+
+    def test_export_is_public_only_and_provider_case_is_restored(self):
+        self.trial()
+        key=candidate("CampusJobs")
+        catalog.refresh(self.db,[key],loader=self.load,now=self.now.isoformat())
+        target=self.folder/"starter.json"
+        with self.assertRaises(ValueError):
+            daily.export_public(self.db,target)
+        with patch.object(directory,"pool",return_value=self.items):
+            daily.export_public(self.db,target)
+        with closing(catalog.connect(":memory:")) as restored:
+            daily.restore(restored,target)
+            self.assertEqual(catalog.snapshot(restored),catalog.snapshot(self.db))
+        self.db.execute("INSERT INTO syncs VALUES ('unknown', '2027-01-05', NULL, NULL)")
+        with patch.object(directory,"pool",return_value=self.items),self.assertRaises(ValueError):
+            daily.export_public(self.db,target)
+
+    def test_directory_unavailable_does_not_prevent_a_daily_scan(self):
+        with patch.object(directory,"pool",side_effect=OSError()):
+            daily.build(self.folder,"daily",now=self.now,boards=["gofundme"],loader=self.load)
+        data=read_page(self.folder)
+        self.assertIn("无法读取",data["discovery"]["warning"])
+        self.assertIn("gofundme",self.calls)

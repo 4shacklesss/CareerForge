@@ -93,11 +93,11 @@ def sites(db):
     return registry
 
 
-def select(db,today):
+def select(db,today,reserved=0):
     """Always refresh successful boards. Probe up to five new or failed boards per local day."""
     day=today.isoformat()
     retry=(today-timedelta(days=7)).isoformat()
-    left=BUDGET-db.execute("SELECT count(*) FROM watch_sources WHERE probe_day=?",(day,)).fetchone()[0]
+    left=BUDGET-reserved-db.execute("SELECT count(*) FROM watch_sources WHERE probe_day=?",(day,)).fetchone()[0]
     rows=db.execute("""SELECT w.board,w.probe_day,s.successful,s.checked FROM watch_sources w
                       LEFT JOIN syncs s ON s.board=w.board WHERE w.active=1
                       ORDER BY w.probe_day,w.rowid""").fetchall()

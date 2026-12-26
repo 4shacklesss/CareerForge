@@ -44,14 +44,14 @@ class OfflineFlow(unittest.TestCase):
                 else:
                     data={"jobs":[dict(ash(7),jobUrl=job_url(key,uid(7)))]}
                 return download(key,lambda _:data)
-            self.assertEqual(build(root,"daily",now=day,loader=public_double),0)
+            self.assertEqual(build(root,"daily",now=day,loader=public_double,include_directory=False),0)
             data=read_page(root)
             self.assertEqual(data["reports"][0]["success"],len(SITES))
             self.assertEqual(data["reports"][0]["duplicates"],sum(v[0]=="gh" for v in SITES.values()))
             self.assertEqual(Counter(calls),Counter(SITES.keys()))
             self.assertEqual({j["source"] for j in data["jobs"]},{"Greenhouse","Lever","Ashby"})
             self.assertEqual(len(data["jobs"]),len({j["key"] for j in data["jobs"]}))
-            build(root,"daily",now=day,loader=public_double)
+            build(root,"daily",now=day,loader=public_double,include_directory=False)
             self.assertEqual(len(calls),len(SITES))
             def next_day(key):
                 if key=="lv-palantir":
@@ -59,13 +59,13 @@ class OfflineFlow(unittest.TestCase):
                 if key=="stripe":
                     return board(post(222222212))
                 return public_double(key)
-            self.assertEqual(build(root,"daily",now=day+timedelta(days=1),loader=next_day),1)
+            self.assertEqual(build(root,"daily",now=day+timedelta(days=1),loader=next_day,include_directory=False),1)
             partial=read_page(root)
             self.assertEqual(partial["reports"][0]["failed"],1)
             self.assertIn("stripe:222222212",partial["reports"][0]["events"]["new"])
             current=next(j for j in partial["jobs"] if j["key"]=="lv-palantir:"+uid(7))
             self.assertIsNone(current["missing"])
-            self.assertEqual(build(root,"daily",now=day+timedelta(days=2),loader=public_double),0)
+            self.assertEqual(build(root,"daily",now=day+timedelta(days=2),loader=public_double,include_directory=False),0)
             final=read_page(root)
             self.assertEqual(final["reports"][0]["failed"],0)
             self.assertIn("stripe:222222211",final["reports"][0]["events"]["returned"])

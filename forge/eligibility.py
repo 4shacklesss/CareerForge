@@ -12,6 +12,8 @@ DATE_RULES = (
     ("year", "", r"must be (?:planning on )?graduating in 2027(?=\.|$)"),
     ("spring", "", START+r" in (?:fall|december) 2026 or spring 2027"),
     ("summer", "", r"graduating in summer (?:of )?2027 or earlier"),
+    ("summer", "", r"graduating by december 2026 or summer 2027"),
+    ("summerTerm", "", r"graduating (?:in )?december 2026 or summer 2027"),
     ("fallTerm", "", START+r" in fall 2027 or spring 2028"),
     ("fall", "", START+r" between (?:fall|september) 2027 (?:and|to|[-–]) (?:summer|july) 2028"),
     ("dec", "", START+r" in december 2027 or spring 2028"),

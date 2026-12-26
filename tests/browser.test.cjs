@@ -48,6 +48,10 @@ test("graduation evidence, hard exclusions and sponsor statements stay independe
   assert.equal(Forge.fit(j,"fall")[0],0);
   assert.equal(Forge.fit(j,"dec")[0],2);
   assert.equal(Forge.fit({...j,window:"winter"},"dec")[0],2);
+  assert.equal(Forge.fit({...j,window:"summer"},"spring")[0],0);
+  assert.equal(Forge.fit({...j,window:"summerTerm"},"spring")[0],2);
+  assert.equal(Forge.fit({...j,window:"summerTerm"},"summer")[0],0);
+  assert.equal(Forge.fit({...j,window:"summerTerm"},"fall")[0],5);
   const limited={...j,key:"stripe:18",limit:"限 2028 届",dateQuote:"Must be graduating in 2028."};
   assert.equal(Forge.filter([j,limited],blank,opt).length,1);
   assert.equal(Forge.filter([j,limited],blank,{...opt,more:true}).length,2);
@@ -593,4 +597,29 @@ test("watchlist distinguishes candidates and paused boards from verified sources
   assert.match(ui.watchState.textContent,/未识别 2 行/);
   const state=Forge.visit(Forge.blank(),"xgh-demo.co:777",999);
   assert.equal(Forge.read(JSON.stringify(state)).visits["xgh-demo.co:777"],999);
+});
+test("directory probes, adopted boards and built-ins have separate counts and filters",()=>{
+  const found=sampleJD({discovered:true,board:"xgh-discovered",key:"xgh-discovered:12345",id:12345,
+    company:"Campus",source:"Greenhouse",url:"https://job-boards.greenhouse.io/discovered/jobs/12345"});
+  const feed={jobs:[jobs[1],found],boards:{[jobs[1].board]:jobs[1].company,"xgh-discovered":"Campus"},
+    platforms:{"xgh-discovered":"Greenhouse"},syncs:{"xgh-discovered":{success:"2027-01-10"}},
+    discovery:{enabled:true,checked:2,tracked:[found.board],recent:[
+      {name:"Campus",slug:"Discovered",source:"Greenhouse",day:"2027-01-10",seen:50,matches:1,result:"tracked"},
+      {name:"Unknown",slug:"other",source:"Lever",day:"2027-01-10",result:"error",note:"limit"}]}};
+  const ui=mount(new Map(),false,feed);
+  assert.match(ui.runinfo.textContent,/1 家内置公司 \+ 1 个自动发现/);
+  assert.match(ui.directoryTitle.textContent,/已接入 1 个招聘板 · 已试查 2 个/);
+  assert.ok(ui.directoryChecks.all().some(n=>n.textContent.includes("接口限流")));
+  ui.showDiscovered.click();
+  assert.equal(ui.list.children.length,1);
+  assert.equal(ui.detail.all().find(n=>n.tag==="a").href,found.url);
+  assert.ok(ui.detail.all().some(n=>n.textContent.includes("名称来自招聘方")));
+  write(ui.platform,"Lever");assert.equal(ui.detail.hidden,true);
+  const paused=mount(new Map(),false,{...feed,discovery:{...feed.discovery,enabled:false},
+    jobs:[{...found,paused:true,limit:"该来源已暂停"}]});
+  assert.match(paused.directoryTitle.textContent,/已暂停/);
+  assert.equal(paused.detail.hidden,true);
+  paused.showDiscovered.click();
+  assert.equal(paused.detail.hidden,false);
+  assert.ok(paused.detail.all().some(n=>n.textContent.includes("历史资料")));
 });
