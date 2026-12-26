@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id=>document.getElementById(id);
-  const {jobs,boards,syncs,reports=[],platforms={},verified={}}=JSON.parse($("feed").textContent);
+  const {jobs,boards,syncs,reports=[],platforms={},verified={},custom={},watchInfo={}}=JSON.parse($("feed").textContent);
   const storageKey="careerforge:v1";
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
   const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
@@ -98,7 +98,7 @@
     const groups=Forge.changes(daily,jobs);
     const previous=daily.day!==today();
     $("syncinfo").textContent=(daily.end ? "已完成" : "同步中断")+" · 成功 "+daily.success+"/"+daily.expected+
-      " 家 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 家失败":"");
+      " 个招聘板 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 个失败":"");
     $("changes").replaceChildren();
     for(const [key,label] of Object.entries(labels)){
       const tile=btn("","metric",()=>{
@@ -224,6 +224,7 @@
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"关键词初筛"));
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
     if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));
+    if(j.paused) panel.append(el("p","notice","该招聘板已暂停同步，以下为历史资料。"));
     if(j.withdrawn) panel.append(el("p","notice","自 "+date(j.missing)+" 起，多次完整同步未列出该岗位。保留历史，是否关闭以公司为准。"));
     else if(j.missing||syncs[j.board]?.error) panel.append(el("p","notice",j.missing?"最近成功获取的列表中未找到该岗位，以下为历史资料。":"该公司最近一次更新失败，正在使用上次快照。"));
     const action=el("div","actions");
@@ -331,8 +332,13 @@
   }
   function sources(){
     const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort();
-    const failed=Object.values(syncs).filter(s=>s.error).length;
-    $("runinfo").textContent=Object.keys(boards).length+" 家已接入　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 家更新失败":"");
+    const failed=Object.keys(syncs).filter(k=>syncs[k].error&&custom[k]!==false).length;
+    const base=Object.keys(boards).length-Object.keys(custom).length;
+    const active=Object.keys(custom).filter(k=>custom[k]);
+    const passed=active.filter(k=>syncs[k]?.success).length;
+    $("runinfo").textContent=base+" 家内置公司"+(passed?" + "+passed+" 个自选招聘板":"")+"　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 个来源失败":"");
+    $("watchState").textContent=watchInfo.warning||("自选招聘板 · 已通过 "+passed+" 个，待验证 "+(active.length-passed)+" 个，已暂停 "+(Object.keys(custom).length-active.length)+" 个。"+
+      (watchInfo.duplicates?"已跳过重复链接 "+watchInfo.duplicates+" 条。":"")+(watchInfo.rejected?"未识别 "+watchInfo.rejected+" 行，请核对 Watch.txt。":""));
     $("sources").replaceChildren();
     const verifiedRows=Object.values(verified);
     $("coverage").textContent=verifiedRows.length?
@@ -341,9 +347,9 @@
     for(const [key,name] of Object.entries(boards).sort((a,b)=>a[1].localeCompare(b[1]))){
       const s=syncs[key];
       const line=el("div","line");
-      const status=s ? (s.error?"更新失败，保留旧数据 · "+s.error:"最近成功 "+date(s.success)) : "尚未同步";
+      const status=custom[key]===false?"已暂停":s ? (s.error?(s.success?"更新失败，保留旧数据 · ":"首次验证失败 · ")+s.error:"最近成功 "+date(s.success)) : "尚未同步";
       const verifiedInfo=verified[key]?" · 验证时 "+verified[key].count+" 条":"";
-      const title=name+" · "+(platforms[key]||"Greenhouse");
+      const title=(Object.hasOwn(custom,key)?"自选 · ":"")+name+" · "+(platforms[key]||"Greenhouse");
       if(term&&!(title+status).toLowerCase().includes(term)) continue;
       line.append(el("strong","",title),el("span","",status+verifiedInfo)); $("sources").append(line);
     }

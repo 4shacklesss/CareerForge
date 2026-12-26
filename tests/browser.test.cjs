@@ -349,3 +349,17 @@ test("unavailable storage allows portable export, failed imports and unadded fil
   await ui.exportProfile.click();
   assert.equal(JSON.parse(await ui.blob.text()).name,"Draft");
 });
+
+test("watchlist distinguishes candidates and paused boards from verified sources",()=>{
+  const ui=mount(new Map(),false,{
+    boards:{a:"Built-in","xgh-demo.co":"Demo",b:"Failed",c:"Paused"},
+    jobs:[],custom:{"xgh-demo.co":true,b:true,c:false},
+    syncs:{"xgh-demo.co":{success:"2027-01-02"},b:{error:"TimeoutError"},c:{success:"2027-01-01"}},
+    watchInfo:{rejected:2,duplicates:1}
+  });
+  assert.match(ui.runinfo.textContent,/1 家内置公司 \+ 1 个自选招聘板/);
+  assert.match(ui.watchState.textContent,/待验证 1 个，已暂停 1 个/);
+  assert.match(ui.watchState.textContent,/未识别 2 行/);
+  const state=Forge.visit(Forge.blank(),"xgh-demo.co:777",999);
+  assert.equal(Forge.read(JSON.stringify(state)).visits["xgh-demo.co:777"],999);
+});

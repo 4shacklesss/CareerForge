@@ -41,8 +41,8 @@ def check_id(provider, pid):
     return isinstance(pid,str) and bool(GUID.fullmatch(pid))
 
 
-def job_url(board, pid):
-    provider,slug,_ = SITES[board]
+def job_url(board, pid, sites=SITES):
+    provider,slug,_ = sites[board]
     if not check_id(provider,pid):
         raise ValueError("bad public job ID")
     if provider=="gh":
@@ -51,8 +51,8 @@ def job_url(board, pid):
     return f"https://{host}/{slug}/{pid}"
 
 
-def api_url(board, offset=0):
-    provider,slug,_ = SITES[board]
+def api_url(board, offset=0, sites=SITES):
+    provider,slug,_ = sites[board]
     if provider=="gh":
         return f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
     if provider=="ash":
@@ -75,7 +75,7 @@ def get_json(url):
     u = urlsplit(url)
     if u.scheme!="https" or u.netloc not in allowed or not u.path.startswith(allowed[u.netloc]):
         raise ValueError("outside public job APIs")
-    req = Request(url, method="GET", headers={"Accept":"application/json","User-Agent":"CareerForge/0.2 public-jobs"})
+    req = Request(url, method="GET", headers={"Accept":"application/json","User-Agent":"CareerForge/0.3 public-jobs"})
     with build_opener(NoRedirect).open(req, timeout=22) as response:
         if response.status != 200:
             raise ValueError("partial response")
@@ -108,12 +108,12 @@ def _location(primary, others):
     return "; ".join(dict.fromkeys(t.strip() for t in names if t and t.strip()))
 
 
-def adapt(board, raw):
-    provider = SITES[board][0]
+def adapt(board, raw, sites=SITES):
+    provider = sites[board][0]
     pid = raw["id"]
     if provider=="gh":
         return raw
-    canonical = job_url(board,pid)
+    canonical = job_url(board,pid,sites)
     url = raw["hostedUrl" if provider=="lv" else "jobUrl"]
     # Never use the URL in the payload as a link or fetch target.
     parsed = urlsplit(url)
@@ -142,29 +142,29 @@ def adapt(board, raw):
                 first_published=published,internship=internship)
 
 
-def download(board, read=get_json):
+def download(board, read=get_json, sites=SITES):
     """Fetch all pages. Reject overlapping pages instead of mistaking them for removals."""
-    provider = SITES[board][0]
+    provider = sites[board][0]
     if provider=="gh":
-        data=read(api_url(board))
+        data=read(api_url(board,sites=sites))
     elif provider=="ash":
-        raw=read(api_url(board))["jobs"]
+        raw=read(api_url(board,sites=sites))["jobs"]
         if not isinstance(raw,list) or any(type(row.get("isListed")) is not bool for row in raw):
             raise ValueError("missing listing visibility")
-        jobs=[adapt(board,p) for p in raw if p["isListed"]]
+        jobs=[adapt(board,p,sites) for p in raw if p["isListed"]]
         data={"jobs":jobs,"meta":{"total":len(jobs)}}
     else:
         jobs=[]
         prior=set()
         for page in range(50):
-            rows=read(api_url(board,page*LIMIT))
+            rows=read(api_url(board,page*LIMIT,sites))
             if not isinstance(rows,list) or len(rows)>LIMIT:
                 raise ValueError("invalid page")
             ids={p["id"] for p in rows}
             if ids & prior:
                 raise ValueError("overlapping pages")
             prior.update(ids)
-            jobs.extend(adapt(board,p) for p in rows)
+            jobs.extend(adapt(board,p,sites) for p in rows)
             if len(rows)<LIMIT:
                 break
         else:
@@ -174,13 +174,13 @@ def download(board, read=get_json):
     return data
 
 
-def fetch(board, read=get_json, sleep=time.sleep):
+def fetch(board, read=get_json, sleep=time.sleep, sites=SITES):
     """One retry on transient problems only. A 429 ends this board for this run."""
-    if board not in SITES:
+    if board not in sites:
         raise ValueError("unknown employer")
     for attempt in range(2):
         try:
-            return download(board,read)
+            return download(board,read,sites)
         except HTTPError as exc:
             if attempt or exc.code not in {408,500,502,503,504}:
                 raise

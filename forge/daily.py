@@ -6,6 +6,7 @@ import os
 import time
 
 from .catalog import ROOT, connect, render, seed, snapshot, refresh
+from . import watchlist
 from .feeds import EMPLOYERS, check_id, SITES
 
 TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6}
@@ -41,6 +42,8 @@ def restore(db, starter):
 
 def export_public(db, target):
     """Explicit release operation on a public-only catalog, never invoked on refresh."""
+    if watchlist.status(db):
+        raise ValueError("refusing to publish a personal watchlist")
     data={k:db.execute("SELECT * FROM "+k+" ORDER BY rowid").fetchall() for k in TABLES}
     target.write_text(json.dumps(data,ensure_ascii=False,indent=1)+"\n",encoding="utf8")
 
@@ -87,13 +90,16 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, **kwargs):
                 render(snapshot(db),page)
                 marker.unlink(missing_ok=True)
             return 0
+        summary_info=watchlist.configure(db,folder/"Watch.txt")
         errors={}
         if mode in ("manual","daily"):
             marker.touch()
+            boards=[*boards,*watchlist.select(db,(now or datetime.now()).astimezone().date())]
             print(f"Reading {len(boards)} public job boards...",flush=True)
             errors=refresh(db,boards=boards,now=now.astimezone().isoformat() if now else None,
                            trigger=mode,**kwargs)
         data=snapshot(db)
+        data["watchInfo"]=summary_info
         render(data,page)
         marker.unlink(missing_ok=True)
         for board,error in errors.items():

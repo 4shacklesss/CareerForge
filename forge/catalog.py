@@ -5,11 +5,12 @@ import re
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from functools import partial
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import changes
+from . import changes, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +57,7 @@ def connect(path):
     db.execute("""CREATE TABLE IF NOT EXISTS syncs(
         board TEXT PRIMARY KEY, checked TEXT NOT NULL, successful TEXT, error TEXT)""")
     changes.install(db)
+    watchlist.install(db)
     return db
 
 
@@ -117,9 +119,9 @@ def extract(board, p, text):
                 quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
 
 
-def apply_board(db, board, data, now, run=None):
+def apply_board(db, board, data, now, run=None, sites=SITES):
     """Update one employer atomically. Missing from the feed does not mean closed."""
-    posts = validate(data,SITES[board][0])
+    posts = validate(data,sites[board][0])
     baseline = not db.execute("SELECT 1 FROM syncs WHERE board=? AND successful IS NOT NULL",(board,)).fetchone()
     rows = db.execute("""SELECT l.post,l.payload,l.missing_since,o.digest FROM listings l
                          LEFT JOIN observations o ON l.board=o.board AND CAST(l.post AS TEXT)=o.post
@@ -176,10 +178,13 @@ def apply_board(db, board, data, now, run=None):
         db.execute("INSERT OR REPLACE INTO syncs VALUES(?,?,?,NULL)",(board,now,now))
 
 
-def refresh(db, boards=EMPLOYERS, loader=fetch, now=None, trigger="manual", progress=None):
+def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progress=None):
     """Commit per board, never hold a database lock while waiting for the network."""
     boards = list(dict.fromkeys(boards))
-    if not boards or not set(boards).issubset(EMPLOYERS):
+    sites=watchlist.sites(db)
+    if loader is None:
+        loader=partial(fetch,sites=sites)
+    if not boards or not set(boards).issubset(sites):
         raise ValueError("empty or unknown employer")
     start = now or clock()
     errors = {}
@@ -215,7 +220,7 @@ def refresh(db, boards=EMPLOYERS, loader=fetch, now=None, trigger="manual", prog
             future=next(as_completed(pending))
             board=pending.pop(future)
             try:
-                apply_board(db,board,future.result(),start,run=run)
+                apply_board(db,board,future.result(),start,run=run,sites=sites)
             except (OSError,HTTPException,ValueError,TypeError,AttributeError,KeyError,RuntimeError) as exc:
                 error=f"HTTP {exc.code}" if isinstance(exc,HTTPError) else type(exc).__name__
                 errors[board]=error
@@ -239,25 +244,31 @@ def clock():
 def snapshot(db):
     """Only public data is shipped. Preferences and application history stay in the browser."""
     jobs = []
+    sites=watchlist.sites(db)
+    custom=watchlist.status(db)
     withdrawn={(b,p):t for b,p,t in db.execute("SELECT board,post,withdrawn FROM observations WHERE withdrawn IS NOT NULL")}
     for b,pid,payload,first,last,missing in db.execute("SELECT * FROM listings ORDER BY rowid"):
         record = json.loads(payload)
-        record.update(key=f"{b}:{pid}",company=EMPLOYERS[b],first=first,last=last,missing=missing,
-                      source=PLATFORMS[SITES[b][0]],url=job_url(b,pid),withdrawn=withdrawn.get((b,str(pid))))
+        record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
+                      source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
                           reason="原文或职位标题有变化，已暂停使用旧判断。",
                           check="请重新查看公司招聘页。",quote="",dateQuote="",visaQuote="",authQuote="",higher=False)
         record["limit"]=restriction(record["title"],record["location"])
+        if custom.get(b) is False:
+            record["paused"]=True
+            record["limit"]="该来源已暂停"
         jobs.append(record)
     syncs = {b:{"checked":t,"success":s,"error":e} for b,t,s,e in db.execute("SELECT * FROM syncs")}
     changes.related(jobs)
     audits=json.loads((ROOT/"docs/source-audit.json").read_text(encoding="utf8"))
     verified={v["board"]:dict(checked=v["checked"],count=v["count"]) for v in audits
               if v["board"] in EMPLOYERS and "error" not in v}
-    return dict(jobs=jobs,boards=EMPLOYERS,syncs=syncs,reports=changes.reports(db),verified=verified,
-                platforms={key:PLATFORMS[site[0]] for key,site in SITES.items()})
+    return dict(jobs=jobs,boards={k:s[2] for k,s in sites.items()},custom=custom,
+                syncs=syncs,reports=changes.reports(db),verified=verified,
+                platforms={key:PLATFORMS[site[0]] for key,site in sites.items()})
 
 
 def render(data, target):

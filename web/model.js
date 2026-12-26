@@ -4,7 +4,7 @@ const Forge = (() => {
   const periods = ["year","spring","summer","fall","dec"];
   const windows = {spring:["spring"],summer:["spring","summer"],fall:["fall","dec"],dec:["dec"]};
   const blank = () => ({version:1,grad:"year",records:{},visits:{},remember:true});
-  const validKey = key=>/^[a-z0-9_-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key);
+  const validKey = key=>/^[a-z0-9_.-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key);
   function visit(state,key,time=Date.now()){
     if(!state.remember||!validKey(key))return state;
     return {...state,visits:{...state.visits,[key]:time}};

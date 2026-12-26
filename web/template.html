@@ -98,6 +98,12 @@
   <p id="result" role="status"></p>
   <h3>公开岗位来源</h3><p>下方显示各招聘平台最近一次检查的结果。运行 Start.cmd 并保持窗口开启，每天本地时间 08:00 自动同步。Refresh.cmd 可随时手动刷新。更新后请重新载入页面。</p>
   <p id="coverage"></p>
+  <details class="expand">
+    <summary>添加想关注的公司</summary>
+    <p>在完整项目中双击 EditSources.cmd，把 Greenhouse、Lever 或 Ashby 的公开招聘页或职位网址粘贴到 Watch.txt，每行一个，保存。下次同步自动去重和验证。移除一行可暂停该来源，历史岗位仍保留。</p>
+    <p>每天最多验证 5 个候选招聘板，首次失败 7 天后再试。已通过的来源每轮复查。单独的 HTML 只能查看最近快照。</p>
+  </details>
+  <p id="watchState"></p>
   <input id="findSource" type="search" aria-label="查找公司来源" placeholder="搜索公司、平台或更新失败"><div id="sources"></div>
 </dialog>
 <div id="toast" role="status"></div>

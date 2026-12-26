@@ -18,6 +18,7 @@ __pycache__/
 *.doc
 *.rtf
 /private/
+/Watch.txt
 *credentials*.json
 *token*.json
 node_modules/
