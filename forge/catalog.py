@@ -23,7 +23,12 @@ BOARDS = {
 US = re.compile(r"\b(?:United States|USA|U\.S\.A|US|California|New York|Washington|Texas|"
                 r"San Francisco|San Mateo|Seattle|Boston|Chicago|Los Angeles|Santa Monica|"
                 r"Redwood City|San Jose|Denver|Austin|Sunnyvale|NYC)\b|,\s*(?:CA|NY|TX|WA|MA|CO|IL|GA|FL|PA|NJ|VA|NC|DC|AZ|OR)\b", re.I)
-ROLE = re.compile(r"software|back[ -]?end|full[ -]?stack|SWE\b|AI engineer|machine learning|application engineer|platform engineer|product engineer", re.I)
+CORE_ROLE = re.compile(r"software|back[ -]?end|full[ -]?stack|\bSWE\b|AI engineer|machine learning|application engineer|platform engineer|product engineer", re.I)
+DEPLOYED = re.compile(r"\bforward[ -]deployed (?:AI )?engineer(?:ing)?\b", re.I)
+ROLE = re.compile(CORE_ROLE.pattern+"|"+DEPLOYED.pattern, re.I)
+BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
+                            r"(?:(?:build|develop|implement)(?:ing)?|writ(?:e|ing)|ship(?:ping)?) (?:\w+ ){0,3}"
+                            r"(?:software|code|APIs?|applications?))\b", re.I)
 LEVEL = re.compile(r"\b(?:interns?|internships?|new grad\w*|university grad\w*|college grad\w*|early career|entry[ -]level|engineer I|graduate 2027)\b", re.I)
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
 CANADA = re.compile(r"\b(?:Toronto|Vancouver|Montreal|Canada|Ottawa|Calgary|Waterloo|ON|QC|BC|AB)\b(?:,\s*(?:ON|QC|BC|AB))?,\s*CA\b",re.I)
@@ -100,6 +105,15 @@ def extract(board, p, text):
     location = clean((p.get("location") or {}).get("name") or "")[:180]
     if not (US.search(CANADA.sub("",location)) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
         return None
+    role_quote=""
+    if DEPLOYED.search(title) and not re.search(r"\bsoftware\b",title,re.I):
+        activity=BUILD_SOFTWARE.search(text)
+        if not activity:
+            return None
+        start=max(text.rfind(". ",0,activity.start())+2 if ". " in text[:activity.start()] else 0,
+                  activity.start()-80)
+        end=text.find(". ",activity.end())
+        role_quote=text[start:min(end+1 if end>=0 else len(text),activity.end()+100)].strip()
     kind = "intern" if p.get("internship") or re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
     areas = [key for key, regex in [
         ("backend", r"\bback[ -]?end\b"), ("full", r"\bfull[ -]?stack\b"),
@@ -117,6 +131,8 @@ def extract(board, p, text):
                 quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
     facts=eligibility.extract(text)
     job.update(facts)
+    if role_quote:
+        job["roleQuote"]=role_quote
     if facts.get("dateQuote") and not higher:
         job["quote"]=""
         job["reason"]="已从岗位描述中提取毕业条件，请对照原文确认学期和时间范围。"
@@ -263,7 +279,7 @@ def snapshot(db):
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
-            for field in ("ruleLimit","experienceQuote","noSponsorQuote","visaCaution","visaConflict","dateConflict","technical"):
+            for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution","visaConflict","dateConflict","technical"):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],

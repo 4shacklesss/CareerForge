@@ -32,6 +32,22 @@ class Catalog(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(bad)
 
+    def test_customer_deployed_engineers_need_software_evidence(self):
+        for title,text,accept in [
+            ("Forward Deployed Engineer - New Grad (2027)","Take on software engineering work using C++.",True),
+            ("Forward-Deployed Engineering Intern","Build production applications in Python.",True),
+            ("Forward Deployed Engineer Intern","Deliver hardware on site and train sales teams.",False),
+            ("Senior Forward Deployed Engineer","Write code.",False),
+            ("Forward Deployed AI Engineer Intern","Deploy customer equipment.",False),
+            ("Forward Deployed Software Engineer Intern","Work with customers.",True),
+        ]:
+            with self.subTest(title=title):
+                item=post(title=title,text=text)
+                row=extract("stripe",item,text)
+                self.assertEqual(row is not None,accept)
+                if row and "Software" not in title:
+                    self.assertIn(row["roleQuote"],text)
+
     def test_duplicate_is_idempotent(self):
         data=board(post(),post())
         for t in ["2026-12-24","2026-12-25"]:

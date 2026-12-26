@@ -401,6 +401,7 @@
       defaults.textContent="使用默认简历 · "+profile.primary;
     };
     refreshProfile();
+    if(j.roleQuote)evidence.append(el("small","","软件开发职责依据"),el("blockquote","",j.roleQuote));
     for(const q of [j.dateQuote,j.experienceQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
     panel.append(evidence,skills);
     const visa=el("section","section");
