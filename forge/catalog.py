@@ -28,6 +28,23 @@ SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", 
 SKILLS = ("Python", "Java", "Go", "React", "TypeScript", "JavaScript", "FastAPI",
           "Spring Boot", "PostgreSQL", "Postgres", "AWS", "Docker", "Kubernetes", "Redis", "Kafka", "C++")
 TECH = {name: re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)", 0 if name=="Go" else re.I) for name in SKILLS}
+CANADA = re.compile(r"\b(?:Toronto|Vancouver|Montreal|Canada|Ottawa|Calgary|Waterloo|ON|QC|BC|AB)\b(?:,\s*(?:ON|QC|BC|AB))?,\s*CA\b",re.I)
+ADVANCED = re.compile(r"\b(?:Ph\.?D\.?|doctorate|doctoral|master(?:['’]?s)?)\b",re.I)
+UNDERGRAD = re.compile(r"\b(?:BS|B\.S\.|BA|undergrad\w*|bachelor\w*)\b",re.I)
+
+
+def restriction(title,location):
+    if not US.search(CANADA.sub("",location)):
+        return "美国地点待核"
+    if re.search(r"\bhigh school\b",title,re.I):
+        return "高中生项目"
+    if ADVANCED.search(title) and not UNDERGRAD.search(title):
+        return "研究生岗位"
+    if re.search(r"\bgrad(?:uation)? year:\s*(?:spring|summer|fall|winter)?\s*2028\b",title,re.I):
+        return "限 2028 届"
+    if re.search(r"\banalyst\b",title,re.I) and not re.search(r"\bengineer\b",title,re.I):
+        return "非工程岗"
+    return ""
 
 
 def connect(path):
@@ -82,7 +99,7 @@ def clean(value):
 def extract(board, p, text):
     title = clean(p["title"])[:180]
     location = clean((p.get("location") or {}).get("name") or "")[:180]
-    if not (US.search(location) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
+    if not (US.search(CANADA.sub("",location)) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
         return None
     kind = "intern" if p.get("internship") or re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
     skills = [name for name, pattern in TECH.items() if pattern.search(text)][:9]
@@ -90,7 +107,7 @@ def extract(board, p, text):
         ("backend", r"\bback[ -]?end\b"), ("full", r"\bfull[ -]?stack\b"),
         ("ai", r"\b(?:AI|LLM|agentic)\b"), ("data",r"machine learning|big data"),
     ] if re.search(regex,title,re.I)]
-    higher = re.search(r"\((?:Masters?|Ph\.?D\.?)\)",title,re.I) or re.search(
+    higher = (None if UNDERGRAD.search(title) else ADVANCED.search(title)) or re.search(
         r"open to Masters or PhD students entering their final year of study",text,re.I)
     hint = higher or re.search(r"\b(?:graduat\w*|enrolled|returning to school)\b(?:\s+\S+){1,11}",text,re.I)
     return dict(board=board,id=p["id"],title=title,location=location,kind=kind,
@@ -120,6 +137,7 @@ def apply_board(db, board, data, now, run=None):
             text = clean(p.get("content") or "")
             if previous and previous.get("reviewed"):
                 job = previous.copy()
+                job.pop("indexed",None)
                 # A changed quote invalidates the corresponding recommendation.
                 job["changed"] = (not text or any(clean(q).casefold() not in text.casefold()
                                     for q in [job.get(k) for k in ("quote","dateQuote","visaQuote","authQuote")] if q)
@@ -212,10 +230,14 @@ def snapshot(db):
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
                           reason="原文或职位标题有变化，已暂停使用旧判断。",
                           check="请重新查看公司招聘页。",quote="",dateQuote="",visaQuote="",authQuote="",higher=False)
+        record["limit"]=restriction(record["title"],record["location"])
         jobs.append(record)
     syncs = {b:{"checked":t,"success":s,"error":e} for b,t,s,e in db.execute("SELECT * FROM syncs")}
     changes.related(jobs)
-    return dict(jobs=jobs,boards=EMPLOYERS,syncs=syncs,reports=changes.reports(db),
+    audits=json.loads((ROOT/"docs/source-audit.json").read_text(encoding="utf8"))
+    verified={v["board"]:dict(checked=v["checked"],count=v["count"]) for v in audits
+              if v["board"] in EMPLOYERS and "error" not in v}
+    return dict(jobs=jobs,boards=EMPLOYERS,syncs=syncs,reports=changes.reports(db),verified=verified,
                 platforms={key:PLATFORMS[site[0]] for key,site in SITES.items()})
 
 

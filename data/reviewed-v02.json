@@ -1,0 +1,60 @@
+[
+  {
+    "board": "lv-zoox",
+    "id": "88f6cb68-1534-44af-80db-10e43c203520",
+    "title": "Software Engineer Intern, Software Platforms & Product [Summer 2027]",
+    "location": "Foster City, CA",
+    "kind": "intern",
+    "areas": [],
+    "skills": [
+      "C++",
+      "Java",
+      "Kotlin",
+      "Swift",
+      "Linux",
+      "Git"
+    ],
+    "window": "fall",
+    "reason": "软件平台与车队、车载固件等团队共用实习入口，关注面向对象编程和调试。",
+    "check": "要求在实习期间持续在读，毕业区间为 2027 秋至 2028 夏。5 或 6 月开始，连续 12 周，需可到湾区。",
+    "quote": "Expected to graduate between Fall 2027 and Summer 2028",
+    "reviewed": "2026-12-25"
+  },
+  {
+    "board": "ash-ramp",
+    "id": "acf6b28d-767f-483f-8ff2-114620cd7e04",
+    "title": "Software Engineering Intern, Backend",
+    "location": "New York, NY (HQ)",
+    "kind": "intern",
+    "areas": [
+      "backend"
+    ],
+    "skills": [
+      "Python"
+    ],
+    "window": "dec",
+    "reason": "后端开发方向，职位描述提到对 Python 和后端开发的经验或兴趣。",
+    "check": "要求计算机或相关技术专业本科及以上在读，2027 年 12 月或以后毕业。",
+    "quote": "graduating December 2027 or later",
+    "reviewed": "2026-12-25"
+  },
+  {
+    "board": "ash-notion",
+    "id": "43ffba97-b64a-4c6a-ac13-c803253c9413",
+    "title": "Software Engineering Intern, Full Stack (Summer 2027)",
+    "location": "San Francisco, California",
+    "kind": "intern",
+    "areas": [
+      "full"
+    ],
+    "skills": [
+      "React",
+      "TypeScript"
+    ],
+    "window": "student",
+    "reason": "关注 React、TypeScript 和全栈开发，需要核对既往实习条件。",
+    "check": "在读本科或硕士，毕业时间早于 2028 年夏季。须核实旧金山到岗和暑期时间。",
+    "quote": "Must graduate before Summer 2028",
+    "reviewed": "2026-12-25"
+  }
+]

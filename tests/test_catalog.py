@@ -90,6 +90,18 @@ class Catalog(unittest.TestCase):
         self.assertTrue(extract("scaleai",post(title="Machine Learning Intern (PhD)"),"")["higher"])
         self.assertTrue(extract("scaleai",post(),"open to Masters or PhD students entering their final year of study")["higher"])
         self.assertFalse(extract("scaleai",post(),"enrolled in a BS, MS or PhD program")["higher"])
+        for title in ("PhD Machine Learning Engineer, Intern", "Master's Machine Learning Intern 2027"):
+            self.assertTrue(extract("scaleai",post(title=title),"")["higher"])
+        self.assertFalse(extract("scaleai",post(title="BS / Masters Software Engineer Intern"),"")["higher"])
+
+    def test_country_codes_and_profile_limits(self):
+        from forge.catalog import restriction
+        self.assertIsNone(extract("scaleai",post(where="Toronto, ON, CA"),""))
+        self.assertIsNotNone(extract("scaleai",post(where="Toronto, ON, CA; San Francisco, CA"),""))
+        self.assertFalse(restriction("Software Engineer Intern","San Francisco, CA"))
+        self.assertTrue(restriction("Software Engineer Intern (Grad Year: Spring 2028)","NYC"))
+        self.assertTrue(restriction("High School Internship, Software Engineering","Seattle, WA"))
+        self.assertTrue(restriction("Analyst, Early Career (Full Stack)","NYC"))
 
     def test_bundled_snapshot_does_not_resurrect_jobs_after_failure(self):
         seed(self.db,include_snapshot=True)

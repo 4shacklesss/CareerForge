@@ -2,7 +2,7 @@
 from contextlib import closing, contextmanager
 from datetime import datetime
 import json
-from pathlib import Path
+import os
 import time
 
 from .catalog import ROOT, connect, render, seed, snapshot, refresh
@@ -12,6 +12,17 @@ TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6}
 
 
 def initialize(db, starter=ROOT/"data/starter.json"):
+    """Keep indexed examples independent from complete API snapshots and daily events."""
+    restore(db,starter)
+    with db:
+        for row in json.loads((ROOT/"data/reviewed-v02.json").read_text(encoding="utf8")):
+            stamp=row["reviewed"]
+            row["indexed"]=True
+            db.execute("INSERT OR IGNORE INTO listings VALUES(?,?,?,?,?,NULL)",
+                       (row["board"],row["id"],json.dumps(row,ensure_ascii=False),stamp,stamp))
+
+
+def restore(db, starter):
     """Only a fresh checkout gets the public release snapshot. Never replace live history."""
     if db.execute("SELECT 1 FROM listings LIMIT 1").fetchone():
         return
@@ -43,7 +54,7 @@ def exclusive(path):
             f.flush()
         f.seek(0)
         try:
-            if __import__("os").name=="nt":
+            if os.name=="nt":
                 import msvcrt
                 msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
             else:

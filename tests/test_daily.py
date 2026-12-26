@@ -2,7 +2,6 @@ from datetime import datetime,timedelta
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 from forge.catalog import connect, snapshot
 from forge.daily import build, due, watch, initialize, exclusive, export_public
 from test_catalog import post,board

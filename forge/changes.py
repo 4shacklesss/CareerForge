@@ -1,5 +1,5 @@
 """Local daily ledger. A board result and its observations commit together."""
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime
 import hashlib
 import json
