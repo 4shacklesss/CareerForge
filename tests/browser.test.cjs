@@ -167,6 +167,17 @@ test("returning and suspected duplicate filters preserve historical status",()=>
   assert.equal(Forge.filter([row,other],blank,{...opt,keys:sets.withdrawn})[0].id,row.id);
 });
 
+test("a short feed warns without reporting a full success or losing the old listing",()=>{
+  const j=jobs[0];
+  const report={day:"2026-12-26",success:1,expected:1,seen:3,failed:0,duplicates:0,
+                end:"2026-12-26",drops:{[j.board]:{before:24,now:3}},events:{}};
+  const ui=mount(new Map(),false,{boards:{[j.board]:j.company},syncs:{},jobs:[j],reports:[report]});
+  assert.match(ui.syncinfo.textContent,/数量异常/);
+  assert.match(ui.explain.textContent,/24 → 3/);
+  assert.ok(ui.detail.all().some(x=>x.textContent.includes("已保留旧记录")));
+  assert.equal(ui.list.children.length,1);
+});
+
 test("only explicit views count, revisits deduplicate, pausing survives reload and old imports",async()=>{
   const storage=new Map();
   let page=mount(storage);

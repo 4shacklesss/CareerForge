@@ -97,7 +97,9 @@
     if($("brief").hidden) return;
     const groups=Forge.changes(daily,jobs);
     const previous=daily.day!==today();
-    $("syncinfo").textContent=(daily.end ? "已完成" : "同步中断")+" · 成功 "+daily.success+"/"+daily.expected+
+    const drops=Object.entries(daily.drops||{});
+    const status=!daily.end?"同步中断":daily.failed?"部分失败":drops.length?"数量异常":"已完成";
+    $("syncinfo").textContent=status+" · 成功 "+daily.success+"/"+daily.expected+
       " 个招聘板 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 个失败":"");
     $("changes").replaceChildren();
     for(const [key,label] of Object.entries(labels)){
@@ -116,7 +118,9 @@
     }
     const m=segment ? hints[segment]+" 下方包含已处理及受限岗位，详情显示最新状态。" :
       "选择上方数字查看记录。首次接入单列，同编号重复返回已合并 "+daily.duplicates+" 条。";
-    $("explain").textContent=(!daily.end?"本轮仅统计已提交的公司，其余来源可能尚无数据。 ":
+    const warning=drops.length?"以下来源返回的职位数骤降，本轮暂停判断缺失和下架。"+
+      drops.map(([b,v])=>(boards[b]||b)+"（"+v.before+" → "+v.now+"）").join("、")+"。 ":"";
+    $("explain").textContent=warning+(!daily.end?"本轮仅统计已提交的公司，其余来源可能尚无数据。 ":
       previous?"所选日期的历史记录。 ":"")+m;
     $("alljobs").textContent=segment?"清除筛选":"全部岗位";
   }
@@ -225,6 +229,7 @@
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
     if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));
     if(j.paused) panel.append(el("p","notice","该招聘板已暂停同步，以下为历史资料。"));
+    if(reports[0]?.drops?.[j.board]) panel.append(el("p","notice","该公司本轮返回的职位数骤降。已保留旧记录，请打开官网核对。"));
     if(j.withdrawn) panel.append(el("p","notice","自 "+date(j.missing)+" 起，多次完整同步未列出该岗位。保留历史，是否关闭以公司为准。"));
     else if(j.missing||syncs[j.board]?.error) panel.append(el("p","notice",j.missing?"最近成功获取的列表中未找到该岗位，以下为历史资料。":"该公司最近一次更新失败，正在使用上次快照。"));
     const action=el("div","actions");

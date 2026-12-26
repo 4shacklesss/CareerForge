@@ -172,9 +172,9 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     ON CONFLICT(board,post) DO UPDATE SET payload=excluded.payload,
                     last_seen=excluded.last_seen,missing_since=NULL""",
                            (board,pid,json.dumps(job),now,now))
-        for pid in saved.keys()-posts.keys():
-            changes.absent(db,board,pid,now,missing[pid])
-        changes.check(db,run,board,len(posts),matched,len(data["jobs"])-len(posts))
+        if changes.check(db,run,board,len(posts),matched,len(data["jobs"])-len(posts)):
+            for pid in saved.keys()-posts.keys():
+                changes.absent(db,board,pid,now,missing[pid])
         db.execute("INSERT OR REPLACE INTO syncs VALUES(?,?,?,NULL)",(board,now,now))
 
 

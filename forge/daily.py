@@ -9,7 +9,7 @@ from .catalog import ROOT, connect, render, seed, snapshot, refresh
 from . import watchlist
 from .feeds import EMPLOYERS, check_id, SITES
 
-TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6}
+TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6,"volume_drops":3}
 
 
 def initialize(db, starter=ROOT/"data/starter.json"):
@@ -36,6 +36,7 @@ def restore(db, starter):
         if not check_id(SITES[b][0],pid) or record["board"]!=b or record["id"]!=pid:
             raise ValueError("invalid release data")
     with db:
+        data.setdefault("volume_drops",[])  # Pre-guard public snapshots.
         for table,n in TABLES.items():
             db.executemany(f"INSERT INTO {table} VALUES({','.join(['?']*n)})",data[table])
 
@@ -104,6 +105,9 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, **kwargs):
         marker.unlink(missing_ok=True)
         for board,error in errors.items():
             print(f"{board}: {error}. Previous listings retained.")
+        if mode in ("manual","daily"):
+            for board,counts in data["reports"][0]["drops"].items():
+                print(f"{board}: {counts['before']} -> {counts['now']} posts. Absence checks deferred.")
         summary="offline" if mode=="offline" else f"{len(errors)} source errors"
         print(f"CareerForge ready: {len(data['jobs'])} records, {summary}.",flush=True)
         return int(bool(errors))
@@ -119,4 +123,8 @@ def watch(folder, hour=8, sleep=time.sleep, run=build):
                 run(folder,"daily",hour)
             except BlockingIOError:
                 print("Already updating. Will check again.",flush=True)
+            except OSError as exc:
+                # The daily ledger and pending-report marker let us retry publication
+                # without refetching boards after an interrupted file replacement.
+                print(f"Local I/O error ({type(exc).__name__}). Retrying in 60 seconds.",flush=True)
             sleep(60)

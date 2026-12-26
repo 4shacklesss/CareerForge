@@ -65,3 +65,32 @@ class ChangeTests(unittest.TestCase):
         _,j=self.run_day("2026-12-01",board(post()),"figma")
         self.assertEqual(len(j),3)
         self.assertTrue(all("related" not in x for x in j))
+
+    def test_large_drop_preserves_old_listings_and_accepts_positive_evidence(self):
+        full=board(post(),*(post(i,title="Designer") for i in range(100,119)))
+        self.run_day("2026-12-01",full)
+        for _ in range(2):
+            r,j=self.run_day("2026-12-02",board(post(19)))
+            self.assertEqual(r["drops"],{"stripe":{"before":20,"now":1}})
+            self.assertEqual(r["events"],{"new":["stripe:19"]})
+            self.assertTrue(all(row["missing"] is None for row in j))
+            self.assertEqual(j[0]["last"],"2026-12-01")
+        r,j=self.run_day("2026-12-03",{})
+        self.assertEqual(r["failed"],1)
+        r,j=self.run_day("2026-12-04",board(post(19)))
+        self.assertEqual(r["drops"],{})
+        self.assertEqual(r["events"],{"missing":["stripe:12"]})
+        r,j=self.run_day("2026-12-05",board(post(19)))
+        self.assertEqual(r["events"],{"withdrawn":["stripe:12"]})
+
+    def test_drop_never_confirms_prior_missing_and_healthy_data_recovers(self):
+        other=[post(i,title="Designer") for i in range(100,120)]
+        self.run_day("2026-12-01",board(post(),*other))
+        self.run_day("2026-12-02",board(*other))
+        r,j=self.run_day("2026-12-03",board(*other[:5]))
+        self.assertFalse(j[0]["withdrawn"])
+        self.assertIn("stripe",r["drops"])
+        r,j=self.run_day("2026-12-03",board(post(),*other))
+        self.assertEqual(r["drops"],{})
+        self.assertEqual(r["events"],{"returned":["stripe:12"]})
+        self.assertIsNone(j[0]["missing"])

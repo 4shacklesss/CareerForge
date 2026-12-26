@@ -75,6 +75,25 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(self.calls,["gofundme"])
         self.assertIn("12288",(self.folder/"CareerForge.html").read_text(encoding="utf8"))
 
+    def test_live_watch_recovers_after_html_is_temporarily_locked(self):
+        from forge.catalog import render
+        attempts=[]
+        def publish(data,path):
+            attempts.append(path)
+            if len(attempts)==1:
+                raise PermissionError("simulated file lock")
+            render(data,path)
+        def tick(seconds):
+            self.assertEqual(seconds,60)
+            if len(attempts)>=2:
+                raise KeyboardInterrupt
+        with patch("forge.daily.render",side_effect=publish),self.assertRaises(KeyboardInterrupt):
+            watch(self.folder,sleep=tick,run=lambda *_:self.run_at(self.day))
+        self.assertEqual(self.calls,["gofundme"])
+        self.assertEqual(len(attempts),2)
+        self.assertFalse((self.folder/".local/pending-report").exists())
+        self.assertIn("12288",attempts[-1].read_text(encoding="utf8"))
+
     def test_resume_skips_already_committed_companies_on_same_day_only(self):
         keys=["stripe","figma","gofundme"]
         finished=[]

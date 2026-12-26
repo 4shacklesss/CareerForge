@@ -23,6 +23,10 @@ def install(db):
         matches INTEGER NOT NULL, duplicates INTEGER NOT NULL, error TEXT,
         PRIMARY KEY(run,board));
       CREATE INDEX IF NOT EXISTS runs_day ON runs(day,id);
+      CREATE INDEX IF NOT EXISTS checks_by_board ON checks(board,run) WHERE error IS NULL;
+      CREATE TABLE IF NOT EXISTS volume_drops (
+        run INTEGER NOT NULL, board TEXT NOT NULL, reference INTEGER NOT NULL,
+        PRIMARY KEY(run,board));
     """)
 
 
@@ -69,9 +73,27 @@ def absent(db, board, pid, now, since):
 
 
 def check(db, run, board, count=0, matches=0, duplicates=0, error=None):
-    if run is not None:
-        db.execute("INSERT INTO checks VALUES(?,?,?,?,?,?)",
-                   (run,board,count,matches,duplicates,error))
+    """Return whether a successful response can be used as evidence of absence."""
+    if run is None:
+        return True
+    db.execute("INSERT INTO checks VALUES(?,?,?,?,?,?)",
+               (run,board,count,matches,duplicates,error))
+    if error is not None:
+        return False
+    # Even a well-formed feed can lose a page. Keep a same-day retry or a
+    # resumed run from turning the suspect count into a new baseline.
+    last=db.execute("""SELECT c.seen, d.reference, prev.day=cur.day
+        FROM checks c JOIN runs prev ON prev.id=c.run JOIN runs cur ON cur.id=?
+        LEFT JOIN volume_drops d ON d.run=c.run AND d.board=c.board
+        WHERE c.board=? AND c.run<? AND c.error IS NULL
+        ORDER BY c.run DESC LIMIT 1""",(run,board,run)).fetchone()
+    if last:
+        seen,reference,same_day=last
+        base=reference if same_day and reference else seen
+        if base>=20 and count*4<=base:
+            db.execute("INSERT INTO volume_drops VALUES(?,?,?)",(run,board,base))
+            return False
+    return True
 
 
 def related(jobs):
@@ -99,10 +121,13 @@ def reports(db):
         stats=db.execute("""SELECT count(*),coalesce(sum(seen),0),coalesce(sum(matches),0),
                           coalesce(sum(duplicates),0),count(error) FROM checks WHERE run=?""",(rid,)).fetchone()
         checked,total,matched,dupes,failed=stats
+        drops={b:{"before":prior,"now":seen} for b,prior,seen in db.execute("""
+            SELECT c.board,d.reference,c.seen FROM checks c JOIN volume_drops d
+            ON c.run=d.run AND c.board=d.board WHERE c.run=? ORDER BY c.board""",(rid,))}
         events=defaultdict(list)
         for b,pid,kind in db.execute("SELECT board,post,kind FROM events WHERE day=? ORDER BY observed DESC",(day,)):
             events[kind].append(f"{b}:{pid}")
         items.append(dict(day=day,attempts=len(runs),start=start,end=end,expected=expected,
                           checked=checked,success=checked-failed,failed=failed,trigger=trigger,
-                          seen=total,matched=matched,duplicates=dupes,events=dict(events)))
+                          seen=total,matched=matched,duplicates=dupes,drops=drops,events=dict(events)))
     return items
