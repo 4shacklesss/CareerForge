@@ -5,10 +5,10 @@ never imply the applicant's legal status, eligibility or willingness to relocate
 """
 import re
 
-from . import compensation
+from . import compensation, submission
 
 
-FIELDS=("workplace","pay","conditions")
+FIELDS=("workplace","pay","conditions","submission")
 LOCATION=re.compile(r"(?<!\w)(?:remote(?![- ]first)|hybrid|on[- ]?site)(?!\w)",re.I)
 TAG=re.compile(r"(?<!\w)#LI-(remote|hybrid|on[- ]?site)\b",re.I)
 ROLE=r"(?:this (?:position|role|internship|job)|the (?:position|role|internship|job))"
@@ -93,6 +93,11 @@ REQUIREMENTS=[
     ("education",r"a bachelor[’']s or master[’']s degree in computer science or a directly related field, "
                  r"obtained by summer 2027, or equivalent work experience"),
     ("education",r"one or less academic year remaining after your \w+ internship"),
+    ("education",r"this should be your final internship before graduating\."),
+    ("education",r"candidates can participate in the fellowship during Grandes Écoles[’'] gap year, "
+                 r"as a 3rd year internship, or within 12-months of graduation\."),
+    ("schedule",r"fellowships will begin [A-Za-z]{3,9} 20\d\d\."),
+    ("schedule",r"must be able to start internship on [A-Za-z]{3,9} \d{1,2}, 20\d\d"),
     ("schedule",r"available for a (?:summer 2027 internship \(may/june start dates\) in San Francisco or New York"
                 r"|may or june 2027 start date|10 week internship between june and august)"),
     ("schedule",r"available terms winter/spring \(january - may 2027\) summer \(may - september 2027\)"),
@@ -127,6 +132,7 @@ def enrich(job,text):
     if job.get("changed"):
         return
     for key,value in (("workplace",workplace(job["location"],text)),
-                      ("pay",compensation.extract(text)),("conditions",conditions(text))):
+                      ("pay",compensation.extract(text)),("conditions",conditions(text)),
+                      ("submission",submission.extract(text))):
         if value:
             job[key]=value

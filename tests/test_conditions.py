@@ -99,7 +99,8 @@ class Conditions(unittest.TestCase):
         def run(day,text,title="Software Engineer Intern"):
             catalog.refresh(db,["stripe"],lambda _:board(post(title=title,text=text)),day)
             return catalog.snapshot(db)["jobs"][0]
-        body="This position is remote. Annual salary $85,000. Previous internship experience."
+        body=("This position is remote. Annual salary $85,000. Previous internship experience. "
+              "An updated resume / CV - please do so in PDF format.")
         first=run("2026-12-01",body)
         self.assertTrue(all(first.get(key) for key in conditions.FIELDS))
         second=run("2026-12-02","Join us.")
