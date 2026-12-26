@@ -12,7 +12,7 @@
 <header><div class="bound bar">
   <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><path d="M10 29V12h21M10 21h14" stroke="#d8f699" stroke-width="4"/><path d="M28 23v9m-4.5-4.5h9" stroke="#fff" stroke-width="2.5"/></svg>CareerForge</div>
   <nav id="nav" aria-label="求职视图"></nav>
-  <div class="utilities"><button id="recent">最近看过</button><button id="settings" class="quiet">数据与备份</button></div>
+  <div class="utilities"><button id="personal" class="primary">我的资料</button><button id="recent">最近看过</button><button id="settings" class="quiet">数据与备份</button></div>
 </div></header>
 <main class="bound">
   <div class="heading"><div><div class="kicker">美国　/　2027 届　/　软件工程</div><h1 id="heading">岗位发现</h1><div id="runinfo"></div></div>
@@ -38,6 +38,52 @@
   </div>
   <footer>CareerForge 0.3 · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
 </main>
+<datalist id="versions"></datalist>
+<dialog id="profile" aria-labelledby="profileTitle">
+  <div class="line"><h2 id="profileTitle">我的资料</h2><button id="closeProfile">关闭</button></div>
+  <p class="privateHint">仅存于当前浏览器。资料和简历不会随岗位同步上传。换路径或清理浏览器前请备份。</p>
+  <div class="ptabs" role="group" aria-label="个人资料分类">
+    <button id="goBasic">基本信息</button><button id="goFiles">简历</button><button id="goEntries">个人经历</button><button id="goTransfer">备份</button>
+  </div>
+  <div id="profileBody">
+    <section id="pBasic">
+      <div class="pgrid">
+        <label>姓名<input id="pname" autocomplete="off" placeholder="申请时使用的姓名"></label>
+        <label>邮箱<input id="pemail" type="email" autocomplete="off" placeholder="求职邮箱"></label>
+        <label>电话<input id="pphone" type="tel" autocomplete="off"></label>
+        <label>所在城市<input id="pcity" autocomplete="off"></label>
+        <label>学校<input id="pschool" autocomplete="off"></label>
+        <label>学位与专业<input id="pdegree" placeholder="例如 BS in Computer Science"></label>
+        <label class="wide">技能 · 用逗号分隔<textarea id="pskills" rows="2" placeholder="只写你掌握的技能，如 Python, FastAPI, SQL"></textarea></label>
+      </div>
+      <div class="line subhead"><h3>个人链接</h3><button id="newLink">＋ 添加链接</button></div>
+      <div id="linkRows"></div>
+    </section>
+    <section id="pFiles" hidden>
+      <h3>我的简历</h3>
+      <p>每份简历使用独立版本名。岗位详情可以选用已保存的版本。更换默认版本不影响过往记录。</p>
+      <div class="filedrop">
+        <label>从本机选择简历<input id="resumeFile" type="file" accept=".pdf,.docx"></label>
+        <small>PDF 或 DOCX · 每份最多 5 MiB，合计最多 20 MiB</small>
+        <label>版本名<input id="resumeLabel" maxlength="100" placeholder="例如 Backend · 2027 春招 v1"></label>
+        <button id="addResume">＋ 加入简历列表</button>
+      </div>
+      <div id="resumeRows"></div>
+    </section>
+    <section id="pEntries" hidden>
+      <div class="line"><h3>个人经历</h3><button id="newEntry">＋ 添加经历</button></div>
+      <p>记下项目、实习、课程或其他经历。保留你实际负责的部分和能拿出证据的结果。</p>
+      <div id="entryRows"></div>
+    </section>
+    <section id="pTransfer" hidden>
+      <h3>个人资料备份</h3>
+      <p>包含本次编辑的资料、链接、经历与所有简历原件。文件没有加密，请保存在私人目录，勿提交到 Git 或发送给他人。</p>
+      <div class="tools"><button id="exportProfile">导出个人资料</button><button id="importProfile">导入个人资料</button><input type="file" id="profileBackup" accept=".json" hidden></div>
+      <p>导入后先预览，点击“保存资料”才会替换现有资料。投递记录与浏览历史请在主页“数据与备份”单独导出。</p>
+    </section>
+  </div>
+  <div class="line pfoot"><span id="pstatus" role="status" aria-live="polite"></span><button class="primary" id="saveProfile">保存资料</button></div>
+</dialog>
 <dialog id="history" aria-labelledby="historyTitle">
   <div class="line"><h2 id="historyTitle">最近看过</h2><button id="backHistory">关闭</button></div>
   <p>只记住在这里主动打开的岗位和点击的官网入口。再次查看会更新顺序，投递状态由你决定。</p>
@@ -48,6 +94,7 @@
   <div class="line"><h2>数据与备份</h2><button id="close" aria-label="关闭">关闭</button></div>
   <p>导出包含毕业设置、浏览记录、标记、简历版本名和备注。换目录、浏览器或设备前请导出并妥善保管这份明文备份。</p>
   <div class="tools"><button id="export">导出记录</button><button id="import">导入记录</button><input type="file" id="restore" accept=".json" hidden></div>
+  <p>姓名、链接、经历与简历原件请在“我的资料 → 备份”单独导出。</p>
   <p id="result" role="status"></p>
   <h3>公开岗位来源</h3><p>下方显示各招聘平台最近一次检查的结果。运行 Start.cmd 并保持窗口开启，每天本地时间 08:00 自动同步。Refresh.cmd 可随时手动刷新。更新后请重新载入页面。</p>
   <p id="coverage"></p>
@@ -56,6 +103,8 @@
 <div id="toast" role="status"></div>
 <script id="feed" type="application/json"><!--CATALOG--></script>
 <script>/*LOGIC*/</script>
+<script>/*PROFILE*/</script>
+<script>/*EDITOR*/</script>
 <script>/*VIEW*/</script>
 </body>
 </html>

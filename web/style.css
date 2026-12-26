@@ -182,3 +182,38 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 @media(max-width:580px){
   .utilities{flex:1 0 100%;order:4}.utilities button{flex:1;font-size:13px;padding:7px 4px}
 }
+#profile{width:min(720px,94vw);max-height:91dvh;padding:24px 26px 18px}
+#profile[open]{display:flex;flex-direction:column}
+#profile .privateHint{margin:6px 0 15px}
+#profileBody{overflow-y:auto;min-height:0;padding:16px 6px 20px;margin:0 -6px;overscroll-behavior:contain}
+.ptabs{background:var(--paper);border-radius:12px;padding:4px;display:flex}
+.ptabs button{background:transparent;color:var(--muted);border-color:transparent;flex:1;padding:8px}
+.ptabs button[aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 4px #1937291c;font-weight:650}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+#profile label,.pEntry{display:grid;gap:5px;min-width:0}
+#profile :is(input,textarea,select){width:100%;color:var(--fg);min-width:0}
+#profile textarea{resize:vertical;min-height:62px}
+.wide{grid-column:1/-1}
+.subhead{margin-top:15px}
+.pLink{display:grid;grid-template-columns:1fr 2fr auto;align-items:end;gap:8px;margin-top:10px}
+.filedrop,.pEntry,.vacant{border-radius:14px;padding:14px;margin-top:12px}
+.filedrop,.vacant{background:var(--paper);border:1px dashed #bdd0c1}
+.filedrop{display:grid;gap:10px}
+.filedrop button{justify-self:start}
+.pEntry{border:1px solid var(--line);overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#profile .tools{flex-wrap:wrap}
+.pEntry .tools{margin-top:8px}
+#profile button:not(.primary){font-size:13px;padding:8px 11px}
+.current,.common,.pickDefault{background:var(--soft);color:var(--green);border-color:transparent}
+.pickDefault,.common{display:block;font-size:13px;padding:7px 10px;margin-top:10px;border-radius:9px;white-space:normal;overflow-wrap:anywhere}
+.current{cursor:default}
+.pfoot{border-top:1px solid var(--line);padding-top:14px}
+#pstatus{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#pstatus.problem{color:#9f3c14}
+@media(max-width:580px){
+  #profile{padding:16px}
+  .pgrid,.pLink{grid-template-columns:minmax(0,1fr)}
+  .pLink{border-bottom:1px solid var(--line);padding-bottom:10px}
+  .pLink button{justify-self:end}
+  #profile .ptabs button:not(.primary){padding:8px 3px;font-size:12px}
+}

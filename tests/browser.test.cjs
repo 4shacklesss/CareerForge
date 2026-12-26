@@ -68,13 +68,15 @@ test("corrupt, invalid date and prototype-shaped backups are rejected",()=>{
 });
 
 // Run the shipped scripts, including the real import/export handlers, in a small offline DOM double.
-function mount(storage, denied=false, fixture=null){
+function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   class Element {
-    constructor(tag){this.tag=tag;this.children=[];this.textContent="";this.attrs={};}
+    constructor(tag){this.tag=tag;this.children=[];this.textContent="";this.attrs={};this.value="";}
+    set value(v){this._value=v;if(v==="")this.files=[];}
+    get value(){return this._value;}
     append(...children){this.children.push(...children);}
     replaceChildren(...children){this.children=children;}
     setAttribute(k,v){this.attrs[k]=v;}
-    click(){this.onclick?.();}
+    click(){return this.onclick?.();}
     remove(){}
     showModal(){this.open=true;}
     close(){this.open=false;}
@@ -88,8 +90,9 @@ function mount(storage, denied=false, fixture=null){
   if(fixture)ids.feed.textContent=JSON.stringify(fixture);
   const document={body:new Element("body"),getElementById:id=>ids[id],createElement:tag=>new Element(tag)};
   const localStorage={getItem(k){if(denied)throw Error("blocked");return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}};
+  class TestURL extends URL{static createObjectURL(b){ids.blob=b;return "blob:test";}}
   const ctx=vm.createContext({document,localStorage,confirm:()=>true,setTimeout(){},clearTimeout(){},
-    matchMedia:()=>({matches:false}),Blob,URL:{createObjectURL(b){ids.blob=b;return "blob:test";}}});
+    matchMedia:()=>({matches:false}),Blob,URL:TestURL,indexedDB,structuredClone,atob,btoa});
   for (const s of scripts) vm.runInContext(s,ctx);
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
@@ -196,4 +199,153 @@ test("history merge keeps the latest view, rejects malformed keys and timestamps
   assert.deepEqual(data.records,{});
   for(const visits of [null,{constructor:1},{[k]:-7},{[k]:"1"},{[k]:9e15}])
     assert.throws(()=>Forge.read(JSON.stringify({...blank,visits})));
+});
+
+const Portfolio=require("../web/profile.js");
+const fakeFile=(name,text)=>Object.assign(new Blob([text]),{name});
+const fakeResume=fakeFile("sample.pdf","%PDF-1.4 mock data only\n%%EOF");
+
+// Minimal asynchronous IndexedDB double. The transaction is committed after the read handler.
+function vault(){
+  let data;
+  const db={
+    transaction(name,mode){
+      assert.equal(name,"documents");
+      let aborted=false,pending;
+      const tx={
+        abort(){aborted=true;},
+        objectStore(){return {
+          get(key){
+            assert.equal(key,"personal");
+            const req={result:structuredClone(data)};
+            queueMicrotask(()=>{
+              req.onsuccess();
+              if(aborted||db.fail)return tx.onabort();
+              if(pending)data=structuredClone(pending);
+              tx.oncomplete();
+            });
+            return req;
+          },
+          put(next,key){assert.equal(mode,"readwrite");assert.equal(key,"personal");pending=next;}
+        };}
+      };
+      return tx;
+    },
+    open(){
+      const req={result:db};
+      queueMicrotask(()=>req.onsuccess());
+      return req;
+    }
+  };
+  return db;
+}
+function write(input,text){input.value=text;input.oninput();}
+async function addFile(page,file,label){
+  page.goFiles.click();
+  page.resumeFile.files=[file];page.resumeFile.onchange();
+  write(page.resumeLabel,label);
+  await page.addResume.click();
+}
+test("private profile, links, experience and binary resume survive reload and isolated restore",async()=>{
+  const db=vault(),storage=new Map();
+  let ui=mount(storage,false,null,db);
+  await ui.personal.click();
+  assert.equal(ui.profile.open,true);
+  write(ui.pname,"Mock Candidate");
+  write(ui.pemail,"mock@example.test");
+  ui.newLink.click();
+  const [label,url]=ui.linkRows.all().filter(n=>n.tag==="input");
+  write(label,"Portfolio");write(url,"https://example.test/project");
+  ui.newEntry.click();
+  write(ui.entryRows.all().find(n=>n.tag==="input"),"My own project");
+  write(ui.entryRows.all().find(n=>n.tag==="textarea"),"<b>plain text</b>");
+  await addFile(ui,fakeResume,"Backend v1");
+  await ui.saveProfile.click();
+  assert.equal(ui.profile.open,false,ui.pstatus.textContent);
+  assert.equal(storage.size,0);
+  ui=mount(storage,false,null,db);
+  await ui.personal.click();
+  assert.equal(ui.pname.value,"Mock Candidate");
+  assert.equal(ui.linkRows.all().filter(n=>n.tag==="input")[1].value,url.value);
+  assert.equal(ui.entryRows.all().find(n=>n.tag==="textarea").value,"<b>plain text</b>");
+  ui.btn("resumeRows","下载原件").click();
+  assert.deepEqual(await ui.blob.arrayBuffer(),await fakeResume.arrayBuffer());
+  await ui.exportProfile.click();
+  const backup=ui.blob;
+  ui.export.click();
+  assert.doesNotMatch(await ui.blob.text(),/Mock Candidate|example\.test|sample\.pdf|My own project/);
+  const fresh=vault(),page=mount(new Map(),false,null,fresh);
+  await page.personal.click();
+  page.profileBackup.files=[backup];await page.profileBackup.onchange();
+  assert.equal(page.pname.value,"Mock Candidate");
+  assert.equal((await Portfolio.transaction(fresh)).revision,0);
+  await page.saveProfile.click();
+  assert.equal((await Portfolio.transaction(fresh)).profile.primary,"Backend v1");
+});
+test("resume selection stays manual and changing defaults does not rewrite a job",async()=>{
+  const storage=new Map(),db=vault();
+  const ui=mount(storage,false,null,db);
+  await ui.personal.click();
+  await addFile(ui,fakeResume,"Backend v1");
+  await ui.saveProfile.click();
+  assert.equal(storage.size,0);
+  ui.btn("detail","使用默认简历 · Backend v1").click();
+  assert.equal(Object.values(Forge.read(storage.get("careerforge:v1")).records)[0].status,"new");
+  ui.btn("detail","标记已投").click();
+  await ui.personal.click();
+  await addFile(ui,fakeFile("second.docx","PK\x03\x04 mock"),"Fullstack v2");
+  ui.btn("resumeRows","设为默认").click();
+  await ui.saveProfile.click();
+  assert.equal(ui.versions.children.length,2);
+  assert.equal(ui.detail.all().find(n=>n.attrs.list==="versions").value,"Backend v1");
+  assert.equal(Object.values(Forge.read(storage.get("careerforge:v1")).records)[0].resume,"Backend v1");
+  assert.ok(ui.btn("detail","使用默认简历 · Fullstack v2"));
+});
+test("bad links, tampered attachments, duplicate versions and oversized files are rejected",async()=>{
+  for(const url of ["javascript:alert(1)","https://person:pass@example.test","data:,hi","http://x","https://a\\b"]){
+    assert.throws(()=>Portfolio.validate({...Portfolio.empty(),links:[{label:"home",url}]}));
+  }
+  await assert.rejects(Portfolio.attach(fakeFile("bad.pdf","<script>"),"bad"));
+  await assert.rejects(Portfolio.attach(fakeFile("bad.exe","%PDF-"),"bad"));
+  await assert.rejects(Portfolio.attach({name:"huge.docx",size:5242881},"huge"),/5 MiB/);
+  const f=await Portfolio.attach(fakeResume,"v1");
+  const data={...Portfolio.empty(),files:[f],primary:"v1"};
+  for(const patch of [{files:[f,f]},{files:[{...f,size:999}]},{primary:"v2"},{format:"other"},{links:{}},{files:[{...f,data:"--"}]}])
+    assert.throws(()=>Portfolio.validate({...data,...patch}));
+  assert.deepEqual(Portfolio.common("Java, go；SQL、Spring Boot",["JavaScript","Go","Spring Boot","MySQL"]),["Go","Spring Boot"]);
+});
+test("failed saves and concurrent tabs keep the existing profile and the draft",async()=>{
+  const db=vault();
+  const a=mount(new Map(),false,null,db),b=mount(new Map(),false,null,db);
+  await a.personal.click();await b.personal.click();
+  write(a.pname,"A");write(b.pname,"B");
+  db.fail=true;
+  await a.saveProfile.click();
+  assert.equal(a.profile.open,true);
+  assert.match(a.pstatus.textContent,/失败/);
+  db.fail=false;
+  await a.saveProfile.click();await b.saveProfile.click();
+  assert.equal(b.profile.open,true);
+  assert.match(b.pstatus.textContent,/另一窗口/);
+  assert.equal((await Portfolio.transaction(db)).profile.name,"A");
+  await b.exportProfile.click();
+  assert.equal(JSON.parse(await b.blob.text()).name,"B");
+});
+test("unavailable storage allows portable export, failed imports and unadded files preserve draft",async()=>{
+  const ui=mount(new Map(),true);
+  await ui.personal.click();
+  assert.match(ui.pstatus.textContent,/仅本页有效/);
+  write(ui.pname,"Draft");
+  ui.profileBackup.files=[new Blob(["{}"])];
+  await ui.profileBackup.onchange();
+  assert.equal(ui.pname.value,"Draft");
+  ui.resumeFile.files=[fakeResume];ui.resumeFile.onchange();
+  await ui.saveProfile.click();
+  assert.equal(ui.profile.open,true);
+  await ui.addResume.click();
+  await ui.saveProfile.click();
+  assert.match(ui.toast.textContent,/仅本页有效/);
+  await ui.personal.click();
+  await ui.exportProfile.click();
+  assert.equal(JSON.parse(await ui.blob.text()).name,"Draft");
 });

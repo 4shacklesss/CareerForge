@@ -25,6 +25,14 @@
     clearTimeout(timer);
     timer=setTimeout(()=>{$("toast").textContent="";},3800);
   }
+  function download(blob,filename){
+    const url=URL.createObjectURL(blob);
+    const link=el("a");link.href=url;link.download=filename;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }
+  let refreshProfile=()=>{};
+  const personal=profileEditor({$,el,btn,toast,today,download,refresh:()=>refreshProfile()});
   function warn(){
     writable=false;
     $("memory").hidden=false;
@@ -205,6 +213,7 @@
   }
   function detail(j){
     const panel=$("detail");
+    refreshProfile=()=>{};
     panel.replaceChildren();
     panel.hidden=!j;
     if(!j) return;
@@ -245,15 +254,28 @@
       }
       panel.append(links);
     }
-    if(row.status==="applied") panel.append(form(j,row));
+    const defaults=btn("","pickDefault",null);
+    const recordForm=form(j,row,defaults);
+    if(row.status==="applied") panel.append(recordForm);
     const evidence=el("section","section");
+    const overlap=el("small","common");
     const label=el("div","line");label.append(el("h3","","岗位与毕业要求"),pill(j));
     evidence.append(label,el("p","",j.reason),el("p","",j.check));
     if(j.skills.length){
       const tags=el("div","tags");
       for(const t of j.skills) tags.append(el("span","tag",t));
       evidence.append(tags,el("small","","JD 提及的技术，部分可能是可选项。"));
+      evidence.append(overlap);
     }
+    refreshProfile=()=>{
+      const profile=personal.get();
+      const common=Portfolio.common(profile.skills,j.skills);
+      overlap.hidden=!common.length;
+      overlap.textContent="你的资料与 JD 都提到 "+common.join("、");
+      defaults.hidden=!profile.primary;
+      defaults.textContent="使用默认简历 · "+profile.primary;
+    };
+    refreshProfile();
     for(const q of [j.dateQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
     panel.append(evidence);
     const visa=el("section","section");
@@ -262,10 +284,10 @@
     for(const q of [j.visaQuote,j.authQuote]) if(q) visa.append(el("blockquote","",q));
     visa.append(el("small","","OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
     panel.append(visa);
-    if(row.status!=="applied") panel.append(form(j,row));
+    if(row.status!=="applied") panel.append(recordForm);
     panel.append(el("p","stamp","首次发现 "+date(j.first)+"　·　最近见到 "+date(j.last)+(j.published?"　·　首发 "+j.published:"")));
   }
-  function form(j,row){
+  function form(j,row,defaults){
     const group=el("section","section record");
     const title=el("div","line");
     const saved=el("small","","");
@@ -280,6 +302,17 @@
       if(type==="date") input.max=today();
       else input.maxLength=limit;
       input.placeholder=key==="resume"?"如 backend-v2":key==="note"?"记录要核对的条件、后续动作或官网回执":"";
+      if(key==="resume"){
+        input.setAttribute("list","versions");
+        defaults.onclick=()=>{
+          const primary=personal.get().primary;
+          if(!primary||input.value===primary)return;
+          if(input.value&&!confirm("用默认版本名替换当前岗位的简历记录？"))return;
+          input.value=primary;
+          input.oninput();
+        };
+        defaults.hidden=true;
+      }
       input.oninput=()=>{
         if(type==="date"&&(!input.value||!input.validity.valid)){saved.textContent="请填写有效日期";return;}
         record(j,{[key]:input.value});
@@ -293,7 +326,7 @@
     }
     if(row.status==="applied") fields.append(field("投递日期","date","date"));
     fields.append(field("简历版本","resume","text",100));
-    group.append(fields,field("备注","note","area",1500));
+    group.append(fields,defaults,field("备注","note","area",1500));
     return group;
   }
   function sources(){
@@ -323,10 +356,7 @@
   $("settings").onclick=()=>{$("result").textContent=""; $("backup").showModal();};
   $("close").onclick=()=>$("backup").close();
   $("export").onclick=()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
-    const link=el("a"); link.href=url; link.download="careerforge-"+today()+".backup.json";
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    download(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"careerforge-"+today()+".backup.json");
   };
   $("import").onclick=()=>$("restore").click();
   $("restore").onchange=async()=>{

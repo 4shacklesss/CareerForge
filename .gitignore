@@ -13,6 +13,11 @@ __pycache__/
 *.zip
 *.bundle
 *.backup.json
+*.pdf
+*.docx
+*.doc
+*.rtf
+/private/
 *credentials*.json
 *token*.json
 node_modules/
