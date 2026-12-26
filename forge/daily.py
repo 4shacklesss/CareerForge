@@ -7,7 +7,7 @@ import sqlite3
 import time
 
 from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target
-from . import directory, recovery, watchlist
+from . import directory, health, recovery, watchlist
 from .feeds import EMPLOYERS, check_id, SITES
 
 TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6,
@@ -103,11 +103,41 @@ def active_sources(db,boards,enabled):
     return active
 
 
+def publish(data,page):
+    render(data,page)
+    health.remember_page(page)
+
+
+def repair_page(folder):
+    """Rebuild only the generated file, with a read-only database and no network."""
+    local=folder/".local"
+    path=local/"jobs.sqlite"
+    if not path.is_file():
+        raise health.IntegrityError("没有可用的本地岗位库，未改动页面。")
+    health.require_original(local)
+    with exclusive(local/"update.lock"),health.readonly(path) as db:
+        db.execute("BEGIN")
+        health.validate_database(db)
+        data=snapshot(db,not (folder/"Discovery.off").exists())
+        page=folder/"CareerForge.html"
+        if (local/"pending-report").exists() or not health.matches_source(page,data):
+            publish(data,page)
+            if not health.matches_source(page,data):
+                raise health.IntegrityError("重建后未通过校验，请保留原始数据库。")
+            (local/"pending-report").unlink(missing_ok=True)
+            print("已用现有岗位库离线重建并校验页面。")
+        else:
+            print("页面已是有效版本，无需改动。")
+
+
 def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory=True, **kwargs):
     """Guard both the database and HTML. Daily checks do not fetch before the chosen hour."""
     local=folder/".local"
     local.mkdir(exist_ok=True)
+    health.require_original(local)
     with exclusive(local/"update.lock"), closing(connect(local/"jobs.sqlite")) as db:
+        prior=any((local/name).exists() for name in ("page.sha256","pending-report","checkpoints"))
+        health.validate_database(db,allow_empty=not prior)
         initialize(db)
         enabled=include_directory and not (folder/"Discovery.off").exists()
         page=folder/"CareerForge.html"
@@ -119,11 +149,16 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
             if retry and not active_sources(db,boards,enabled).intersection(retry):
                 retry=[]
             if not retry:
-                if not page.exists() or marker.exists():
-                    render(snapshot(db,enabled),page)
+                if marker.exists() or not health.intact(page):
+                    publish(snapshot(db,enabled),page)
                     marker.unlink(missing_ok=True)
                 return 0
             mode="retry"
+        if mode in ("manual","daily","retry"):
+            try:
+                health.checkpoint(db,local,current.date())
+            except (health.IntegrityError,OSError,sqlite3.Error) as exc:
+                print(f"Pre-sync checkpoint unavailable ({type(exc).__name__}). Previous copies retained.",flush=True)
         summary_info=watchlist.configure(db,folder/"Watch.txt")
         errors={}
         warning=""
@@ -159,7 +194,8 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
         if warning:
             data["discovery"]["warning"]=warning
         data["watchInfo"]=summary_info
-        render(data,page)
+        health.validate_database(db)
+        publish(data,page)
         marker.unlink(missing_ok=True)
         for board,error in errors.items():
             print(f"{board}: {error}. Previous listings retained.")

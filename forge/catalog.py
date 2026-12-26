@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from functools import partial
 from http.client import HTTPException
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import changes, directory, eligibility, reader, technical, watchlist
@@ -323,8 +324,8 @@ def snapshot(db, directory_enabled=True):
                 platforms={key:PLATFORMS[site[0]] for key,site in sites.items()})
 
 
-def render(data, target):
-    """Build a self-contained page using an atomic replacement in the same directory."""
+def document(data):
+    """Render a deterministic document for both publication and diagnostics."""
     def read(file):
         return (ROOT/"web"/file).read_text(encoding="utf-8")
     encoded = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
@@ -336,6 +337,18 @@ def render(data, target):
            .replace("/*REVIEW*/",read("review.js"))
            .replace("/*EDITOR*/",read("editor.js")).replace("/*VIEW*/",read("app.js"))
            .replace("<!--CATALOG-->",encoded))
-    tmp = target.with_suffix(".html.tmp")
-    tmp.write_text(doc,encoding="utf-8")
-    tmp.replace(target)
+    return doc
+
+
+def render(data, target):
+    """Publish in one replace step. Keep the old page if a write is interrupted."""
+    if target.is_symlink():
+        raise OSError("refusing to replace a linked page")
+    doc=document(data)
+    with NamedTemporaryFile(dir=target.parent,suffix=".html.tmp",delete=False) as stream:
+        tmp=Path(stream.name)
+    try:
+        tmp.write_text(doc,encoding="utf-8",newline="\n")
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)

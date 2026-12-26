@@ -1,0 +1,225 @@
+"""Read-only diagnostics, protected pre-sync checkpoints and offline page verification."""
+from contextlib import closing
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import NamedTemporaryFile
+from time import monotonic
+
+from . import catalog, directory, feeds, reader
+
+PAGE_LIMIT = 64*1024*1024
+
+
+class IntegrityError(RuntimeError):
+    """The local state is unsafe to replace. Preserve the previous working page."""
+
+
+def validate_database(db, *,allow_empty=False):
+    """Check file consistency as well as invariants SQLite cannot infer from JSON."""
+    result=db.execute("PRAGMA quick_check(1)").fetchone()
+    if not result or result[0]!="ok":
+        raise IntegrityError("SQLite 检查未通过。保留数据库和上一次页面。")
+    if not allow_empty and not db.execute("SELECT 1 FROM listings LIMIT 1").fetchone():
+        raise IntegrityError("岗位库缺少原有记录，未用公开样例覆盖。请先核对同步前副本。")
+    try:
+        sites=directory.registry(db)
+        for board,pid,payload in db.execute("SELECT board,post,payload FROM listings"):
+            row=json.loads(payload)
+            if (board not in sites or not feeds.check_id(sites[board][0],pid) or
+                    row["board"]!=board or row["id"]!=pid or type(row["id"]) is not type(pid) or
+                    not isinstance(row["title"],str) or not row["title"].strip() or
+                    not isinstance(row["location"],str) or row["kind"] not in {"intern","grad"} or
+                    not isinstance(row["skills"],list)):
+                raise ValueError("inconsistent posting")
+        invalid=db.execute("""SELECT 1 FROM runs r LEFT JOIN checks c ON c.run=r.id
+            WHERE r.finished IS NOT NULL GROUP BY r.id HAVING count(c.board)<>r.expected LIMIT 1""").fetchone()
+        if invalid:
+            raise ValueError("invalid batch count")
+        orphan=db.execute("""SELECT 1 FROM checks c LEFT JOIN runs r ON c.run=r.id
+                             WHERE r.id IS NULL LIMIT 1""").fetchone()
+        if orphan:
+            raise ValueError("unlinked board check")
+        for table in ("events","observations"):
+            missing=db.execute(f"""SELECT 1 FROM {table} e LEFT JOIN listings l
+                ON e.board=l.board AND e.post=CAST(l.post AS TEXT) WHERE l.post IS NULL LIMIT 1""").fetchone()
+            if missing:
+                raise ValueError("unlinked job history")
+        for row in db.execute("SELECT * FROM directory_checks"):
+            directory.validate_row(row)
+    except (ValueError,TypeError,AttributeError,KeyError,IndexError) as exc:
+        raise IntegrityError("岗位编号、来源或批次记录不一致。保留原文件，暂停写入。") from exc
+    return True
+
+
+def readonly(path):
+    return closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True,timeout=4))
+
+
+def require_original(local):
+    """Do not silently replace lost history with the public starter."""
+    path=local/"jobs.sqlite"
+    if local.is_symlink() or path.is_symlink():
+        raise IntegrityError("本地岗位库路径异常，未替换原有资料。")
+    if not path.is_file() or path.stat().st_size==0:
+        if ((local/"page.sha256").exists() or (local/"pending-report").exists() or
+                any((local/"checkpoints").glob("*.sqlite"))):
+            raise IntegrityError("已有历史的岗位库缺失或为空，未使用样例覆盖。请先运行本地检查。")
+
+
+def checkpoint(db,local,day):
+    """Once per local day, save a consistent SQLite copy before network writes.
+
+    The caller holds the project-wide update lock. Keep older checkpoints private
+    and intact. Never copy an active WAL database by reading the main file alone.
+    """
+    directory_path=local/"checkpoints"
+    if directory_path.is_symlink():
+        raise IntegrityError("检查点目录不能是链接。")
+    directory_path.mkdir(exist_ok=True)
+    target=directory_path/(day.isoformat()+".sqlite")
+    if target.exists():
+        if target.is_symlink() or not target.is_file():
+            raise IntegrityError("检查点路径异常。")
+        with readonly(target) as saved:
+            validate_database(saved)
+        return target
+    start=monotonic()
+    def bound(status,left,total):
+        if monotonic()-start>15:
+            raise TimeoutError("SQLite checkpoint timed out")
+    with NamedTemporaryFile(dir=directory_path,suffix=".tmp",delete=False) as stream:
+        temp=Path(stream.name)
+    try:
+        with closing(sqlite3.connect(temp)) as saved:
+            db.backup(saved,pages=128,progress=bound,sleep=.1)
+            validate_database(saved)
+        if target.exists():
+            raise FileExistsError("checkpoint already exists")
+        temp.rename(target)
+    finally:
+        temp.unlink(missing_ok=True)
+    return target
+
+
+def latest_checkpoint(local):
+    folder=local/"checkpoints"
+    if folder.is_symlink() or not folder.is_dir():
+        return None
+    for path in sorted(folder.glob("????-??-??.sqlite"),reverse=True):
+        if not path.is_file() or path.is_symlink():
+            continue
+        try:
+            date.fromisoformat(path.stem)
+            with readonly(path) as db:
+                validate_database(db)
+            return path
+        except (ValueError,OSError,sqlite3.Error,IntegrityError):
+            continue
+    return None
+
+
+def fingerprint(path):
+    if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=PAGE_LIMIT:
+        return None
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream,"sha256").hexdigest()
+
+
+def receipt(page):
+    return page.parent/".local"/"page.sha256"
+
+
+def remember_page(page):
+    digest=fingerprint(page)
+    if not digest:
+        raise IntegrityError("生成的页面为空、过大或不可用。")
+    target=receipt(page)
+    with NamedTemporaryFile(dir=target.parent,suffix=".tmp",delete=False) as stream:
+        temp=Path(stream.name)
+    try:
+        temp.write_text(digest+"\n",encoding="ascii",newline="\n")
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def intact(page):
+    target=receipt(page)
+    try:
+        if not target.is_file() or target.is_symlink() or target.stat().st_size>80:
+            return False
+        expected=target.read_text(encoding="ascii").strip()
+        return bool(expected and expected==fingerprint(page))
+    except (OSError,UnicodeError):
+        return False
+
+
+def matches_source(page,data):
+    """Check the shipped code and current public data, not browser storage."""
+    if not intact(page):
+        return False
+    try:
+        doc=page.read_text(encoding="utf-8")
+        body=doc.split('id="feed" type="application/json">',1)[1].split("</script>",1)[0]
+        embedded=json.loads(body)
+        if not isinstance(embedded,dict) or catalog.document(embedded)!=doc:
+            return False
+        # These optional diagnostics describe the last scan, not persistent job data.
+        embedded.pop("watchInfo",None)
+        embedded.get("discovery",{}).pop("warning",None)
+        return embedded==data
+    except (OSError,ValueError,IndexError,TypeError,AttributeError):
+        return False
+
+
+def diagnose(folder):
+    """Read-only report, with counts instead of private filenames or watchlist content."""
+    local=folder/".local"
+    path=local/"jobs.sqlite"
+    page=folder/"CareerForge.html"
+    messages=[]
+    code=0
+    if not path.is_file() or path.is_symlink():
+        messages.append("本地岗位库不存在或路径异常。首次使用请先离线构建。")
+        code=2
+    else:
+        try:
+            with readonly(path) as db:
+                db.execute("BEGIN")
+                validate_database(db)
+                data=catalog.snapshot(db,not (folder/"Discovery.off").exists())
+                messages.append(f"岗位库正常，共 {len(data['jobs'])} 条记录。")
+                if matches_source(page,data) and not (local/"pending-report").exists():
+                    messages.append("页面内容与本机代码、岗位库一致。")
+                else:
+                    messages.append("页面缺失、过期或写入中断。可运行 python -m forge --repair-page 离线重建。")
+                    code=1
+                if data["reports"]:
+                    last=data["reports"][0]
+                    messages.append(f"最近批次 {last['day']}，成功 {last['success']}/{last['expected']}，"
+                                    f"失败 {last['failed']}，数量异常 {len(last['drops'])}。")
+                    if not last["end"] or last["failed"] or last["drops"]:
+                        messages.append("有来源待核对，请在日报打开同步详情。")
+                        code=max(code,1)
+                    if last["retry"]["due"]:
+                        messages.append("该批次最早补查时间 "+last["retry"]["due"])
+        except (IntegrityError,sqlite3.Error,OSError,ValueError,TypeError,AttributeError,KeyError):
+            messages.append("岗位库未通过检查或被占用。保留原文件，先退出其他写入进程再检查。")
+            code=2
+    if reader.bundle()=="null":
+        messages.append("PDF 模块未通过校验，仍可粘贴文字。")
+        code=max(code,1)
+    try:
+        directory.pool()
+    except (OSError,TypeError,ValueError):
+        messages.append("公开候选目录不可用，已有招聘板仍可检查。")
+        code=max(code,1)
+    saved=latest_checkpoint(local)
+    if saved:
+        messages.append("最近可用的同步前副本位于 .local/checkpoints/"+saved.name+"。")
+    elif code==2:
+        messages.append("未找到已验证的同步前副本。")
+    return code,messages
