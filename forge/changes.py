@@ -48,12 +48,12 @@ def event(db, board, pid, now, kind):
                (local_day(now),board,str(pid),kind,now))
 
 
-def observe(db, board, pid, now, previous, old_digest, new_digest, missing, baseline):
+def observe(db, board, pid, now, previous, old_digest, new_digest, missing, baseline,extra_changed=False):
     if not previous:
         event(db,board,pid,now,"baseline" if baseline else "new")
     elif missing:
         event(db,board,pid,now,"returned")
-    if old_digest and old_digest!=new_digest:
+    if old_digest and (old_digest!=new_digest or extra_changed):
         event(db,board,pid,now,"updated")
     if old_digest!=new_digest or missing:
         db.execute("INSERT OR REPLACE INTO observations VALUES(?,?,?,NULL)",

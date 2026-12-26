@@ -26,6 +26,7 @@ CUES=[
     ("attendance",r"\b(?:in-person attendance (?:is )?(?:expected|required) (?:at least )?"
                   r"[a-z\d]{1,6} days (?:per|a) week|ability to work (?:on[- ]?site|in[- ]person) "
                   r"in our [a-z ]{1,38} office(?: for the summer)?"
+                  r"|in office [1-5](?:[-–][1-5])? days (?:a|per) week in [a-z ,]{2,42}(?=\.|$)"
                   r"|you (?:will )?need to be able to work out of our [a-z ]{1,38} office during this time"
                   r"|(?:must|are required to) (?:work|be) (?:in|from) (?:our|the) office "
                   r"(?:at least )?[a-z\d]{1,6} days (?:per|a) week)\b"),
@@ -94,6 +95,7 @@ REQUIREMENTS=[
     ("education",r"one or less academic year remaining after your \w+ internship"),
     ("schedule",r"available for a (?:summer 2027 internship \(may/june start dates\) in San Francisco or New York"
                 r"|may or june 2027 start date|10 week internship between june and august)"),
+    ("schedule",r"available terms winter/spring \(january - may 2027\) summer \(may - september 2027\)"),
 ]
 REQUIREMENTS=[(kind,re.compile(r"\b"+pattern,re.I)) for kind,pattern in REQUIREMENTS]
 

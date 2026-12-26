@@ -147,6 +147,18 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("packaged page: resolved work location keeps the original field and corroborating quote",()=>{
+  const data=JSON.parse(mount(new Map()).feed.textContent);
+  const location="Austin, TX, United States";
+  const row={...Forge.filter(data.jobs,blank,opt)[0],location,
+    locationEvidence:{primary:"In-Office",office:location,source:"title",quote:"Austin, TX"}};
+  const ui=mount(new Map(),false,{...data,jobs:[row]});
+  ui.search.value="Austin";ui.search.oninput();
+  const proof=ui.detail.all().find(x=>x.className==="officeProof");
+  assert.ok(proof.all().some(x=>x.textContent.includes("In-Office")&&x.textContent.includes(location)));
+  assert.ok(proof.all().some(x=>x.textContent.includes("职位标题")&&x.textContent.includes("Austin, TX")));
+});
+
 test("packaged page: pay periods, exceptions and office warnings remain readable as text",()=>{
   const data=JSON.parse(mount(new Map()).feed.textContent);
   const quote="Active US security clearance is beneficial but not required.";

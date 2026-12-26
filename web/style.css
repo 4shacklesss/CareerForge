@@ -311,6 +311,9 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .payRow span{color:var(--muted);font-size:13px}
 .conditionLabel{display:block;margin-top:16px}
 .conditionLabel+blockquote{margin-top:5px}
+.officeProof{font-size:13px;color:var(--green);margin-top:7px}
+.officeProof summary{cursor:pointer}
+.officeProof small{display:block;margin-top:5px}
 .verifyFact{color:#89521b}
 @media(max-width:1120px){.controls{flex-wrap:wrap}}
 @media(max-width:760px){

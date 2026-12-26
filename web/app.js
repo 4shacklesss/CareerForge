@@ -480,6 +480,13 @@
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
+    if(j.locationEvidence){
+      const proof=j.locationEvidence,block=el("details","officeProof");
+      block.append(el("summary","","办公城市来自招聘板的办公室信息"),
+        el("small","","主地点 · "+(proof.primary||"空白")+"　/　办公室 · "+proof.office),
+        el("small","",(proof.source==="title"?"职位标题":"发布地点")+" · "+proof.quote+"　/　最近见到 "+date(j.last)));
+      panel.append(block);
+    }
     if(j.discovered)panel.append(el("small","discoveryTag","自动发现 · "+
       (j.source==="Greenhouse"?"名称来自招聘方公开数据。":"显示招聘板标识，公司全名请核对官网。")));
     if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));

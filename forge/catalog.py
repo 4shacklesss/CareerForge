@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
-from . import __version__, changes, conditions, directory, eligibility, reader, technical, watchlist
+from . import __version__, changes, conditions, directory, eligibility, reader, technical, watchlist, worksites
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,9 +21,6 @@ BOARDS = {
     "authenticinsurance": "Authentic", "verkada": "Verkada",
     "c3ascend": "C3 AI", "scaleai": "Scale AI", "doordashusa": "DoorDash",
 }
-US = re.compile(r"\b(?:United States|USA|U\.S\.A|US|California|New York|Washington|Texas|"
-                r"San Francisco|San Mateo|Seattle|Boston|Chicago|Los Angeles|Santa Monica|"
-                r"Redwood City|San Jose|Denver|Austin|Sunnyvale|NYC)\b|,\s*(?:CA|NY|TX|WA|MA|CO|IL|GA|FL|PA|NJ|VA|NC|DC|AZ|OR)\b", re.I)
 CORE_ROLE = re.compile(r"software|back[ -]?end|full[ -]?stack|\bSWE\b|AI engineer|machine learning|application engineer|platform engineer|product engineer", re.I)
 DEPLOYED = re.compile(r"\bforward[ -]deployed (?:AI )?engineer(?:ing)?\b", re.I)
 ROLE = re.compile(CORE_ROLE.pattern+"|"+DEPLOYED.pattern, re.I)
@@ -32,13 +29,12 @@ BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
                             r"(?:software|code|APIs?|applications?))\b", re.I)
 LEVEL = re.compile(r"\b(?:interns?|internships?|new grad\w*|university grad\w*|college grad\w*|early career|entry[ -]level|engineer I|graduate 2027)\b", re.I)
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
-CANADA = re.compile(r"\b(?:Toronto|Vancouver|Montreal|Canada|Ottawa|Calgary|Waterloo|ON|QC|BC|AB)\b(?:,\s*(?:ON|QC|BC|AB))?,\s*CA\b",re.I)
 ADVANCED = re.compile(r"\b(?:Ph\.?D\.?|doctorate|doctoral|master(?:['’]?s)?)\b",re.I)
 UNDERGRAD = re.compile(r"\b(?:BS|B\.S\.|BA|undergrad\w*|bachelor\w*)\b",re.I)
 
 
 def restriction(title,location):
-    if not US.search(CANADA.sub("",location)):
+    if not worksites.is_us(location):
         return "美国地点待核"
     if re.search(r"\bhigh school\b",title,re.I):
         return "高中生项目"
@@ -104,8 +100,8 @@ def clean(value):
 
 def extract(board, p, text):
     title = clean(p["title"])[:180]
-    location = clean((p.get("location") or {}).get("name") or "")[:180]
-    if not (US.search(CANADA.sub("",location)) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
+    location,location_proof=worksites.resolve(p,title,clean)
+    if not (worksites.is_us(location) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
         return None
     role_quote=""
     if DEPLOYED.search(title) and not re.search(r"\bsoftware\b",title,re.I):
@@ -133,6 +129,8 @@ def extract(board, p, text):
                 quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
     facts=eligibility.extract(text)
     job.update(facts)
+    if location_proof:
+        job["locationEvidence"]=location_proof
     if role_quote:
         job["roleQuote"]=role_quote
     if facts.get("dateQuote") and not higher:
@@ -188,7 +186,11 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                 else:
                     job.pop("sourceTitle",None)
                     job.pop("sourceLocation",None)
-                    job["location"] = clean((p.get("location") or {}).get("name") or "")[:180] or job["location"]
+                    place,proof=worksites.resolve(p,job["title"],clean)
+                    job.pop("locationEvidence",None)
+                    job["location"]=place or "地点待核对"
+                    if proof:
+                        job["locationEvidence"]=proof
                 technical.enrich(job,p,text)
                 conditions.enrich(job,text)
             else:
@@ -199,8 +201,13 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                 if not job:
                     continue
             matched+=1
+            if job.get("changed"):
+                job.pop("locationEvidence",None)
+            # Keep legacy content digests stable while tracking structured
+            # fields that can change independently of the location label.
+            extra_changed=bool(previous and previous.get("locationEvidence")!=job.get("locationEvidence"))
             changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
-                            missing.get(pid),baseline)
+                            missing.get(pid),baseline,extra_changed=extra_changed)
             published = p.get("first_published")
             if isinstance(published,str) and re.match(r"^\d{4}-\d\d-\d\d",published):
                 job["published"] = published[:10]
@@ -297,7 +304,7 @@ def snapshot(db, directory_enabled=True):
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
-                          "visaConflict","dateConflict","technical",*conditions.FIELDS):
+                          "visaConflict","dateConflict","technical","locationEvidence",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
