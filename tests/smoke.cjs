@@ -121,6 +121,55 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyBoardRecords(browser){
+  const context=await browser.newContext({viewport:{width:1280,height:900}});
+  try{
+    const page=await context.newPage(),outbound=[],failures=[];
+    page.setDefaultTimeout(6000);
+    page.on("pageerror",e=>failures.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.goto(url);
+    const el=id=>page.locator("#"+id),detail=el("detail");
+    await el("filtersToggle").click();
+    await el("conditionMode").selectOption("applicationLimit");
+    assert.ok(await el("list").locator(".card").count()>0);
+    await detail.locator(".submissionProof summary").click();
+    assert.match(await detail.locator(".submissionProof").innerText(),/application/i);
+    await shot(page,"application-rules");
+    await el("resetConditions").click();
+    await el("filtersToggle").click();
+    const pair=await page.evaluate(()=>{
+      const jobs=JSON.parse(document.getElementById("feed").textContent).jobs;
+      const visible=Forge.filter(jobs,Forge.blank(),{tab:"new",order:"fit",search:""});
+      const first=visible.find(j=>visible.some(item=>item.board===j.board&&item.id!==j.id));
+      return visible.filter(j=>j.board===first.board).slice(0,2);
+    });
+    const [a,b]=pair;
+    await el("search").fill(String(a.id));
+    await detail.getByRole("button",{name:"标记已投",exact:true}).click();
+    await detail.locator("textarea").first().fill("private sample for one application");
+    await el("nav").getByRole("button",{name:/发现/}).click();
+    await el("search").fill(String(b.id));
+    assert.equal(await detail.locator("a.primary").getAttribute("href"),b.url);
+    const proof=detail.locator(".submissionProof");
+    await proof.locator("summary").click();
+    assert.match(await proof.innerText(),/已投 1/);
+    assert.ok(!(await proof.innerText()).includes("private sample"));
+    await page.setViewportSize({width:320,height:844});
+    await proof.scrollIntoViewIfNeeded();
+    await layout(page,320);
+    await shot(page,"application-history");
+    await proof.locator("button.otherPosting").first().click();
+    assert.equal(await detail.locator("a.primary").getAttribute("href"),a.url);
+    assert.equal(await detail.locator("textarea").first().inputValue(),"private sample for one application");
+    const records=await page.evaluate(()=>JSON.parse(localStorage.getItem("careerforge:v1")).records);
+    assert.deepEqual(Object.keys(records),[a.key]);
+    assert.equal(records[a.key].status,"applied");
+    assert.deepEqual(failures,[]);
+    assert.deepEqual(outbound,[]);
+  }finally{await context.close();}
+}
+
 async function verifyTimezones(browser){
   const results={};
   for(const [timeZone,expected] of [["America/Los_Angeles","2027-01-01 00:00"],
@@ -325,6 +374,7 @@ async function run(){
     }
     await page.setViewportSize({width:1300,height:950});
     const versions=await verifyResumeWorkflow(page);
+    await verifyBoardRecords(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);
     assert.deepEqual(outbound,[]);

@@ -382,6 +382,7 @@
       if(due)factsForRow.unshift([due.label,!!due.soon||["review","elapsed"].includes(due.status)]);
       if(j.conditions?.some(row=>row.type==="clearance"))factsForRow.push(["提及安全许可",true]);
       else if(j.authQuote||j.conditions?.some(row=>row.type==="authorization"))factsForRow.push(["提及工作许可",false]);
+      if(j.submission?.some(item=>["limit","annual"].includes(item.kind)))factsForRow.push(["有申请次数上限",true]);
       if(!j.missing&&!j.paused&&!j.changed&&factsForRow.length){
         const facts=el("span","cardFacts");
         for(const [text,flag] of factsForRow)facts.append(el("span",flag?"verifyFact":"",text));
@@ -561,6 +562,56 @@
     block.append(el("small","",caution+"是否仍可申请请以官网为准。最近见到 "+date(j.last)));
     panel.append(block);
   }
+  function ruleName(item){
+    if(item.kind==="limit"){
+      const rolling=/\brolling\b/i.test(item.quote)?"滚动 ":"";
+      return rolling+item.span+(item.unit==="day"?" 天":" 个月")+"内最多 "+item.count+" 份申请"+
+        (/each role only once/i.test(item.quote)?" · 同岗仅一次":"");
+    }
+    const labels={reapply:"再次申请条件",annual:"同一岗位每年一次",season:"招聘季与再次申请",
+      recommend:"建议集中申请一个岗位",multiple:"多岗提交建议",once:"一次申请的适用范围",
+      route:"一次申请时选择方向",delay:"多次提交可能延迟审核",pdf:"招聘方提到 PDF 简历",
+      conflict:"申请次数的说明有冲突"};
+    return labels[item.kind]||"申请说明";
+  }
+  function submissions(panel,j){
+    const rules=j.changed?[]:j.submission||[];
+    const history=Forge.boardHistory(j,state);
+    if(!rules.length&&!history.length)return;
+    const applied=history.filter(row=>row.status==="applied").length,saved=history.length-applied;
+    const limit=rules.some(item=>["limit","annual","conflict"].includes(item.kind));
+    const block=el("details","submissionProof"+(limit?" hasLimit":""));
+    const summary=el("summary");
+    if(rules.length)summary.append(el("strong","",ruleName(rules[0])+(rules.length>1?" 等 "+rules.length+" 条":"")));
+    if(history.length){
+      const counts=[applied?"已投 "+applied:"",saved?"待投 "+saved:""].filter(Boolean);
+      summary.append(el("span","","同一招聘板另有 "+counts.join(" · ")));
+    }
+    block.append(summary);
+    if(rules.length){
+      block.append(el("small","","本岗位申请说明 · 最近见到 "+date(j.last)));
+      for(const item of rules){
+        block.append(el("strong","ruleTitle",ruleName(item)),el("blockquote","",item.quote));
+      }
+    }
+    if(history.length){
+      block.append(el("small","","同一招聘板的其他职位 · 本机记录"));
+      const rows=el("div","previousApplications");
+      for(const record of history){
+        const other=index.get(record.key);
+        const b=btn("","otherPosting",()=>{if(other)jump(other);});
+        b.disabled=!other;
+        const id=record.key.slice(j.board.length+1);
+        const label=other?other.title:"当前快照未收录";
+        b.append(el("strong","",label),el("small","",Forge.tabs[record.status]+
+          (record.date?" · "+record.date:"")+" · #"+id));
+        rows.append(b);
+      }
+      block.append(rows);
+    }
+    if(limit||history.length)block.append(el("small","","仅含本机标记，不含其他渠道或不同招聘板。请按原文核对适用范围和提交时间。"));
+    panel.append(block);
+  }
   function detail(j){
     const panel=$("detail");
     refreshProfile=()=>{};
@@ -607,6 +658,7 @@
       }));
     }
     panel.append(action);
+    submissions(panel,j);
     showTerms(panel,j);
     if(j.related?.length){
       const links=el("div","related");

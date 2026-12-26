@@ -12,6 +12,19 @@ const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("board history never merges employer names, copies personal notes or changes another record",()=>{
+  let state=Forge.blank();
+  for(const [key,status] of [["demo:1","saved"],["demo:2","applied"],["demo:3","saved"],
+      ["demo:4","later"],["demo:5","new"],["demo-x:1","applied"],["demo:99","applied"]]){
+    state=Forge.update(state,key,{status,note:"private note",resume:"private version"},today);
+  }
+  const records=Forge.boardHistory({key:"demo:1",board:"demo"},state);
+  assert.deepEqual(records,[
+    {key:"demo:2",date:today,status:"applied"},{key:"demo:99",date:today,status:"applied"},
+    {key:"demo:3",date:"",status:"saved"}]);
+  assert.equal(Forge.info(state,"demo:2").note,"private note");
+});
+
 test("overview promotes current deadlines and changed saved jobs without guessing eligibility",()=>{
   const now=Date.parse("2026-12-26T18:00Z");
   const sample=(id,fields={})=>({...jobs[0],board:"b"+id,id,key:"b"+id+":"+id,window:"year",
@@ -208,6 +221,36 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("packaged page: only this posting's application policy is shown beside local history",()=>{
+  const data=JSON.parse(mount(new Map()).feed.textContent);
+  const make=(id,board="sample")=>({...Forge.filter(data.jobs,blank,opt)[0],id,board,key:board+":"+id,
+    company:"Sample",related:[],submission:[],url:"https://job-boards.greenhouse.io/"+board+"/jobs/"+id});
+  const raw="Candidates may submit no more than 3 applications in any 90 days.";
+  const limited={...make(1),submission:[{kind:"limit",count:3,span:90,unit:"day",quote:raw}]};
+  const advice={...make(2),submission:[{kind:"multiple",quote:"Choose your top three roles."}]};
+  const other=make(3,"other-board");
+  const list=[limited,advice,other];
+  assert.deepEqual(Forge.filter(list,blank,{...opt,conditionMode:"applicationLimit"}),[limited]);
+  assert.deepEqual(Forge.filter(list,blank,{...opt,conditionMode:"submission"}),[limited,advice]);
+  let state=Forge.update(Forge.blank(),advice.key,{status:"applied",note:"hidden"},today);
+  state=Forge.update(state,other.key,{status:"applied"},today);
+  state=Forge.update(state,"sample:99",{status:"saved"},today);
+  const store=new Map([["careerforge:v1",JSON.stringify(state)]]);
+  const ui=mount(store,false,{...data,jobs:list,syncs:{},reports:[]});
+  const proof=ui.detail.all().find(x=>x.className?.includes("submissionProof"));
+  const text=proof.all().map(x=>x.textContent).join(" ");
+  assert.match(text,/90 天内最多 3 份申请/);
+  assert.match(text,/另有 已投 1 · 待投 1/);
+  assert.ok(text.includes(raw)&&!text.includes("hidden"));
+  const links=proof.all().filter(x=>x.className==="otherPosting");
+  assert.equal(links.length,2);
+  assert.equal(links[1].disabled,true);
+  links[0].click();
+  assert.equal(ui.detail.all().find(x=>x.tag==="a").href,advice.url);
+  assert.ok(!ui.detail.all().some(x=>x.textContent===raw));
+  assert.deepEqual(Forge.read(store.get("careerforge:v1")).records,state.records);
+});
+
 test("packaged page: resolved work location keeps the original field and corroborating quote",()=>{
   const data=JSON.parse(mount(new Map()).feed.textContent);
   const location="Austin, TX, United States";

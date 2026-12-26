@@ -96,6 +96,8 @@ const Forge = (() => {
     }
     if(f.conditionMode==="graduation")return !!j.dateQuote&&!j.dateConflict;
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
+    if(f.conditionMode==="submission")return !!j.submission?.length;
+    if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
   }
   function filter(jobs,state,f,match=()=>({rank:4,entries:[],overlap:[]}),now=Date.now()){
@@ -204,6 +206,16 @@ const Forge = (() => {
       Number(b.saved)-Number(a.saved)||a.rank-b.rank||b.job.first.localeCompare(a.job.first));
     return options;
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus};
+  function boardHistory(job,state){
+    // Only status and date are relevant here. Never copy personal notes,
+    // filenames or resume excerpts into the other job's display.
+    const rows=[];
+    for(const [key,record] of Object.entries(state.records)){
+      if(key===job.key||!key.startsWith(job.board+":")||!["applied","saved"].includes(record.status))continue;
+      rows.push({key,status:record.status,date:record.date});
+    }
+    return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
+  }
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

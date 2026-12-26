@@ -448,3 +448,21 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   .metric{padding-inline:4px}
   .metriclabel{white-space:normal}
 }
+.submissionProof{margin-top:14px;background:#f4f6f4;border-radius:11px;padding:0 14px;
+  font-size:13px;color:var(--fg);overflow-wrap:anywhere}
+.submissionProof.hasLimit{background:#fff4df}
+.submissionProof[open]{padding-bottom:13px}
+.submissionProof summary{padding:11px 0;cursor:pointer;font-weight:600;color:var(--green)}
+.submissionProof.hasLimit summary{color:#754510}
+.submissionProof summary strong+span::before{content:" · "}
+.submissionProof .ruleTitle{display:block;margin-top:8px}
+.submissionProof blockquote{font-size:14px;background:white;margin:4px 0 12px}
+.previousApplications{display:grid;gap:7px;margin:6px 0 10px;max-height:250px;overflow:auto}
+.otherPosting{display:grid;gap:3px;white-space:normal;text-align:left;min-width:0;padding:9px 12px;overflow-wrap:anywhere}
+.otherPosting:disabled{opacity:.75;cursor:default}
+.otherPosting small{font-weight:400}
+@media(max-width:480px){
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:15px}
+  .actions button,.actions a{min-height:42px;display:flex;align-items:center;justify-content:center}
+  .actions .quiet{border-color:var(--line)}
+}
