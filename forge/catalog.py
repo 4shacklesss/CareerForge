@@ -1,15 +1,19 @@
-"""Public job snapshots. Only board identifiers and numeric job IDs form outbound URLs."""
+"""Filter and reconcile public listings. No personal state is read by the synchronizer."""
 import html
 import json
 import re
 import sqlite3
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from http.client import HTTPException
 from pathlib import Path
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.error import HTTPError
+
+from . import changes
+from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
+# Legacy seven-board fixture. Keys are stable across upgrades.
 BOARDS = {
     "gofundme": "GoFundMe", "ziprecruiter": "ZipRecruiter",
     "authenticinsurance": "Authentic", "verkada": "Verkada",
@@ -34,6 +38,7 @@ def connect(path):
         PRIMARY KEY(board, post))""")
     db.execute("""CREATE TABLE IF NOT EXISTS syncs(
         board TEXT PRIMARY KEY, checked TEXT NOT NULL, successful TEXT, error TEXT)""")
+    changes.install(db)
     return db
 
 
@@ -69,50 +74,17 @@ def seed(db, include_snapshot=False):
                            (board,s["checked"],s["success"],s["error"]))
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        raise ValueError("redirect is not a public board response")
-
-
-def fetch(board):
-    if board not in BOARDS:
-        raise ValueError("unknown employer")
-    url = f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"
-    req = Request(url, headers={"Accept": "application/json", "User-Agent": "CareerForge/0.1 personal-job-reader"})
-    with build_opener(NoRedirect).open(req, timeout=15) as response:
-        body = response.read(24_000_001)
-        if len(body) > 24_000_000:
-            raise ValueError("board too large")
-        return json.loads(body)
-
-
 def clean(value):
     """Reduce an untrusted HTML field to text. Browser output always uses textContent."""
     return " ".join(html.unescape(re.sub("<[^>]*>", " ", html.unescape(value))).split())
 
 
-def validate(data):
-    """Reject empty, truncated or malformed listings before changing any status."""
-    jobs = data.get("jobs") if isinstance(data, dict) else None
-    if not isinstance(jobs, list) or not jobs or data.get("meta", {}).get("total") != len(jobs):
-        raise ValueError("incomplete board")
-    seen = {}
-    for post in jobs:
-        pid = post.get("id")
-        if type(pid) is not int or not 0 < pid < 2**53 or not isinstance(post.get("title"), str) or not post["title"].strip():
-            raise ValueError("bad job row")
-        if pid in seen and seen[pid] != post:
-            raise ValueError("conflicting job IDs")
-        seen[pid] = post
-    return seen
-
-
 def extract(board, p, text):
     title = clean(p["title"])[:180]
     location = clean((p.get("location") or {}).get("name") or "")[:180]
-    if not (US.search(location) and ROLE.search(title) and LEVEL.search(title)) or SENIOR.search(title):
+    if not (US.search(location) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
         return None
-    kind = "intern" if re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
+    kind = "intern" if p.get("internship") or re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
     skills = [name for name, pattern in TECH.items() if pattern.search(text)][:9]
     areas = [key for key, regex in [
         ("backend", r"\bback[ -]?end\b"), ("full", r"\bfull[ -]?stack\b"),
@@ -128,15 +100,24 @@ def extract(board, p, text):
                 quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
 
 
-def apply_board(db, board, data, now):
+def apply_board(db, board, data, now, run=None):
     """Update one employer atomically. Missing from the feed does not mean closed."""
-    posts = validate(data)
-    saved = {pid: json.loads(payload) for pid,payload in db.execute(
-        "SELECT post,payload FROM listings WHERE board=?", (board,))}
+    posts = validate(data,SITES[board][0])
+    baseline = not db.execute("SELECT 1 FROM syncs WHERE board=? AND successful IS NOT NULL",(board,)).fetchone()
+    rows = db.execute("""SELECT l.post,l.payload,l.missing_since,o.digest FROM listings l
+                         LEFT JOIN observations o ON l.board=o.board AND CAST(l.post AS TEXT)=o.post
+                         WHERE l.board=?""",(board,)).fetchall()
+    saved={pid:json.loads(payload) for pid,payload,_,_ in rows}
+    missing={pid:since for pid,_,since,_ in rows}
+    hashes={pid:d for pid,_,_,d in rows}
+    matched=0
     with db:
         for pid, p in posts.items():
-            text = clean(p.get("content") or "")
             previous = saved.get(pid)
+            # Discard irrelevant titles before decoding large HTML descriptions.
+            if not previous and not ROLE.search(p["title"]):
+                continue
+            text = clean(p.get("content") or "")
             if previous and previous.get("reviewed"):
                 job = previous.copy()
                 # A changed quote invalidates the corresponding recommendation.
@@ -157,6 +138,9 @@ def apply_board(db, board, data, now):
                                sourceLocation=clean((p.get("location") or {}).get("name") or "")[:180])
                 if not job:
                     continue
+            matched+=1
+            changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
+                            missing.get(pid),baseline)
             published = p.get("first_published")
             if isinstance(published,str) and re.match(r"^\d{4}-\d\d-\d\d",published):
                 job["published"] = published[:10]
@@ -165,36 +149,64 @@ def apply_board(db, board, data, now):
                 last_seen=excluded.last_seen,missing_since=NULL""",
                        (board,pid,json.dumps(job),now,now))
         for pid in saved.keys()-posts.keys():
-            db.execute("""UPDATE listings SET missing_since=COALESCE(missing_since,?)
-                       WHERE board=? AND post=?""",(now,board,pid))
+            changes.absent(db,board,pid,now,missing[pid])
+        changes.check(db,run,board,len(posts),matched,len(data["jobs"])-len(posts))
         db.execute("INSERT OR REPLACE INTO syncs VALUES(?,?,?,NULL)",(board,now,now))
 
 
-def refresh(db, boards=BOARDS, loader=fetch, now=None):
-    """Fetch in a small pool. Each board uses an independent single-writer commit."""
-    now = now or datetime.now(timezone.utc).isoformat(timespec="seconds")
+def refresh(db, boards=EMPLOYERS, loader=fetch, now=None, trigger="manual", progress=None):
+    """Commit per board, never hold a database lock while waiting for the network."""
+    boards = list(dict.fromkeys(boards))
+    if not boards or not set(boards).issubset(EMPLOYERS):
+        raise ValueError("empty or unknown employer")
+    start = now or clock()
     errors = {}
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks = {b:pool.submit(loader,b) for b in boards}
-        for board,future in tasks.items():
+    with db:
+        run=db.execute("INSERT INTO runs(day,started,expected,trigger) VALUES(?,?,?,?)",
+                       (changes.local_day(start),start,len(boards),trigger)).lastrowid
+    # Keep at most four complete employer feeds in memory, even on a slow disk.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pending = {}
+        queue=iter(boards)
+        def submit():
+            key=next(queue,None)
+            if key is not None:
+                pending[pool.submit(loader,key)]=key
+        for _ in range(4):
+            submit()
+        while pending:
+            future=next(as_completed(pending))
+            board=pending.pop(future)
             try:
-                apply_board(db,board,future.result(),now)
+                apply_board(db,board,future.result(),start,run=run)
             except (OSError,HTTPException,ValueError,TypeError,AttributeError,KeyError,RuntimeError) as exc:
-                errors[board] = type(exc).__name__
+                error=f"HTTP {exc.code}" if isinstance(exc,HTTPError) else type(exc).__name__
+                errors[board]=error
                 with db:
                     db.execute("""INSERT INTO syncs VALUES(?,?,NULL,?)
                         ON CONFLICT(board) DO UPDATE SET checked=excluded.checked,error=excluded.error""",
-                               (board, now, errors[board]))
+                               (board,start,error))
+                    changes.check(db,run,board,error=error)
+            if progress:
+                progress(board,errors.get(board))
+            submit()
+    with db:
+        db.execute("UPDATE runs SET finished=? WHERE id=?",(now or clock(),run))
     return errors
+
+
+def clock():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def snapshot(db):
     """Only public data is shipped. Preferences and application history stay in the browser."""
     jobs = []
+    withdrawn={(b,p):t for b,p,t in db.execute("SELECT board,post,withdrawn FROM observations WHERE withdrawn IS NOT NULL")}
     for b,pid,payload,first,last,missing in db.execute("SELECT * FROM listings ORDER BY rowid"):
         record = json.loads(payload)
-        record.update(key=f"{b}:{pid}",company=BOARDS[b],first=first,last=last,missing=missing,
-                      url=f"https://job-boards.greenhouse.io/{b}/jobs/{pid}")
+        record.update(key=f"{b}:{pid}",company=EMPLOYERS[b],first=first,last=last,missing=missing,
+                      source=PLATFORMS[SITES[b][0]],url=job_url(b,pid),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
@@ -202,7 +214,9 @@ def snapshot(db):
                           check="请重新查看公司招聘页。",quote="",dateQuote="",visaQuote="",authQuote="",higher=False)
         jobs.append(record)
     syncs = {b:{"checked":t,"success":s,"error":e} for b,t,s,e in db.execute("SELECT * FROM syncs")}
-    return dict(jobs=jobs,boards=BOARDS,syncs=syncs)
+    changes.related(jobs)
+    return dict(jobs=jobs,boards=EMPLOYERS,syncs=syncs,reports=changes.reports(db),
+                platforms={key:PLATFORMS[site[0]] for key,site in SITES.items()})
 
 
 def render(data, target):
