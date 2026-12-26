@@ -8,9 +8,7 @@ import sqlite3
 from tempfile import NamedTemporaryFile
 from time import monotonic
 
-from . import catalog, directory, feeds, reader
-
-PAGE_LIMIT = 64*1024*1024
+from . import catalog, directory, feeds, reader, records
 
 
 class IntegrityError(RuntimeError):
@@ -26,14 +24,18 @@ def validate_database(db, *,allow_empty=False):
         raise IntegrityError("岗位库缺少原有记录，未用公开样例覆盖。请先核对同步前副本。")
     try:
         sites=directory.registry(db)
-        for board,pid,payload in db.execute("SELECT board,post,payload FROM listings"):
-            row=json.loads(payload)
-            if (board not in sites or not feeds.check_id(sites[board][0],pid) or
-                    row["board"]!=board or row["id"]!=pid or type(row["id"]) is not type(pid) or
-                    not isinstance(row["title"],str) or not row["title"].strip() or
-                    not isinstance(row["location"],str) or row["kind"] not in {"intern","grad"} or
-                    not isinstance(row["skills"],list)):
+        for board,pid,payload,first,last,missing in db.execute(
+                "SELECT board,post,payload,first_seen,last_seen,missing_since FROM listings"):
+            if (board not in sites or not feeds.check_id(sites[board][0],pid)
+                    or type(payload) is not str or len(payload)>records.MAX_PAYLOAD):
                 raise ValueError("inconsistent posting")
+            try:
+                records.posting(records.parse(payload),board,pid)
+                records.stamp(first)
+                records.stamp(last)
+                records.stamp(missing,True)
+            except ValueError as exc:
+                raise IntegrityError("岗位字段、原文依据或日期损坏。保留原数据库和上一次页面，暂停写入。") from exc
         invalid=db.execute("""SELECT 1 FROM runs r LEFT JOIN checks c ON c.run=r.id
             WHERE r.finished IS NOT NULL GROUP BY r.id HAVING count(c.board)<>r.expected LIMIT 1""").fetchone()
         if invalid:
@@ -122,7 +124,7 @@ def latest_checkpoint(local):
 
 
 def fingerprint(path):
-    if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=PAGE_LIMIT:
+    if path.is_symlink() or not path.is_file() or not 0<path.stat().st_size<=catalog.PAGE_LIMIT:
         return None
     with path.open("rb") as stream:
         return hashlib.file_digest(stream,"sha256").hexdigest()
@@ -206,7 +208,10 @@ def diagnose(folder):
                         code=max(code,1)
                     if last["retry"]["due"]:
                         messages.append("该批次最早补查时间 "+last["retry"]["due"])
-        except (IntegrityError,sqlite3.Error,OSError,ValueError,TypeError,AttributeError,KeyError):
+        except IntegrityError as exc:
+            messages.append(str(exc))
+            code=2
+        except (sqlite3.Error,OSError,ValueError,TypeError,AttributeError,KeyError):
             messages.append("岗位库未通过检查或被占用。保留原文件，先退出其他写入进程再检查。")
             code=2
     if reader.bundle()=="null":

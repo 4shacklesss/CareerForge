@@ -12,10 +12,11 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               technical, tracks, watchlist, worksites)
+               records, technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
+PAGE_LIMIT = 64*1024*1024
 # Legacy seven-board fixture. Keys are stable across upgrades.
 BOARDS = {
     "gofundme": "GoFundMe", "ziprecruiter": "ZipRecruiter",
@@ -161,7 +162,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
     rows = db.execute("""SELECT l.post,l.payload,l.missing_since,o.digest FROM listings l
                          LEFT JOIN observations o ON l.board=o.board AND CAST(l.post AS TEXT)=o.post
                          WHERE l.board=?""",(board,)).fetchall()
-    saved={pid:json.loads(payload) for pid,payload,_,_ in rows}
+    saved={pid:records.parse(payload) for pid,payload,_,_ in rows}
     missing={pid:since for pid,_,since,_ in rows}
     hashes={pid:d for pid,_,_,d in rows}
     matched=0
@@ -207,21 +208,26 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     continue
             matched+=1
             if job.get("changed"):
-                job.pop("areaEvidence",None)
-                job.pop("locationEvidence",None)
-                job.pop("deadline",None)
-                job.pop("degree",None)
-                job.pop("boardPay",None)
-                job.pop("fieldsChecked",None)
+                # Old provider fields and the evidence derived from them must
+                # be invalidated together, even when extraction no longer matches.
+                for field in ("areaEvidence","technical","locationEvidence","deadline",
+                              "degree","boardPay","fieldsChecked",*conditions.FIELDS):
+                    job.pop(field,None)
             # Keep legacy content digests stable while tracking structured
             # fields that can change independently of the location label.
             extra_changed=bool(previous and (board_fields.changed(previous,job) or
                 any(previous.get(k)!=job.get(k) for k in ("locationEvidence","deadline"))))
-            changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
-                            missing.get(pid),baseline,extra_changed=extra_changed)
             published = p.get("first_published")
             if isinstance(published,str) and re.match(r"^\d{4}-\d\d-\d\d",published):
-                job["published"] = published[:10]
+                try:
+                    records.day(published[:10])
+                except ValueError:
+                    pass  # Discard an invalid optional date, never invent one.
+                else:
+                    job["published"] = published[:10]
+            payload=records.stored(job,board,pid)
+            changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
+                            missing.get(pid),baseline,extra_changed=extra_changed)
             if job==previous:
                 db.execute("UPDATE listings SET last_seen=?,missing_since=NULL WHERE board=? AND post=?",
                            (now,board,pid))
@@ -229,7 +235,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                 db.execute("""INSERT INTO listings VALUES(?,?,?,?,?,NULL)
                     ON CONFLICT(board,post) DO UPDATE SET payload=excluded.payload,
                     last_seen=excluded.last_seen,missing_since=NULL""",
-                           (board,pid,json.dumps(job),now,now))
+                           (board,pid,payload,now,now))
         if changes.check(db,run,board,len(posts),matched,len(data["jobs"])-len(posts)):
             for pid in saved.keys()-posts.keys():
                 changes.absent(db,board,pid,now,missing[pid])
@@ -355,31 +361,45 @@ def snapshot(db, directory_enabled=True):
 def document(data):
     """Render a deterministic document for both publication and diagnostics."""
     def read(file):
-        return (ROOT/"web"/file).read_text(encoding="utf-8")
-    encoded = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
+        text=(ROOT/"web"/file).read_text(encoding="utf-8")
+        if not text.strip():
+            raise ValueError("empty page source")
+        return text
+    def insert(file,key,value):
+        text=read(file)
+        if text.count(key)!=1:
+            raise ValueError("incomplete page component")
+        return text.replace(key,value)
+    encoded = json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<",r"\u003c")
     vocabulary=json.dumps(technical.TECHNOLOGIES,separators=(",",":")).replace("<",r"\u003c")
-    doc = (read("template.html").replace("<!--VERSION-->",__version__)
-           .replace("/*STYLE*/",read("style.css"))
-           .replace("/*MATCH*/",read("match.js").replace("/*VOCAB*/{}",vocabulary))
-           .replace("/*LOGIC*/",read("model.js")).replace("/*PROFILE*/",read("profile.js"))
-           .replace("/*READER*/",read("reader.js").replace("/*PDFJS*/null",reader.bundle()))
-           .replace("/*REVIEW*/",read("review.js"))
-           .replace("/*EDITOR*/",read("editor.js")).replace("/*BACKUP*/",read("backup.js"))
-           .replace("/*COMPARE*/",read("compare.js"))
-           .replace("/*VIEW*/",read("app.js"))
-           .replace("<!--CATALOG-->",encoded))
-    return doc
+    template=read("template.html")
+    parts={
+        "<!--VERSION-->":__version__, "<!--CATALOG-->":encoded,
+        "/*STYLE*/":read("style.css"), "/*MATCH*/":insert("match.js","/*VOCAB*/{}",vocabulary),
+        "/*LOGIC*/":read("model.js"), "/*PROFILE*/":read("profile.js"),
+        "/*READER*/":insert("reader.js","/*PDFJS*/null",reader.bundle()),
+        "/*REVIEW*/":read("review.js"), "/*EDITOR*/":read("editor.js"),
+        "/*BACKUP*/":read("backup.js"), "/*COMPARE*/":read("compare.js"), "/*VIEW*/":read("app.js")
+    }
+    if (any(template.count(key)!=1 for key in parts) or not template.rstrip().endswith("</html>") or
+            '<script id="feed" type="application/json"><!--CATALOG--></script>' not in template):
+        raise ValueError("incomplete page template")
+    # Replace markers only in the template, never inside a quotation or a module.
+    return re.sub("|".join(map(re.escape,parts)),lambda hit:parts[hit.group()],template)
 
 
 def render(data, target):
     """Publish in one replace step. Keep the old page if a write is interrupted."""
     if target.is_symlink():
         raise OSError("refusing to replace a linked page")
-    doc=document(data)
+    body=document(data).encode("utf-8")
+    if not 0<len(body)<=PAGE_LIMIT:
+        raise ValueError("unexpected page size")
     with NamedTemporaryFile(dir=target.parent,suffix=".html.tmp",delete=False) as stream:
         tmp=Path(stream.name)
     try:
-        tmp.write_text(doc,encoding="utf-8",newline="\n")
+        if tmp.write_bytes(body)!=len(body) or tmp.read_bytes()!=body:
+            raise OSError("page write verification failed")
         tmp.replace(target)
     finally:
         tmp.unlink(missing_ok=True)
