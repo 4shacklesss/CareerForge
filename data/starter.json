@@ -709,7 +709,7 @@
    "54a814d1-9a73-43d7-a266-c933ffd99ce3",
    "{\"board\": \"lv-matchgroup\", \"id\": \"54a814d1-9a73-43d7-a266-c933ffd99ce3\", \"title\": \"Backend Engineer Intern\", \"location\": \"Palo Alto, California; Los Angeles, California, United States\", \"kind\": \"intern\", \"areas\": [\"backend\"], \"skills\": [\"Java\", \"Scala\", \"Python\", \"TypeScript\", \"Node.js\", \"gRPC\", \"Kafka\", \"Elasticsearch\", \"Redis\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a BS/BA, MS, or PhD in Computer Science or a related field.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"Scala\", \"Python\", \"TypeScript\", \"Node.js\"], \"quote\": \"Proficiency in coding with at least one language (Java, Scala, Python,Typescript, Nodejs, etc.).\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"gRPC\", \"Kafka\", \"Elasticsearch\", \"Redis\"], \"quote\": \"Knowledge of technologies such as; Protocol Buffers, gRPC, Apache Kafka, Apache Flink, ElasticSearch, Redis.\", \"heading\": \"Nice to have:\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Aware of AWS technologies like; DynamoDB, S3, RDS, ElastiCache.\", \"heading\": \"Nice to have:\", \"headingSource\": \"list\"}, {\"kind\": \"work\", \"skills\": [\"AWS\"], \"quote\": \"Develop and operate scalable and resilient distributed services that run on Amazon Web Services (AWS).\", \"heading\": \"What you'll do:\", \"headingSource\": \"list\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"This is a hybrid role that requires in-office collaboration three days per week\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}]}, \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The internship program will run from June 1 through August 31, 2027\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"salaryRange\", \"unit\": \"hour\", \"interval\": \"per-hour-wage\", \"currency\": \"USD\", \"low\": \"47\", \"high\": \"47\"}]}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-26T16:09:46+00:00",
    null
   ],
   [
@@ -717,7 +717,7 @@
    "860a839a-5be3-44dc-916f-eb2e71d67d72",
    "{\"board\": \"lv-matchgroup\", \"id\": \"860a839a-5be3-44dc-916f-eb2e71d67d72\", \"title\": \"Machine Learning Engineer Intern\", \"location\": \"Palo Alto, California, United States\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Python\", \"PyTorch\", \"TensorFlow\", \"Spark\", \"Airflow\", \"Go\", \"Java\", \"Scala\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a BS/BA or MS in Computer Science or a related field.\"}]}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"Python\"], \"quote\": \"Proficient in Python.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"PyTorch\", \"TensorFlow\"], \"quote\": \"Familiarity with deep learning frameworks such as PyTorch, TensorFlow, or Keras.\", \"heading\": \"Nice to have:\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"Spark\", \"Airflow\"], \"quote\": \"Experience with Databricks, Spark, or Airflow.\", \"heading\": \"Nice to have:\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"Go\", \"Java\", \"Scala\"], \"quote\": \"Proficiency in additional programming languages like Go, Java or Scala.\", \"heading\": \"Nice to have:\", \"headingSource\": \"list\"}], \"areaEvidence\": [{\"area\": \"data\", \"kind\": \"work\", \"quote\": \"Design and implement machine learning algorithms for the assigned domains: Recommendation, Trust, Profile, Chat, Growth, or Revenue.\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"This is a hybrid role that requires in-office collaboration three days per week\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}]}, \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The internship program will run from June 1 through August 31, 2027\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"salaryRange\", \"unit\": \"hour\", \"interval\": \"per-hour-wage\", \"currency\": \"USD\", \"low\": \"47\", \"high\": \"47\"}]}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-26T16:09:46+00:00",
    null
   ],
   [
@@ -1215,6 +1215,30 @@
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
+  ],
+  [
+   "epicgames",
+   6251540004,
+   "{\"board\": \"epicgames\", \"id\": 6251540004, \"title\": \"AI Programmer Intern\", \"location\": \"Cary,North Carolina,United States\", \"kind\": \"intern\", \"areas\": [\"ai\"], \"skills\": [\"PyTorch\", \"TensorFlow\", \"LLM\", \"Python\", \"C++\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently enrolled in an undergraduate (Bachelor's) or Master's degree program in Computer Science, Machine Learning, Mathematics, Engineering, or a related discipline\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"PyTorch\", \"TensorFlow\"], \"quote\": \"Introductory experience with a machine learning framework such as PyTorch or TensorFlow through coursework, academic projects, or personal projects\", \"heading\": \"What we're looking for\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"Knowledge of, or strong interest in, one or more of the following areas: real-time graphics, computer vision, machine learning, animation, large language models, speech recognition, speech synthesis, linguistics, performance capture, or 3D reconstruction\", \"heading\": \"What we're looking for\"}, {\"kind\": \"qualification\", \"skills\": [\"Python\"], \"quote\": \"Foundational programming skills in Python\", \"heading\": \"What we're looking for\"}, {\"kind\": \"preferred\", \"skills\": [\"C++\"], \"quote\": \"with C++ experience considered a plus\"}, {\"kind\": \"work\", \"skills\": [\"Python\"], \"quote\": \"Assist with implementing and testing research concepts using Python and relevant machine learning tools\", \"heading\": \"In this role, you will\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"This internship has a flexible start date in 2027\"}], \"published\": \"2026-11-09\"}",
+   "2026-12-26T16:09:44+00:00",
+   "2026-12-26T16:09:44+00:00",
+   null
+  ],
+  [
+   "lv-matchgroup",
+   "f0e29495-4dd2-4bc5-9ceb-31d36f0b5a9d",
+   "{\"board\": \"lv-matchgroup\", \"id\": \"f0e29495-4dd2-4bc5-9ceb-31d36f0b5a9d\", \"title\": \"Android Engineer Intern\", \"location\": \"Los Angeles, California, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Android\", \"Kotlin\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a Bachelor\\u2019s or Master\\u2019s degree in Computer Science or a related field.\"}]}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"Android\"], \"quote\": \"Interest in Android development and learning how large mobile apps are built.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"qualification\", \"skills\": [\"Kotlin\"], \"quote\": \"Basic programming experience in Kotlin.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"work\", \"skills\": [\"Android\"], \"quote\": \"As an Android Engineer Intern, you\\u2019ll collaborate with senior engineers to design, build, and ship features that impact millions of users.\", \"heading\": \"About the Role\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"This is a hybrid role that requires in-office collaboration three days per week\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}]}, \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The internship program will run from June 1 through August 31, 2027\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"salaryRange\", \"unit\": \"hour\", \"interval\": \"per-hour-wage\", \"currency\": \"USD\", \"low\": \"47\", \"high\": \"47\"}]}",
+   "2026-12-26T16:09:46+00:00",
+   "2026-12-26T16:09:46+00:00",
+   null
+  ],
+  [
+   "lv-matchgroup",
+   "cda906dd-c02a-4bbc-b533-1636d58958ef",
+   "{\"board\": \"lv-matchgroup\", \"id\": \"cda906dd-c02a-4bbc-b533-1636d58958ef\", \"title\": \"iOS Engineer Intern\", \"location\": \"Los Angeles, California; Palo Alto, California, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"iOS\", \"Swift\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a BS/BA, MS, or PhD in Computer Science or a related field.\"}]}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"iOS\"], \"quote\": \"Aspiring iOS developer who\\u2019s excited to work on large scale challenges with cutting-edge technology.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"qualification\", \"skills\": [\"Swift\"], \"quote\": \"Proficiency in coding with Swift.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"work\", \"skills\": [\"iOS\"], \"quote\": \"As an iOS Engineer Intern at Tinder, you will partner directly with senior members of the mobile team and be empowered to contribute solutions to the Tinder codebase.\", \"heading\": \"About the Role\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"This is a hybrid role that requires in-office collaboration three days per week\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}]}, \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The internship program will run from June 1 through August 31, 2027\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"salaryRange\", \"unit\": \"hour\", \"interval\": \"per-hour-wage\", \"currency\": \"USD\", \"low\": \"47\", \"high\": \"47\"}]}",
+   "2026-12-26T16:09:46+00:00",
+   "2026-12-26T16:09:46+00:00",
+   null
   ]
  ],
  "syncs": [
@@ -1495,12 +1519,6 @@
    null
   ],
   [
-   "epicgames",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "nuro",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
@@ -1652,12 +1670,6 @@
   ],
   [
    "coupang",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "lv-matchgroup",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
@@ -1864,6 +1876,18 @@
    "ash-lovable",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
+   null
+  ],
+  [
+   "epicgames",
+   "2026-12-26T16:09:44+00:00",
+   "2026-12-26T16:09:44+00:00",
+   null
+  ],
+  [
+   "lv-matchgroup",
+   "2026-12-26T16:09:46+00:00",
+   "2026-12-26T16:09:46+00:00",
    null
   ]
  ],
@@ -2779,6 +2803,24 @@
    "4716932005",
    "2c3bf2192d12a53216c6715557b6efb8c1aa5e34501295bc30f2ec25157c6c88",
    null
+  ],
+  [
+   "epicgames",
+   "6251540004",
+   "f14ca501749e29c021e1f3bd6871e3c12ec4980e8ba60a22258943fd28812d16",
+   null
+  ],
+  [
+   "lv-matchgroup",
+   "f0e29495-4dd2-4bc5-9ceb-31d36f0b5a9d",
+   "cbe5784acc47f646d143d1ead2f57a5694a0103553f0d48490924bca851e02a4",
+   null
+  ],
+  [
+   "lv-matchgroup",
+   "cda906dd-c02a-4bbc-b533-1636d58958ef",
+   "7e3118d57e256538fad403585db90a97d567f41cbe9463bfeaf0175bd654e793",
+   null
   ]
  ],
  "events": [
@@ -3684,6 +3726,27 @@
    "4716932005",
    "baseline",
    "2026-12-26T16:01:31+00:00"
+  ],
+  [
+   "2026-12-26",
+   "epicgames",
+   "6251540004",
+   "new",
+   "2026-12-26T16:09:44+00:00"
+  ],
+  [
+   "2026-12-26",
+   "lv-matchgroup",
+   "f0e29495-4dd2-4bc5-9ceb-31d36f0b5a9d",
+   "new",
+   "2026-12-26T16:09:46+00:00"
+  ],
+  [
+   "2026-12-26",
+   "lv-matchgroup",
+   "cda906dd-c02a-4bbc-b533-1636d58958ef",
+   "new",
+   "2026-12-26T16:09:46+00:00"
   ]
  ],
  "runs": [
