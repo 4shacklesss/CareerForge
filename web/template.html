@@ -60,7 +60,17 @@
     <div id="kinds" role="group" aria-label="招聘类型"></div>
     <input id="search" type="search" aria-label="搜索岗位" placeholder="搜索公司、技术或城市">
     <div id="basicOptions" data-open="false">
-      <select id="area" aria-label="岗位方向"><option value="">全部方向</option><option value="backend">后端</option><option value="full">全栈</option><option value="ai">AI 应用</option><option value="data">数据 / ML</option></select>
+      <select id="area" aria-label="岗位方向">
+        <option value="">全部方向</option>
+        <optgroup label="含标题与可选方向">
+          <option value="backend">后端</option><option value="full">全栈</option>
+          <option value="ai">AI 应用</option><option value="data">数据 / ML</option>
+        </optgroup>
+        <optgroup label="只看职责原文">
+          <option value="work:backend">后端职责</option><option value="work:full">全栈职责</option>
+          <option value="work:ai">AI 应用职责</option><option value="work:data">数据 / ML 职责</option>
+        </optgroup>
+      </select>
       <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
       <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
     </div>

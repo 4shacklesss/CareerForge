@@ -379,7 +379,8 @@
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
     const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
-    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="closing"?
+    $("summary").textContent=filtered.length+" 个岗位 · "+(f.area?
+      filtered.filter(j=>Forge.selectedArea(j,f.area).kind==="work").length+" 个有职责原文":f.order==="closing"?
       filtered.filter(j=>Forge.deadline(j,now)?.soon).length+" 个七天内截止":f.order==="company"?
       new Set(filtered.map(j=>j.company.toLowerCase().trim())).size+" 家公司":f.order==="evidence"?
       basis.active?filtered.filter(j=>compare(j).entries.length).length+" 个有经历依据":"请先填写技能或经历":
@@ -407,6 +408,8 @@
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
       const factsForRow=terms(j);
+      const track=f.area&&Forge.selectedArea(j,f.area);
+      if(track)factsForRow.unshift([Forge.areaNames[track.area]+" · "+Forge.areaKinds[track.kind],track.kind==="option"]);
       const timing=scheduleNotes[Forge.scheduleStatus(j,now)];
       if(timing)factsForRow.unshift([timing,true]);
       if(j.degree?.status==="preferred")factsForRow.push(["招聘方偏好硕博",true]);
@@ -527,6 +530,36 @@
       }
       box.append(details);
     }else box.append(el("small","","仅有技术标签，具体要求请打开官网核对。"));
+  }
+  function showAreas(panel,job){
+    const entries=Forge.jobAreas(job);
+    if(!entries.length)return;
+    const selected=f.area&&Forge.selectedArea(job,f.area);
+    if(selected)entries.sort((a,b)=>Number(b.area===selected.area)-Number(a.area===selected.area));
+    const section=el("details","jobAreas");
+    section.open=!!selected;
+    const summary=el("summary");
+    summary.append(el("strong","","岗位方向"));
+    for(const entry of entries){
+      const label=Forge.areaNames[entry.area]+(entry.kind==="option"?" · 可选":"");
+      summary.append(el("span",entry.kind==="option"?"areaOption":"areaItem",label));
+    }
+    section.append(summary);
+    for(const row of Forge.areaGroups(entries)){
+      const proof=el("div","areaProof");
+      const kind=Forge.areaKinds[row.kind];
+      proof.append(el("small","",row.names.join("、")+" · "+kind+" · "+
+        (row.kind==="review"?job.reviewed:date(job.last))));
+      if(row.lead)proof.append(el("small","areaLead",row.lead));
+      if(row.quote)proof.append(el("blockquote","",row.quote));
+      else if(row.kind==="title")proof.append(el("blockquote","",job.title));
+      else proof.append(el("p","","已有的方向标签，具体分工请从岗位原文核对。"));
+      section.append(proof);
+    }
+    if(entries.some(row=>row.kind==="option")){
+      section.append(el("p","areaNote","可选方向来自团队清单或项目示例，实际分组待招聘方确认。"));
+    }
+    panel.append(section);
   }
   function wage(row){
     if(row.issue)return "薪资数字待核";
@@ -742,6 +775,7 @@
       }));
     }
     panel.append(action,jobComparison.attach(top,j));
+    showAreas(panel,j);
     submissions(panel,j);
     showTerms(panel,j);
     if(j.related?.length){

@@ -76,6 +76,59 @@ test("comparison picker uses main search rules, stable keys, saved status and re
   assert.deepEqual(pick("shown","",[base.key,two.key]),[]);
 });
 
+test("area filters keep original tags and distinguish stated work from optional assignments",()=>{
+  const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
+  const role=(n,fields)=>({...base,id:n,key:"demo:"+n,areas:[],reviewed:null,board:"demo",...fields});
+  const duty={area:"backend",kind:"work",quote:"Maintain backend services."};
+  const option={area:"backend",kind:"option",lead:"Example projects",quote:"Build backend APIs."};
+  const title=role(1,{areas:["backend"]}),manual=role(2,{areas:["backend"],reviewed:today});
+  const possible=role(3,{areas:["backend"],areaEvidence:[option]});
+  const confirmed=role(4,{areaEvidence:[duty,{...option,area:"full"}]});
+  const unrelated=role(5,{areas:["ai"]});
+  const rows=[title,manual,possible,confirmed,unrelated];
+  const find=area=>Forge.filter(rows,blank,{...opt,area});
+  assert.deepEqual(new Set(find("backend")),new Set([title,manual,possible,confirmed]));
+  assert.deepEqual(find("work:backend"),[confirmed]);
+  assert.deepEqual(find("full"),[confirmed]);
+  assert.deepEqual(find("work:full"),[]);
+  assert.deepEqual(find("ai"),[unrelated]);
+  assert.equal(Forge.selectedArea(title,"backend").kind,"title");
+  assert.equal(Forge.selectedArea(manual,"backend").kind,"review");
+  assert.equal(Forge.selectedArea(possible,"backend").kind,"option");
+  const shared=Forge.areaGroups([option,{...option,area:"full"},duty]);
+  assert.equal(shared.length,2);
+  assert.deepEqual(shared[0].names,["后端","全栈"]);
+  assert.equal(shared[0].quote,option.quote);
+  assert.equal(shared[1].kind,"work");
+  assert.deepEqual(Forge.selectedArea(confirmed,"work:backend"),duty);
+  for(const key of ["changed","missing","paused","withdrawn"]){
+    const historical={...confirmed,[key]:true};
+    assert.deepEqual(Forge.jobAreas(historical),[]);
+    assert.equal(Forge.filter([historical],blank,{...opt,area:"backend",more:true}).length,0);
+  }
+  const ui=mount(new Map(),false,{boards:{demo:"Example"},syncs:{},jobs:rows});
+  ui.area.value="backend";ui.area.oninput();
+  assert.equal(ui.list.children.length,4);
+  assert.match(ui.summary.textContent,/1 个有职责原文/);
+  const card=ui.list.children.find(b=>b.all().some(el=>el.textContent==="后端 · 可选方向"));
+  card.click();
+  const panel=ui.detail.all().find(el=>el.className==="jobAreas");
+  assert.equal(panel.open,true);
+  const text=panel.all().map(el=>el.textContent).join(" ");
+  assert.ok(text.includes(option.lead)&&text.includes(option.quote));
+  assert.ok(text.includes("实际分组待招聘方确认"));
+  ui.area.value="work:backend";ui.area.oninput();
+  assert.equal(ui.list.children.length,1);
+  assert.ok(ui.detail.all().some(el=>el.textContent===duty.quote));
+  assert.deepEqual(confirmed.areaEvidence,[duty,{...option,area:"full"}]);
+  const compare=JobComparison.table([possible,confirmed],{state:blank,match:()=>({}),offices:{},
+    ruleName:()=>"rule",wage:()=>"",date:x=>x},true);
+  const direction=compare.rows.find(r=>r.label==="岗位方向");
+  assert.match(direction.values[0].value,/可选方向/);
+  assert.ok(direction.values[0].proof[0].includes(option.lead));
+  assert.match(direction.values[1].value,/职责原文/);
+});
+
 test("posted salary fields agree numerically without hiding an inconsistent original",()=>{
   const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
   const field={currency:"USD",unit:"month",interval:"1 MONTH",source:"compensationTiers",low:"12500",high:"12500"};

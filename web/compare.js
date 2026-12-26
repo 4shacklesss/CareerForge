@@ -54,6 +54,7 @@ const JobComparison=(()=>{
     const skills=unique(groups.filter(g=>g.kind!=="mention").flatMap(g=>g.skills));
     const experience=unique([job.experienceQuote,...quotes(conditions("experience"))]);
     const permit=unique([job.authQuote,...quotes(limitations)]);
+    const directions=model.jobAreas(job);
     const degreeProof=unique([...quotes(study?.evidence),...quotes(conditions("education"))]);
     const reason=job.paused?"来源已暂停":job.withdrawn?"来源已下架":job.missing?"来源暂未列出":
       job.changed?"原文有变":syncs[job.board]?.error?"最近同步失败":drops[job.board]?"来源数量异常":
@@ -62,6 +63,8 @@ const JobComparison=(()=>{
     const rows=[
       ["我的进度",brief(model.tabs[record.status])],
       ["岗位类型",brief(job.kind==="intern"?"实习":"校招 / 初级")],
+      ["岗位方向",brief(directions.map(d=>model.areaNames[d.area]+" · "+model.areaKinds[d.kind]).join("\n"),
+        model.areaGroups(directions).filter(d=>d.quote).map(d=>text([d.names.join("、"),d.lead,d.quote])))],
       ["初筛限制",brief(restriction||"—",[],restriction)],
       ["毕业窗口",brief(job.dateConflict?"毕业条件待复核":fit,[job.dateQuote,job.quote],rank>=2||job.dateConflict)],
       ["学历与在读",brief(text([schools[study?.status],assess?"另有硕博偏好":"",

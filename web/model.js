@@ -167,6 +167,27 @@ const Forge = (() => {
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
   }
+  const areaNames={backend:"后端",full:"全栈",ai:"AI 应用",data:"数据 / ML"};
+  const areaKinds={work:"职责原文",option:"可选方向",review:"已有核对记录",title:"职位标题"};
+  function jobAreas(job){
+    if(job.changed||job.missing||job.paused||job.withdrawn)return [];
+    const items=new Map((job.areas||[]).map(area=>[area,{area,kind:job.reviewed?"review":"title"}]));
+    for(const row of job.areaEvidence||[])items.set(row.area,row);
+    return [...items.values()];
+  }
+  function selectedArea(job,filter){
+    const [mode,area]=filter.split(":");
+    return jobAreas(job).find(row=>row.area===(area||mode)&&(!area||mode===row.kind));
+  }
+  function areaGroups(rows){
+    const groups=new Map();
+    for(const {area,kind,lead,quote} of rows){
+      const key=JSON.stringify([kind,lead,quote]);
+      if(!groups.has(key))groups.set(key,{names:[],kind,lead,quote});
+      groups.get(key).names.push(areaNames[area]);
+    }
+    return [...groups.values()];
+  }
   function searchJob(j,terms){
     if(!terms.length)return true;
     const content = [j.company,j.title,j.location,j.id,j.source,...j.skills].join(" ").toLowerCase();
@@ -185,7 +206,7 @@ const Forge = (() => {
       if (f.keys ? !f.keys.has(j.key) : info(state,j.key).status !== f.tab) return false;
       if (!f.keys && f.tab==="new" && !f.more && (j.limit || j.higher || j.missing)) return false;
       if (f.kind && j.kind!==f.kind) return false;
-      if (f.area && !j.areas.includes(f.area)) return false;
+      if (f.area && !selectedArea(j,f.area)) return false;
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
       if (!meetsConditions(j,f,now)) return false;
       if (f.matchMode==="entry" && !match(j).entries.length) return false;
@@ -286,6 +307,7 @@ const Forge = (() => {
     }
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
-  return {blank,info,fit,graduation,filter,searchJob,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
+  return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
+          read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

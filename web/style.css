@@ -518,6 +518,19 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   #backup .tools button{padding-inline:9px;white-space:normal}
 }
 
+.jobAreas{border:1px solid #dfe8de;background:#f7f9f6;border-radius:12px;padding:11px 14px;
+  margin-top:15px;overflow-wrap:anywhere}
+.jobAreas summary{cursor:pointer;font-size:13px;line-height:2.2;color:var(--green)}
+.jobAreas summary strong{font-size:14px;margin-right:5px}
+.jobAreas summary span{display:inline-block;line-height:1.4;padding:3px 7px;margin:1px 0 1px 5px;
+  font-size:12px;border-radius:6px;color:var(--green);background:#e5efe3}
+.jobAreas summary .areaOption{background:#f8edd4;color:#744617}
+.areaProof{margin-top:12px}
+.areaProof small{display:block;font-weight:550;color:#2c5548}
+.areaProof .areaLead{margin:6px 0 0;color:#744617}
+.areaProof p,.areaNote{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.areaProof blockquote{background:white;font-size:14px;margin:5px 0;padding:8px 11px}
+.areaNote{margin-top:10px;color:#764921}
 /* Temporary job comparison */
 #compareOpen{position:relative}
 #compareCount{position:absolute;right:-5px;top:-6px;min-width:18px;padding:1px 4px;line-height:16px;

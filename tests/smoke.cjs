@@ -121,6 +121,66 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyJobAreas(browser){
+  const context=await browser.newContext({viewport:{width:1440,height:960}});
+  const errors=[],outbound=[];
+  try{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>errors.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.goto(url);
+    const el=id=>page.locator("#"+id);
+    const jobs=JSON.parse(await el("feed").textContent()).jobs;
+    const rows=jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.paused&&!j.withdrawn&&!j.changed);
+    if(!rows.some(j=>j.areaEvidence?.length))return; // Older snapshots remain readable.
+    const counts={};
+    for(const key of ["backend","full","ai","data"]){
+      const relevant=j=>j.areaEvidence?.find(row=>row.area===key);
+      const group=rows.filter(j=>j.areas.includes(key)||relevant(j));
+      const duties=group.filter(j=>relevant(j)?.kind==="work");
+      counts[key]=[group.length,duties.length];
+      await el("area").selectOption(key);
+      assert.equal(await el("list").locator(".card").count(),group.length);
+      const option=group.find(j=>relevant(j)?.kind==="option");
+      if(option){
+        await el("search").fill(String(option.id));
+        assert.equal(await el("list").locator(".card").count(),1);
+        const panel=el("detail").locator(".jobAreas");
+        assert.ok(await panel.evaluate(node=>node.open));
+        assert.ok((await panel.innerText()).includes(relevant(option).quote));
+        assert.match(await panel.innerText(),/分组待招聘方确认/);
+        assert.match(await el("list").innerText(),/可选方向/);
+        if(key==="backend")await shot(page,"area-option");
+        await el("area").selectOption("work:"+key);
+        assert.equal(await el("list").locator(".card").count(),0);
+        await el("search").fill("");
+      }else await el("area").selectOption("work:"+key);
+      assert.equal(await el("list").locator(".card").count(),duties.length);
+      if(duties.length){
+        assert.match(await el("list").innerText(),/职责原文/);
+        assert.match(await el("detail").locator(".areaProof").first().innerText(),/职责原文/);
+      }
+    }
+    await el("area").selectOption("work:backend");
+    const proof=el("detail").locator(".jobAreas");
+    assert.ok((await proof.innerText()).includes("后端"));
+    await shot(page,"area-work");
+    for(const width of [1180,1021,960,851,768,641,390,320]){
+      await page.setViewportSize({width,height:width>850?960:844});
+      await layout(page,width);
+      if(width<=390){
+        await proof.scrollIntoViewIfNeeded();
+        if(width===390)await shot(page,"area-mobile");
+      }
+    }
+    await el("activeFilters").locator(".clearOne").first().click();
+    assert.equal(await el("area").inputValue(),"");
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(outbound,[]);
+    console.log(JSON.stringify({areasAllAndWork:counts}));
+  }finally{await context.close();}
+}
 async function verifyJobComparison(browser){
   const context=await browser.newContext({viewport:{width:1440,height:960}});
   const errors=[],outbound=[];
@@ -713,6 +773,7 @@ async function run(){
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
+    await verifyJobAreas(browser);
     await verifyJobComparison(browser);
     await verifyBoardFields(browser);
     await verifyEducation(browser);
