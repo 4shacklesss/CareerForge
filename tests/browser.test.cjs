@@ -10,6 +10,25 @@ const {jobs}=require("../data/public.json");
 const byId=id=>jobs.find(j=>j.id===id);
 const blank=Forge.blank();
 const today="2026-12-23";
+test("clock redraws only on a civil day or exact upcoming and expiry boundaries",()=>{
+  const due=new Date(2027,0,21,13,11,35).getTime();
+  const week=7*86400000;
+  const job={deadline:{kind:"time",when:new Date(due).toISOString()}};
+  const clock=instant=>Forge.clockWindow([job],instant);
+  const before=clock(due-week-5250);
+  assert.equal(before.delay,5250);
+  assert.equal(before.key,clock(due-week-10).key);
+  assert.notEqual(before.key,clock(due-week).key);
+  assert.notEqual(clock(due-1).key,clock(due).key);
+  assert.equal(clock(due-500).delay,500);
+  assert.equal(clock(due).delay,60000);
+  const night=new Date(2027,0,20,23,59,39).getTime();
+  const dayOnly={deadline:{kind:"date",when:"2027-01-20"}};
+  assert.equal(Forge.clockWindow([dayOnly],night).delay,21000);
+  assert.notEqual(Forge.clockWindow([dayOnly],night).key,Forge.clockWindow([dayOnly],night+21000).key);
+  assert.deepEqual(Forge.clockWindow([{...job,missing:"2026-12-25"}],due-1000),Forge.clockWindow([],due-1000));
+  assert.deepEqual(Forge.clockWindow([{deadline:{kind:"time",when:"bad"}}],due),Forge.clockWindow([],due));
+});
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 

@@ -146,6 +146,22 @@ const Forge = (() => {
     const label=expired?"截止信息待复核":day+clock+" 截止";
     return {status:expired?"elapsed":"upcoming",soon,day,clock,zone,label,instant:exact?stamp.getTime():null};
   }
+  // Only redraw time-sensitive content at a local day boundary, a timezone
+  // change or a precise deadline crossing. Read calendar days in local time.
+  function clockWindow(jobs,now=Date.now()){
+    const current=new Date(now);
+    let next=new Date(current.getFullYear(),current.getMonth(),current.getDate()+1).getTime();
+    let key=calendar(current)+"/"+current.getTimezoneOffset()+"/";
+    for(const job of jobs){
+      if(job.deadline?.kind!=="time")continue;
+      const due=deadline(job,now);
+      if(due?.instant==null)continue;
+      key+=due.status==="elapsed"?"x":due.soon?"s":"u";
+      const change=due.soon?due.instant:due.instant-7*86400000;
+      if(change>now)next=Math.min(next,change);
+    }
+    return {key,delay:Math.min(60000,Math.max(50,next-now))};
+  }
   function closingOrder(a,b){
     const weight=row=>row?.status==="upcoming"?0:row?.status==="elapsed"?2:1;
     const diff=weight(a)-weight(b);
@@ -356,6 +372,6 @@ const Forge = (() => {
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
           read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo,
-          jobHash,linkedJob};
+          jobHash,linkedJob,clockWindow};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

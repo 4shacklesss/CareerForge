@@ -198,12 +198,23 @@
     $("reportToggle").onclick=()=>{expandedReport=!expandedReport;drawReport();};
     $("healthButton").onclick=health;
     $("closeHealth").onclick=()=>$("healthPanel").close();
-    document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshClock();});
+  }
+  function watchClock(last){
+    let handle;
     function tick(){
-      if(!document.hidden)refreshClock();
-      setTimeout(tick,60000);
+      clearTimeout(handle);
+      if(document.hidden)return;
+      const clock=Forge.clockWindow(jobs);
+      if(daily)refreshClock();
+      if(clock.key!==last){
+        last=clock.key;
+        draw("clock");
+      }
+      handle=setTimeout(tick,clock.delay);
     }
-    setTimeout(tick,60000);
+    document.addEventListener?.("visibilitychange",tick);
+    globalThis.addEventListener?.("pageshow",tick);
+    tick();
   }
   function refreshClock(){
     const stamp=Forge.reportStamp(daily);
@@ -436,8 +447,18 @@
       b.setAttribute("aria-pressed",String(f.kind===key)); $("kinds").append(b);
     }
   }
-  function draw(){
-    drawNav(); drawReport(); activeFilters();
+  let detailClock=[];
+  function draw(mode){
+    const timed=mode==="clock";
+    const retained=timed&&index.get(selected);
+    const oldScroll=$("list").scrollTop;
+    const focused=timed&&document.activeElement?.getAttribute?.("data-job");
+    let restoreFocus;
+    if(timed){
+      if(daily&&f.tab==="new")renderFocus(Forge.changes(daily,jobs));
+    }else{
+      drawNav(); drawReport(); activeFilters();
+    }
     const n=extraFilters.filter(id=>f[id]).length;
     $("filtersToggle").textContent="更多筛选"+(n?" · "+n:"");
     $("filtersToggle").setAttribute("data-active",String(!!n));
@@ -445,8 +466,8 @@
     $("extras").hidden=f.tab!=="new"||!!segment;
     const now=Date.now();
     const filtered=Forge.filter(jobs,state,f,compare,now);
-    jobComparison.reset(filtered);
-    const chosen=filtered.find(j=>j.key===selected)||filtered[0];
+    jobComparison.reset(filtered,!!retained);
+    const chosen=retained||filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
     const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
     $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="published"?
@@ -468,6 +489,8 @@
         if(matchMedia("(max-width: 850px)").matches) $("detail").scrollIntoView({block:"start"});
       });
       b.setAttribute("aria-pressed",String(selected===j.key));
+      b.setAttribute("data-job",j.key);
+      if(focused===j.key)restoreFocus=b;
       const head=el("span","line"); head.append(company(j),pill(j));
       const meta=el("span","meta");
       meta.append(el("span","location",j.location),jobComparison.badge(j));
@@ -506,8 +529,11 @@
       b.append(relation);
       $("list").append(b);
     }
-    detail(chosen);
-    if(!chosen){
+    if(retained){
+      const removed=!filtered.includes(retained);
+      for(const update of detailClock)update(removed);
+    }else detail(chosen);
+    if(!filtered.length){
       const box=el("div","empty");
       box.append(el("h2","","暂无符合条件的岗位"),el("p","",f.tab==="new"?"可以调整关键词或筛选条件。":"在岗位详情里更改状态后，就能在这里看到记录。"),
         btn(f.tab==="new"?"清除筛选":"回到发现","primary",()=>setTab("new")));
@@ -516,6 +542,11 @@
         "可以在「我的资料」里填写技能，或给项目、实习经历补充实际用过的技术。"),
         btn("编辑我的资料","",()=>$("personal").click()));
       $("list").append(box);
+    }
+    if(timed){
+      jobComparison.refreshClock();
+      $("list").scrollTop=oldScroll;
+      restoreFocus?.focus?.({preventScroll:true});
     }
   }
   function versionComparison(box,j,match,choose){
@@ -733,8 +764,16 @@
     const note=scheduleNotes[Forge.scheduleStatus(j)];
     const block=el("details","studyProof scheduleProof"+(note?" caution":""));
     block.open=!!note||f.conditionMode==="schedule";
-    block.append(el("summary","",note||"实习时间与时长"));
-    if(note)block.append(el("p","","请向招聘方核实适用的批次和申请截止时间。"));
+    const heading=el("summary"),warning=el("p","","请向招聘方核实适用的批次和申请截止时间。");
+    const refresh=()=>{
+      const status=scheduleNotes[Forge.scheduleStatus(j)];
+      heading.textContent=status||"实习时间与时长";
+      warning.hidden=!status;
+      block.className="studyProof scheduleProof"+(status?" caution":"");
+    };
+    block.append(heading,warning);
+    refresh();
+    detailClock.push(refresh);
     for(const row of rows)block.append(el("blockquote","",row.quote));
     block.append(el("small","","职位原文 · 最近见到 "+date(j.last)+"。未注明的年份不作推断。"));
     box.append(block);
@@ -742,10 +781,17 @@
   function showDeadline(panel,j){
     const due=Forge.deadline(j);
     if(!due)return;
-    const near=due.soon||["review","elapsed"].includes(due.status);
-    const block=el("details","closingProof"+(near?" near":""));
-    const summary=due.day?"申请截止 "+due.day+due.clock+" · "+due.zone:due.label;
-    block.append(el("summary","",summary+(due.status==="elapsed"?" · 日期已过，核对官网":"")));
+    const block=el("details"),heading=el("summary");
+    const refresh=()=>{
+      const status=Forge.deadline(j);
+      const near=status.soon||["review","elapsed"].includes(status.status);
+      block.className="closingProof"+(near?" near":"");
+      const summary=status.day?"申请截止 "+status.day+status.clock+" · "+status.zone:status.label;
+      heading.textContent=summary+(status.status==="elapsed"?" · 日期已过，核对官网":"");
+    };
+    block.append(heading);
+    refresh();
+    detailClock.push(refresh);
     for(const item of j.deadline.evidence){
       block.append(el("small","",item.source==="field"?"招聘板截止字段":"职位原文"),el("blockquote","",item.quote));
     }
@@ -808,6 +854,7 @@
   }
   function detail(j){
     const panel=$("detail");
+    detailClock=[];
     const pinned=linked();
     if(pinned&&pinned!==j&&!changeAddress(""))toast("浏览器未能清除上一个岗位的定位。");
     refreshProfile=()=>{};
@@ -817,6 +864,17 @@
     panel.scrollTop=0;
     const row=Forge.info(state,j.key);
     const top=el("div","line detailHeading");
+    const outside=el("div","clockNotice");
+    outside.hidden=true;
+    outside.setAttribute("role","status");
+    outside.append(el("span","","时间已变化，此岗已不在当前筛选内。详情仍保留。"),
+      btn("回到当前列表","",()=>{
+        selected="";
+        draw();
+        $("list").scrollIntoView({block:"start"});
+      }));
+    panel.append(outside);
+    detailClock.push(removed=>{outside.hidden=!removed;});
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
     const place=el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id);
@@ -827,6 +885,7 @@
     const stamps=el("p","postDates");
     const published=el("span","",pub?.text||"发布日待核");
     published.title=pub?j.source+" · "+pub.field+" · 招聘板日期":"没有经过核对的招聘板发布日期";
+    detailClock.push(()=>{published.textContent=Forge.publication(j)?.text||"发布日待核";});
     stamps.append(published,el("span","","首次发现 "+date(j.first)),el("span","","最近见到 "+date(j.last)));
     panel.append(stamps);
     if(j.locationEvidence){
@@ -928,7 +987,10 @@
       const input=el(type==="area"?"textarea":"input");
       if(type!=="area") input.type=type;
       input.value=row[key];
-      if(type==="date") input.max=today();
+      if(type==="date"){
+        input.max=today();
+        detailClock.push(()=>{input.max=today();});
+      }
       else input.maxLength=limit;
       input.placeholder=key==="resume"?"如 backend-v2":key==="note"?"记录要核对的条件、后续动作或官网回执":"";
       if(key==="resume"){
@@ -1039,5 +1101,7 @@
       if(address)labelAddress(address,index.get(selected));
     }
   });
+  const initialClock=Forge.clockWindow(jobs).key;
   if(!openAddress())draw();
+  watchClock(initialClock);
 })();

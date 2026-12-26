@@ -500,6 +500,64 @@ async function verifyEducation(browser){
     console.log(JSON.stringify({bachelor:undergrad.length,preference:!!combined,advanced:!!advanced,twoDates:!!differing}));
   }finally{await context.close();}
 }
+async function verifyLiveDeadline(browser){
+  const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:1100,height:900}});
+  const failures=[],outbound=[],loads=[];
+  try{
+    const page=await context.newPage(),el=id=>page.locator("#"+id);
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>failures.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    const raw=readFileSync(new URL(url),"utf8").match(/<script[^>]*id="feed"[^>]*>([\s\S]*?)<\/script>/)[1];
+    const active=JSON.parse(raw).jobs.filter(j=>!j.limit&&!j.missing&&!j.higher&&!j.changed);
+    const deadline=active.find(j=>j.deadline?.kind==="time");
+    const other=active.find(j=>!j.deadline&&j.company!==deadline.company);
+    await page.clock.install({time:new Date(Date.parse(deadline.deadline.when)-55000)});
+    await page.goto(url+"#job="+other.key);
+    page.on("load",()=>loads.push("reload"));
+    const pin=el("detail").locator(".comparePin");
+    await pin.click();
+    await el("search").fill(deadline.company);
+    await el("filtersToggle").click();
+    await el("closingMode").selectOption("soon");
+    const card=el("list").locator('[data-job="'+deadline.key+'"]');
+    await card.click();
+    await pin.click();
+    const closing=el("detail").locator(".closingProof");
+    await closing.locator("summary").click();
+    const note=el("detail").locator("textarea");
+    await note.fill("Synthetic note crossing the deadline");
+    const handle=await note.elementHandle();
+    const before=await page.evaluate(()=>localStorage.getItem("careerforge:v1"));
+    await el("compareOpen").click();
+    const proof=el("compareSheet").locator('details[data-proof="申请截止/1"]');
+    await proof.locator("summary").click();
+    assert.ok(await proof.evaluate(node=>node.open));
+    await page.clock.fastForward(75000);
+    assert.match(await el("compareSheet").innerText(),/已过原文时间/);
+    assert.ok(await proof.evaluate(node=>node.open));
+    await el("compareClose").click();
+    assert.equal(await card.count(),0);
+    assert.equal(await el("compareCount").textContent(),"2");
+    assert.ok(await closing.evaluate(node=>node.open));
+    assert.match(await closing.locator("summary").innerText(),/日期已过/);
+    assert.ok(await el("detail").locator(".clockNotice").isVisible());
+    assert.equal(await pin.getAttribute("aria-pressed"),"true");
+    assert.equal(await handle.evaluate(input=>input.isConnected),true);
+    assert.equal(await note.inputValue(),"Synthetic note crossing the deadline");
+    assert.equal(await page.evaluate(()=>localStorage.getItem("careerforge:v1")),before);
+    if(await el("focusJob").isVisible())assert.ok(!(await el("focusRole").textContent()).includes(deadline.title));
+    await el("detail").locator(".clockNotice button").click();
+    assert.equal(await el("detail").locator(".clockNotice").count(),0);
+    await el("closingMode").selectOption("elapsed");
+    assert.equal(await card.count(),1);
+    await card.click();
+    assert.equal(await note.inputValue(),"Synthetic note crossing the deadline");
+    assert.deepEqual(loads,[]);assert.deepEqual(failures,[]);assert.deepEqual(outbound,[]);
+    console.log(JSON.stringify({liveDeadline:true,retainedEditor:true,retainedComparison:true}));
+  }finally{await context.close();}
+}
+
 async function verifySnapshotClock(browser){
   const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:390,height:844}});
   const failures=[],outbound=[];
@@ -888,6 +946,7 @@ async function run(){
     await verifyBoardFields(browser);
     await verifyEducation(browser);
     await verifySnapshotClock(browser);
+    await verifyLiveDeadline(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);
     assert.deepEqual(outbound,[]);

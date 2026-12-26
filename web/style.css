@@ -181,6 +181,8 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .jobAddress{display:inline-block;padding:3px 8px;margin:2px 0 2px 8px;border-color:var(--line);color:var(--green);font-size:12px}
 .jobAddress[aria-pressed=true]{background:var(--soft);border-color:#b3cec1}
 #detail:focus-visible{outline-offset:-3px}
+.clockNotice{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff4db;color:#76421c;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.clockNotice button{font-size:13px;padding:6px 9px}
 .split{margin-top:18px}
 .related{border-radius:12px;padding:10px 12px;background:#f9f4e8;margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:#664620;font-size:13px}
 .related button{padding:5px 9px;font-size:12px}

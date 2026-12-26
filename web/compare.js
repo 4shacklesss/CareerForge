@@ -182,10 +182,10 @@ const JobComparison=(()=>{
       badges.set(job.key,tag);
       return tag;
     }
-    function reset(shownJobs){
+    function reset(shownJobs,keepDetail=false){
       shown=shownJobs;
       badges.clear();
-      currentButton=null;quick=null;selected="";
+      if(!keepDetail){currentButton=null;quick=null;selected="";}
     }
     function attach(top,job){
       selected=job.key;
@@ -313,7 +313,11 @@ const JobComparison=(()=>{
         const tr=el("tr"),label=el("th","",row.label);
         label.setAttribute("scope","row");
         tr.append(label);
-        for(const value of row.values)tr.append(cellFor(value));
+        for(const [n,value] of row.values.entries()){
+          const cell=cellFor(value);
+          cell.querySelector?.("details")?.setAttribute("data-proof",row.label+"/"+indices[n]);
+          tr.append(cell);
+        }
         body.append(tr);
       }
       grid.append(head,body);
@@ -324,6 +328,27 @@ const JobComparison=(()=>{
       sheet.scrollTop=0;
       $("compareHint").textContent=different?"已隐藏 "+data.same+" 个相同项目，差异包含原文依据。":
         "点岗位名看详情。选择仅在当前页面保留。";
+    }
+    function refreshClock(){
+      sync();
+      if(!panel.open)return;
+      if(picking){
+        const top=$("compareList").scrollTop;
+        picker();
+        $("compareList").scrollTop=top;
+        return;
+      }
+      const top=sheet.scrollTop,left=sheet.scrollLeft,dialogTop=panel.scrollTop;
+      const open=new Set([...sheet.querySelectorAll("details[open]")].map(d=>d.dataset.proof));
+      const focused=document.activeElement?.closest?.("details")?.dataset.proof;
+      view();
+      for(const node of sheet.querySelectorAll("details")){
+        node.open=open.has(node.dataset.proof);
+        if(focused&&node.dataset.proof===focused)node.querySelector("summary").focus({preventScroll:true});
+      }
+      sheet.scrollTop=top;
+      sheet.scrollLeft=left;
+      panel.scrollTop=dialogTop;
     }
     function render(message=""){
       panel.scrollTop=0;
@@ -368,7 +393,7 @@ const JobComparison=(()=>{
       $("compareList").replaceChildren();
       $("compareChosen").replaceChildren();
     };
-    return {reset,badge,attach};
+    return {reset,badge,attach,refreshClock};
   }
   return {table,candidates,create};
 })();
