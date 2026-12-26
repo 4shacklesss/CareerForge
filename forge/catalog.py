@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
-from . import changes, directory, eligibility, reader, technical, watchlist
+from . import changes, conditions, directory, eligibility, reader, technical, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,6 +142,7 @@ def extract(board, p, text):
         job["quote"]=""
         job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
     technical.enrich(job,p,text)
+    conditions.enrich(job,text)
     return job
 
 
@@ -189,6 +190,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     job.pop("sourceLocation",None)
                     job["location"] = clean((p.get("location") or {}).get("name") or "")[:180] or job["location"]
                 technical.enrich(job,p,text)
+                conditions.enrich(job,text)
             else:
                 job = extract(board,p,text)
                 if job is None and previous:
@@ -294,7 +296,8 @@ def snapshot(db, directory_enabled=True):
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
-            for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution","visaConflict","dateConflict","technical"):
+            for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
+                          "visaConflict","dateConflict","technical",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],

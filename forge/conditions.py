@@ -1,0 +1,130 @@
+"""Small, auditable role-specific excerpts for the applicant to check.
+
+Office policy, compensation and application requirements are independent. They
+never imply the applicant's legal status, eligibility or willingness to relocate.
+"""
+import re
+
+from . import compensation
+
+
+FIELDS=("workplace","pay","conditions")
+LOCATION=re.compile(r"(?<!\w)(?:remote(?![- ]first)|hybrid|on[- ]?site)(?!\w)",re.I)
+TAG=re.compile(r"(?<!\w)#LI-(remote|hybrid|on[- ]?site)\b",re.I)
+ROLE=r"(?:this (?:position|role|internship|job)|the (?:position|role|internship|job))"
+CUES=[
+    ("hybrid",r"\b(?:this (?:is|will be) a hybrid (?:onsite )?(?:internship(?: position)?|role|position|job)"
+              r"(?: that requires in-office collaboration [a-z\d]{1,6} days per week)?"
+              r"|"+ROLE+r" (?:is|will be) hybrid|(?:in|join) our hybrid early career program"
+              r"|follow(?:ing)? the (?:team|internship)[’']s hybrid schedule)\b"),
+    ("remote",r"\b(?:"+ROLE+r" (?:is|will be) (?:fully |100% )?remote"
+              r"|this is a (?:fully |100% )?remote (?:role|position|job|internship))\b"),
+    ("onsite",r"\b(?:"+ROLE+r" (?:is|will be|requires (?:that )?you (?:to )?be) (?:fully )?on[- ]?site"
+              r"(?: at our HQ in [A-Za-z ,]{2,42}(?=\.|$))?"
+              r"|this is an? on[- ]?site (?:position|job|internship|role)"
+              r"|our new grad roles are in-person and located within [A-Za-z ,]{2,66}(?=\.|$))\b"),
+    ("attendance",r"\b(?:in-person attendance (?:is )?(?:expected|required) (?:at least )?"
+                  r"[a-z\d]{1,6} days (?:per|a) week|ability to work (?:on[- ]?site|in[- ]person) "
+                  r"in our [a-z ]{1,38} office(?: for the summer)?"
+                  r"|you (?:will )?need to be able to work out of our [a-z ]{1,38} office during this time"
+                  r"|(?:must|are required to) (?:work|be) (?:in|from) (?:our|the) office "
+                  r"(?:at least )?[a-z\d]{1,6} days (?:per|a) week)\b"),
+]
+CUES=[(kind,re.compile(pattern,re.I)) for kind,pattern in CUES]
+HEDGE=re.compile(r"\b(?:if|unless|not|except|example|whether|unlikely|although|even if|asking if)\s*$",re.I)
+VARIANT=re.compile(r"^\s*(?:[,/]?\s*(?:or|unless|except|depending|only if)\b|\?|[- ](?:friendly|eligible|optional)\b)",re.I)
+
+
+def mode(value):
+    return "onsite" if value.lower().startswith("on") else value.lower()
+
+
+def workplace(location,text):
+    """Only the role, its location and explicit recruiter tags can establish a mode."""
+    evidence=[]
+    for match in LOCATION.finditer(location):
+        before=location[:match.start()]
+        if (HEDGE.search(before) or re.search(r"(?:\sor|/)\s*$",before,re.I)
+                or VARIANT.search(location[match.end():])):
+            continue
+        item=dict(mode=mode(match.group()),source="location",quote=location)
+        if item not in evidence:
+            evidence.append(item)
+    for kind,rule in CUES:
+        for match in rule.finditer(text):
+            if (HEDGE.search(text[max(0,match.start()-24):match.start()]) or
+                    VARIANT.search(text[match.end():match.end()+45])):
+                continue
+            evidence.append(dict(mode=kind,source="description",quote=match.group()))
+            break
+    for match in TAG.finditer(text):
+        kind=mode(match.group(1))
+        if not any(e["mode"]==kind for e in evidence):
+            evidence.append(dict(mode=kind,source="tag",quote=match.group()))
+    if not evidence:
+        return None
+    kinds={e["mode"] for e in evidence}
+    if kinds in ({"hybrid","attendance"},{"onsite","attendance"}):
+        kinds.remove("attendance")
+    return dict(mode=next(iter(kinds)) if len(kinds)==1 else "conflict",evidence=evidence)
+
+
+# Keep both sides of "or", exceptions, and optional vs. required wording.
+# These are review prompts, not pass/fail or sponsorship evidence.
+US=r"(?:U\.?S\.?|United States)"
+CLEARANCE=r"active (?:Full Scope Poly level )?"+US+r" security clearance"
+ALTERNATIVE=r",? or eligibility and willingness to obtain (?:a "+US+r" security clearance|one)"
+REQUIREMENTS=[
+    ("authorization",r"applicants must be authorized to work in the U\.S\. to be considered for this position\."
+                     r"(?: F-1 students are eligible if they are using Curricular Practical Training \(CPT\)\.)?"
+                     r"(?: \w+ does not support students on J-1 visas (?:for internships )?at this time\.)?"),
+    ("authorization",r"(?:for this role, applicants|you) must be (?:currently )?(?:legally )?authorized "
+                     r"to work in the "+US+r"(?: on a full-time basis)?(?=\.|$| Visa sponsorship)"),
+    ("clearance",r"for USG: an "+CLEARANCE+ALTERNATIVE+r", is required "
+                 r"for all other roles: an "+CLEARANCE+ALTERNATIVE+r", is a plus but not required"),
+    ("clearance",CLEARANCE+r"(?:"+ALTERNATIVE+r")?(?:, is beneficial but not required)?(?=\.|$)"),
+    ("experience",r"(?:new grad candidates should have )?no more than (?:two|2|18) (?:years|months) of "
+                  r"(?:full-time )?(?:professional|work) experience(?: \(excluding internship experience\))?"),
+    ("experience",r"\d\+ years of (?:professional engineering|software engineering|industry software development) "
+                  r"experience(?: building consumer-facing products at scale)?(?: \(internships do not count toward this\))?"),
+    ("experience",r"(?:you have )?less than two years of engineering experience"),
+    ("experience",r"previous internship experience(?: or equivalent practical experience)?(?=\.|$| Fluency)"),
+    ("education",r"a bachelor[’']s or master[’']s degree in computer science or a directly related field, "
+                 r"obtained by summer 2027, or equivalent work experience"),
+    ("education",r"one or less academic year remaining after your \w+ internship"),
+    ("schedule",r"available for a (?:summer 2027 internship \(may/june start dates\) in San Francisco or New York"
+                r"|may or june 2027 start date|10 week internship between june and august)"),
+]
+REQUIREMENTS=[(kind,re.compile(r"\b"+pattern,re.I)) for kind,pattern in REQUIREMENTS]
+
+
+def conditions(text):
+    results=[]
+    for kind,rule in REQUIREMENTS:
+        for match in rule.finditer(text):
+            before=text[max(0,match.start()-50):match.start()]
+            after=text[match.end():match.end()+50]
+            if (HEDGE.search(before) or VARIANT.search(after) or
+                    re.search(r"\b(?:no|without|prefer(?:red)?|optional|not require|not required)"
+                              r"[: ]*(?:an? )?$",before,re.I)
+                    or re.match(r"\s*(?:(?:is|are) )?(?:not (?:required|needed)|optional|preferred)\b",after,re.I)):
+                continue
+            quote=match.group()
+            if any(quote.casefold() in result["quote"].casefold() for result in results):
+                continue
+            results=[row for row in results if row["quote"].casefold() not in quote.casefold()]
+            results.append(dict(type=kind,quote=quote))
+            if len(results)>=8:
+                return results
+    return results
+
+
+def enrich(job,text):
+    for key in FIELDS:
+        job.pop(key,None)
+    if job.get("changed"):
+        return
+    for key,value in (("workplace",workplace(job["location"],text)),
+                      ("pay",compensation.extract(text)),("conditions",conditions(text))):
+        if value:
+            job[key]=value

@@ -1,4 +1,5 @@
 """Read employer pay statements without estimating, annualizing or correcting a wage."""
+from heapq import merge
 import re
 
 # Deliberately consume a whole malformed number, such as $12,5000. Never
@@ -167,7 +168,6 @@ def usd_statements(text):
 
 def extract(text):
     """Keep independent locations and education levels separate, each with a direct quote."""
-    from heapq import merge
     results=[]
     for _,item in merge(dollar_statements(text),usd_statements(text),key=lambda pair:pair[0]):
         if item not in results:

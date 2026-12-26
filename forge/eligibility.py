@@ -16,9 +16,12 @@ DATE_RULES = (
     ("summerTerm", "", r"graduating (?:in )?december 2026 or summer 2027"),
     ("fallTerm", "", START+r" in fall 2027 or spring 2028"),
     ("fall", "", START+r" between (?:fall|september) 2027 (?:and|to|[-–]) (?:summer|july) 2028"),
+    ("fall", "", r"bachelor[’']s degree expected between fall 2027 and spring 2028"),
     ("dec", "", START+r" in december 2027 or spring 2028"),
     ("dec", "", r"graduating (?:in )?december 2027 or later"),
     ("student", "", r"(?:must graduate before summer|graduating by june) 2028"),
+    ("student", "", r"on track to graduate with a bachelor[’']s in computer science or a related "
+                     r"technical field by june 2028"),
     ("winter", "", r"graduation (?:date of|year:) winter 2027 or spring(?:/summer)? 2028"),
     ("other", "要求 2028 年毕业", r"graduate date in early to mid 2028"),
 )
