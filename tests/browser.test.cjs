@@ -12,6 +12,27 @@ const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("posted salary fields agree numerically without hiding an inconsistent original",()=>{
+  const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
+  const field={currency:"USD",unit:"month",interval:"1 MONTH",source:"compensationTiers",low:"12500",high:"12500"};
+  const text={unit:"month",low:"12,500",high:"12,500",quote:"Published monthly wage $12,500."};
+  const same={...base,boardPay:[field],pay:[text]};
+  assert.deepEqual(Forge.payInfo(same),{rows:[text],different:false,review:false});
+  const malformed={...same,pay:[{quote:"Test $12,5000",issue:"金额需核对"}]};
+  const other={...same,pay:[{...text,unit:"year"}]};
+  const only={...same,pay:[]};
+  for(const job of [malformed,other]){
+    assert.ok(Forge.payInfo(job).different);
+    assert.equal(Forge.filter([job],blank,{...opt,payMode:"review"}).length,1);
+  }
+  for(const job of [same,malformed,only]){
+    assert.equal(Forge.filter([job],blank,{...opt,payMode:"month"}).length,1);
+    assert.equal(Forge.filter([job],blank,{...opt,payMode:"unknown"}).length,0);
+  }
+  assert.equal(Forge.filter([only],blank,{...opt,payMode:"review"}).length,0);
+  assert.equal(Forge.filter([{...only,changed:true}],blank,{...opt,payMode:"stated"}).length,0);
+});
+
 test("degree evidence is searchable without removing saved, ambiguous or unclassified jobs",()=>{
   const source=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
   const role=(n,status,patch={})=>({...source,key:"demo:"+n,id:n,board:"demo",
@@ -282,6 +303,21 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("independent official fields retain source, original units, conflicting text and heading origin",()=>{
+  const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
+  const role={...base,source:"Lever",workplace:{mode:"conflict",evidence:[
+    {mode:"onsite",source:"tag",quote:"#LI-Onsite"},{mode:"hybrid",source:"field",quote:"hybrid"}]},
+    boardPay:[{currency:"USD",unit:"hour",interval:"per-hour-wage",source:"salaryRange",low:"47",high:"47"}],
+    pay:[{unit:"hour",low:"46",high:"46",quote:"Our stated wage is $46/hour."}],
+    technical:[{kind:"preferred",heading:"Nice to have:",headingSource:"list",skills:["Redis"],quote:"Experience with Redis."}]};
+  const ui=mount(new Map(),false,{jobs:[role],boards:{[role.board]:role.company},syncs:{}});
+  const lines=ui.detail.all().map(el=>el.textContent).join(" ");
+  for(const piece of ["办公方式有冲突","招聘板办公方式","hybrid","#LI-Onsite","两处薪资待核",
+                       "Lever 薪资字段","USD · per-hour-wage","$47 / 小时","$46/hour","招聘板栏目 · Nice to have:"]){
+    assert.ok(lines.includes(piece),piece);
+  }
+  assert.ok(ui.list.all().some(el=>el.textContent==="两处薪资待核"));
+});
 test("two internship periods and both sides of a degree preference are shown as literal evidence",()=>{
   const first=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
   const quote="Bachelor’s degree in computing.";

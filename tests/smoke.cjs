@@ -121,6 +121,60 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyBoardFields(browser){
+  const raw=readFileSync(new URL(url),"utf8").match(/<script[^>]*id="feed"[^>]*>([\s\S]*?)<\/script>/)[1];
+  const rows=JSON.parse(raw).jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.paused&&!j.changed);
+  const hourly=rows.find(j=>j.boardPay?.some(r=>r.unit==="hour")&&!j.pay?.length);
+  const discrepancy=rows.find(j=>j.boardPay?.length&&j.pay?.some(p=>p.issue));
+  const office=rows.find(j=>j.workplace?.mode==="conflict"&&j.workplace.evidence.some(r=>r.source==="field"));
+  if(!hourly&&!discrepancy&&!office)return; // An older, still supported snapshot.
+  const context=await browser.newContext({viewport:{width:1280,height:940}});
+  const errors=[],outbound=[];
+  try{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6000);
+    page.on("pageerror",e=>errors.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.goto(url);
+    const el=id=>page.locator("#"+id);
+    const open=async(job,mode="")=>{
+      await el("search").fill(String(job.id));
+      await el("payMode").selectOption(mode);
+      assert.equal(await el("list").locator(".card").count(),1);
+      const panel=el("detail").locator(".jobTerms");
+      await panel.locator("summary").click();
+      return panel.innerText();
+    };
+    await el("filtersToggle").click();
+    if(hourly){
+      const text=await open(hourly,"hour");
+      assert.match(text,/薪资字段/);
+      assert.match(text,/小时/);
+      assert.ok(text.includes(hourly.boardPay.find(r=>r.unit==="hour").interval));
+      await shot(page,"salary-field");
+    }
+    if(office){
+      const text=await open(office);
+      assert.match(text,/招聘板办公方式/);
+      assert.match(text,/不同说法/);
+    }
+    if(discrepancy){
+      const text=await open(discrepancy,"review");
+      assert.match(text,/两处薪资待核/);
+      assert.ok(text.includes(discrepancy.pay.find(p=>p.issue).quote));
+      assert.ok(text.includes(discrepancy.boardPay[0].interval));
+      for(const width of [390,320]){
+        await page.setViewportSize({width,height:844});
+        await el("detail").locator(".jobTerms").scrollIntoViewIfNeeded();
+        await layout(page,width);
+        if(width===390)await shot(page,"salary-discrepancy-mobile");
+      }
+    }
+    console.log(JSON.stringify({boardHourly:!!hourly,boardDiscrepancy:!!discrepancy,boardOffice:!!office}));
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(outbound,[]);
+  }finally{await context.close();}
+}
 async function verifyEducation(browser){
   const context=await browser.newContext({viewport:{width:1280,height:940}});
   const outbound=[],failures=[];
@@ -539,6 +593,7 @@ async function run(){
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
+    await verifyBoardFields(browser);
     await verifyEducation(browser);
     await verifySnapshotClock(browser);
     await verifyTimezones(browser);

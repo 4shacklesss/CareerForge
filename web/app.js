@@ -520,7 +520,7 @@
       for(const group of j.technical){
         const block=el("div","techClause");
         block.append(el("strong","",Matching.types[group.kind]+" · "+group.skills.join("、")));
-        if(group.heading)block.append(el("small","",group.heading));
+        if(group.heading)block.append(el("small","",(group.headingSource==="list"?"招聘板栏目 · ":"")+group.heading));
         block.append(el("blockquote","",group.quote));
         details.append(block);
       }
@@ -529,18 +529,21 @@
   }
   function wage(row){
     if(row.issue)return "薪资数字待核";
-    const amount="$"+row.low+(row.high===row.low?"":" – $"+row.high);
+    const show=value=>row.currency==="USD"?Number(value).toLocaleString("en-US",{maximumFractionDigits:2}):value;
+    const amount="$"+show(row.low)+(show(row.high)===show(row.low)?"":" – $"+show(row.high));
     const suffix={hour:" / 小时",month:" / 月",year:" / 年",unknown:" · 周期待核"};
     return amount+suffix[row.unit]+(row.prorated?" · 按时长折算":"");
   }
   function terms(j){
-    const list=[],office=j.workplace,pay=j.pay||[];
+    const list=[],office=j.workplace,{rows:pay,different}=Forge.payInfo(j);
     if(office){
       const tag=office.evidence.every(x=>x.source==="tag");
-      list.push([officeNames[office.mode]+(tag?"（标签）":""),office.mode==="conflict"]);
+      const field=office.evidence.every(x=>x.source==="field");
+      list.push([officeNames[office.mode]+(tag?"（标签）":field?"（招聘板）":""),office.mode==="conflict"]);
     }
-    if(pay.length===1){
-      const row=pay[0],scope=row.degree?row.degree+" · ":row.market?"限地区 · ":"";
+    if(different)list.push(["两处薪资待核",true]);
+    else if(pay.length===1){
+      const row=pay[0],scope=row.degree?row.degree+" · ":row.market?"限地区 · ":row.tier?"分档 · ":"";
       list.push([scope+wage(row),!!row.issue||row.unit==="unknown"]);
     }else if(pay.length>1){
       const issue=pay.some(row=>row.issue);
@@ -555,10 +558,20 @@
     for(const [text,flag] of facts)summary.append(el("span",flag?"verifyFact":"",text));
     summary.append(el("small","","核对原文"));
     section.append(summary);
-    const sources={tag:"招聘标签",description:"岗位描述",location:"工作地点"};
+    const sources={tag:"招聘标签",description:"岗位描述",location:"工作地点",field:"招聘板办公方式"};
     if(j.workplace?.mode==="conflict")section.append(el("p","verifyFact","招聘信息有不同说法，请向招聘方确认出勤安排。"));
     for(const piece of j.workplace?.evidence||[]){
       section.append(el("small","",sources[piece.source]+" · "+officeNames[piece.mode]),el("blockquote","",piece.quote));
+    }
+    if(Forge.payInfo(j).different)section.append(el("p","verifyFact","岗位正文与招聘板薪资字段中的金额、周期或适用范围需核对。请向招聘方确认。"));
+    for(const row of j.boardPay||[]){
+      const entry=el("div","payRow");
+      entry.append(el("strong","",wage(row)));
+      if(row.tier)entry.append(el("span","",row.tier));
+      const field=row.source==="salaryRange"?"salaryRange":"compensation."+row.source;
+      const limits=row.low===row.high?row.low:row.low+" – "+row.high;
+      const values=el("div","fieldValues",row.currency+" · "+row.interval+" · "+limits);
+      section.append(entry,el("small","",(j.source||"招聘板")+" 薪资字段 · "+field),values);
     }
     for(const row of j.pay||[]){
       const scope=[row.market,row.degree].filter(Boolean);
@@ -569,8 +582,8 @@
       if(row.lead)section.append(el("blockquote","",row.lead));
       section.append(el("blockquote","",row.quote));
     }
-    section.append(el("small","","招聘原文摘录 · 最近见到 "+date(j.last)+
-      (j.pay?.length?"。金额按原文列出，未换算周期或实习总额。":"")));
+    section.append(el("small","","招聘信息 · 最近见到 "+date(j.last)+
+      (j.pay?.length||j.boardPay?.length?"。金额按来源列出，未换算周期或实习总额。":"")));
     panel.append(section);
   }
   function showConditions(box,items){

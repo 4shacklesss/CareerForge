@@ -308,6 +308,8 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .jobTerms[open] summary small::after{content:" −"}
 .jobTerms[open]{padding-bottom:13px}
 .jobTerms blockquote{margin:5px 0 12px;background:#fff}
+.fieldValues{background:white;border-radius:7px;padding:8px 11px;margin:5px 0 12px;
+  font-size:13px;color:#38524b;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .payRow span{color:var(--muted);font-size:13px}
 .conditionLabel{display:block;margin-top:16px}
 .conditionLabel+blockquote{margin-top:5px}

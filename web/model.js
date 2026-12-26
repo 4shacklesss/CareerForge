@@ -124,6 +124,22 @@ const Forge = (() => {
     const month=calendar(new Date(now)).slice(0,7);
     return starts.length&&starts.every(m=>m<month)?"past":"";
   }
+  function payInfo(job){
+    const text=job.pay||[],fields=job.boardPay||[];
+    const valid=text.filter(r=>r.low&&!r.issue);
+    const cents=value=>Math.round(Number(String(value).replaceAll(",",""))*100);
+    const equal=(a,b)=>a.unit===b.unit&&cents(a.low)===cents(b.low)&&cents(a.high)===cents(b.high);
+    const rows=[...text];
+    for(const row of fields){
+      if(!valid.some(other=>equal(row,other)&&!other.degree&&!other.prorated&&
+         (other.market||"")===(row.tier||"")))rows.push(row);
+    }
+    const overlap=!!(fields.length&&text.length);
+    const different=overlap&&(valid.length!==text.length||fields.some(row=>!valid.some(item=>equal(row,item)))||
+      valid.some(item=>!fields.some(row=>equal(item,row))));
+    const review=different||rows.some(row=>!!row.issue||row.unit==="unknown");
+    return {rows,different,review};
+  }
   function meetsConditions(j,f,now){
     if(!f.workMode&&!f.payMode&&!f.conditionMode&&!f.closingMode)return true;
     if(j.changed||j.missing||j.paused||j.withdrawn)return false;
@@ -132,10 +148,10 @@ const Forge = (() => {
       if(f.closingMode==="soon"?!item?.soon:f.closingMode!==(item?.status||"unknown"))return false;
     }
     if(f.workMode&&(j.workplace?.mode||"unknown")!==f.workMode)return false;
-    const pay=j.pay||[];
     if(f.payMode){
+      const {rows:pay,review}=payInfo(j);
       if(f.payMode==="stated"){if(!pay.some(p=>p.low&&!p.issue))return false;}
-      else if(f.payMode==="review"){if(!pay.some(p=>p.issue||p.unit==="unknown"))return false;}
+      else if(f.payMode==="review"){if(!review)return false;}
       else if(f.payMode==="unknown"){if(pay.length)return false;}
       else if(!pay.some(p=>!p.issue&&p.unit===f.payMode))return false;
     }
@@ -264,6 +280,6 @@ const Forge = (() => {
     }
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus};
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
 })();
 if (typeof module!=="undefined") module.exports=Forge;
