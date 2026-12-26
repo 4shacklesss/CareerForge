@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 
-from . import directory, feeds, recovery, submission, technical
+from . import board_fields, directory, feeds, recovery, submission, technical
 
 
 COLUMNS={
@@ -41,15 +41,17 @@ JOB={
     "id":"id","kind":{"intern","grad"},"areas":[{"ai","data","backend","full"}],"skills":[str],
     "window":{"recent","year","spring","summer","summerTerm","fallTerm","fall","dec","student","winter","unknown"},
     "reviewed":"day?","published":"day","changed":bool,"indexed":bool,"higher":bool,
-    "dateConflict":bool,"visaConflict":[str],
+    "dateConflict":bool,"visaConflict":[str],"fieldsChecked":bool,
     "locationEvidence":{"primary":str,"office":str,"quote":str,"source":{"title","metadata"}},
-    "technical":[{"kind":set(technical.KINDS),"quote":str,"heading":str,"skills":[str]}],
+    "technical":[{"kind":set(technical.KINDS),"quote":str,"heading":str,"headingSource":{"list"},"skills":[str]}],
+    "boardPay":[{"source":{"salaryRange","compensationTiers","summaryComponents"},"tier":str,
+                 "low":str,"high":str,"interval":str,"currency":{"USD"},"unit":{"hour","month","year"}}],
     "pay":[{"quote":str,"lead":str,"market":str,"degree":str,"issue":str,"prorated":bool,
             "low":str,"high":str,"unit":{"hour","month","year","unknown"}}],
     "conditions":[{"type":{"authorization","clearance","education","experience","schedule"},
                    "quote":str,"issue":{"different","review"},"startMonth":"month"}],
     "submission":[{"kind":set(submission.RULES)|{"conflict"},"quote":str,"count":int,"span":int,"unit":{"day","month"}}],
-    "workplace":{"mode":MODE,"evidence":[{"source":{"description","location","tag"},"mode":MODE,"quote":str}]},
+    "workplace":{"mode":MODE,"evidence":[{"source":{"description","location","tag","field"},"mode":MODE,"quote":str}]},
     "degree":{"status":{"preferred","bachelor","advanced","conflict","review"},
               "evidence":[{"quote":str,"source":{"title","description"},
                            "kind":{"preferred","bachelor","required","track","review"}}]},
@@ -153,6 +155,19 @@ def posting(job,board,pid):
         require(rows and all(set(ROW_FIELDS[key])<=r.keys() and r["quote"].strip() for r in rows),"incomplete passage")
     for row in job.get("pay",[]):
         require("issue" in row or {"low","high","unit"}<=row.keys(),"incomplete pay")
+    for row in job.get("boardPay",[]):
+        require({"source","low","high","unit","currency","interval"}<=row.keys(),"incomplete pay field")
+        provider="lv" if row["source"]=="salaryRange" else "ash"
+        require(board.startswith((provider+"-","x"+provider+"-")) and job.get("fieldsChecked") and
+                board_fields.INTERVALS[provider].get(row["interval"])==row["unit"],"pay field origin")
+        a,b=(board_fields.compensation.cents(row[k]) for k in ("low","high"))
+        require(a and b and a<=b,"pay field amount")
+    for row in job.get("workplace",{}).get("evidence",[]):
+        if row["source"]=="field":
+            require(job.get("fieldsChecked") and board_fields.MODES.get(row["quote"].lower())==row["mode"],"workplace field")
+    for row in job.get("technical",[]):
+        if row.get("headingSource"):
+            require(board.startswith(("lv-","xlv-")) and job.get("fieldsChecked") and row.get("heading"),"section title")
     for row in job.get("submission",[]):
         if row["kind"]=="limit":
             require({"count","span","unit"}<=row.keys() and row["count"]>0 and row["span"]>0,"incomplete limit")

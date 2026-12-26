@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
-from . import (__version__, changes, closing, conditions, directory, education, eligibility, reader,
+from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
                technical, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
@@ -142,6 +142,7 @@ def extract(board, p, text):
         job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
     technical.enrich(job,p,text)
     conditions.enrich(job,text)
+    board_fields.attach(job,p)
     closing.enrich(job,p,text)
     return job
 
@@ -196,6 +197,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                 education.enrich(job,text)
                 technical.enrich(job,p,text)
                 conditions.enrich(job,text)
+                board_fields.attach(job,p)
                 closing.enrich(job,p,text)
             else:
                 job = extract(board,p,text)
@@ -209,10 +211,12 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                 job.pop("locationEvidence",None)
                 job.pop("deadline",None)
                 job.pop("degree",None)
+                job.pop("boardPay",None)
+                job.pop("fieldsChecked",None)
             # Keep legacy content digests stable while tracking structured
             # fields that can change independently of the location label.
-            extra_changed=bool(previous and any(previous.get(k)!=job.get(k)
-                                                for k in ("locationEvidence","deadline")))
+            extra_changed=bool(previous and (board_fields.changed(previous,job) or
+                any(previous.get(k)!=job.get(k) for k in ("locationEvidence","deadline"))))
             changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
                             missing.get(pid),baseline,extra_changed=extra_changed)
             published = p.get("first_published")
@@ -310,11 +314,12 @@ def snapshot(db, directory_enabled=True):
     withdrawn={(b,p):t for b,p,t in db.execute("SELECT board,post,withdrawn FROM observations WHERE withdrawn IS NOT NULL")}
     for b,pid,payload,first,last,missing in db.execute("SELECT * FROM listings ORDER BY rowid"):
         record = json.loads(payload)
+        record.pop("fieldsChecked",None)
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
-                          "visaConflict","dateConflict","technical","locationEvidence","deadline","degree",*conditions.FIELDS):
+                          "visaConflict","dateConflict","technical","locationEvidence","deadline","degree","boardPay",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],

@@ -22,16 +22,16 @@ IGNORE = re.compile(r"<(script|style|noscript)\b[^<>]*>.*?</\1\s*>",re.I | re.S)
 BREAK = re.compile(r"(?<=[.!?])(?<!e\.g\.)(?<!i\.e\.)\s+(?=[A-Z])")
 KINDS = ("required", "choice", "qualification", "preferred", "work", "mention")
 HEADINGS = (
-    ("preferred", r"preferred (?:qualifications|experience|skills)|nice to haves?|bonus(?: points)?|"
+    ("preferred", r"preferred (?:qualifications|experience|skills)|nice to haves?|bonus(?: points| qualifications)?|"
                   r"we prefer|what sets you apart|desirable candidates|optional|preferred \(optional\)"),
     ("required", r"minimum (?:qualifications|requirements)|required (?:qualifications|skills|experience)|"
-                 r"what we require|must haves?|requirements|what you(?:'ll)? need"),
-    ("qualification", r"qualifications|your qualifications|about you|skills and experience|"
+                 r"what we require|must haves?|(?:internship )?requirements|what you(?:'ll)? need"),
+    ("qualification", r"qualifications|your qualifications|technical qualifications|about you|skills and experience|"
                       r"what we(?:'re| are)? look(?:ing)? for|you (?:are|have)|who you are|"
                       r"what you bring|what you(?:'ll)? bring|skills you(?:'ll)? need to bring|"
                       r"we're excited about you because you have|what makes you a fit"),
     ("work", r"(?:core |key )?responsibilities|your impact|(?:about )?the (?:job|role)|"
-             r"what you(?:'ll| will) (?:do|achieve|work on)|you will|our (?:tech )?stack"),
+             r"what you(?:'ll| will) (?:do|achieve|work on)|(?:in this role, )?you will|technologies we use|our (?:tech )?stack"),
     ("mention", r"about (?!you\b|the (?:job|role)\b).+|who we are|additional job details"),
     ("ignore", r"(?:our )?benefits|perks|(?:pay |salary )?range|salary|compensation(?: and benefits)?|"
                r"(?:our )?commitment to .+|equal (?:employment )?opportunity.*|privacy notice|"
@@ -111,26 +111,48 @@ def classify(clause, section, names):
     return "mention"
 
 
-def extract(raw, text):
+def lines(raw,sections):
+    """Start each Lever list independently, even if its heading is unknown."""
+    if sections:
+        budget=300_000
+        for name,part in sections:
+            if budget<=0:
+                return
+            yield True,name
+            for line in blocks(part[:budget]):
+                yield False,line
+            budget-=len(part)
+    else:
+        for line in blocks(raw):
+            yield False,line
+
+
+def extract(raw, text,sections=None):
     """Only retain literal substrings of the normalized text used for change tracking."""
     if not raw or not text:
         return []
     section="mention"
     label=""
+    list_heading=False
     groups=[]
     seen=set()
-    for line in blocks(raw):
+    for new_list,line in lines(raw,sections):
+        if new_list:
+            section="mention"
+            label=""
+            list_heading=False
         if len(line)<90:
             title=line.strip(" \t:….-•").replace("’","'").replace("‑","-")
             heading=next((kind for kind,pattern in HEADING if pattern.fullmatch(title)),None)
             if heading:
                 section=heading
-                label=line if line in text else ""
+                label=line if new_list or line in text else ""
+                list_heading=new_list
                 continue
             if title.isupper() and len(title.split())>1 and not terms(title):
                 section="mention"
                 label=""
-        if section=="ignore":
+        if new_list or section=="ignore":
             continue
         for clause in BREAK.split(line):
             if len(clause)>280:
@@ -146,6 +168,8 @@ def extract(raw, text):
             group={"kind":kind,"skills":names,"quote":clause}
             if label and (section==kind or kind=="choice" and section in ("required","qualification")):
                 group["heading"]=label
+                if list_heading:
+                    group["headingSource"]="list"
             groups.append(group)
             if len(groups)==32:
                 break
@@ -160,7 +184,8 @@ def enrich(job, post, text):
     job.pop("technical",None)
     if job.get("changed"):
         return
-    groups=extract(post.get("content") or "",text)
+    sections=post.get("sections") if job["board"].startswith(("lv-","xlv-")) else None
+    groups=extract(post.get("content") or "",text,sections)
     if groups:
         job["technical"]=groups
     names=dict.fromkeys(s for g in groups for s in g["skills"])

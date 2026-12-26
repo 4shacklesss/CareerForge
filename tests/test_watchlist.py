@@ -63,7 +63,7 @@ class WatchlistTests(unittest.TestCase):
             self.assertEqual(fetch(key,read=fixture,sites=sites)["meta"]["total"],1)
         self.assertCountEqual(requests,["https://boards-api.greenhouse.io/v1/boards/ExampleCo/jobs?content=true",
                                        "https://api.lever.co/v0/postings/SampleOrg?mode=json&skip=0&limit=100",
-                                       "https://api.ashbyhq.com/posting-api/job-board/ExampleOrg?includeCompensation=false"])
+                                       "https://api.ashbyhq.com/posting-api/job-board/ExampleOrg?includeCompensation=true"])
         self.assertNotIn("xlv-sampleorg",SITES)
         with self.assertRaises(ValueError):
             export_public(db,self.root/"should-not-exist.json")

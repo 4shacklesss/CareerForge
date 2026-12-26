@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
-from . import __version__
+from . import __version__, board_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORMS = {"gh":"Greenhouse","lv":"Lever","ash":"Ashby"}
@@ -58,7 +58,7 @@ def api_url(board, offset=0, sites=SITES):
     if provider=="gh":
         return f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
     if provider=="ash":
-        return f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=false"
+        return f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true"
     return f"https://api.lever.co/v0/postings/{slug}?mode=json&skip={offset}&limit={LIMIT}"
 
 
@@ -129,9 +129,14 @@ def adapt(board, raw, sites=SITES):
         if raw.get("country")=="US" and not location.endswith("United States"):
             location += ", United States"
         title = raw["text"]
-        parts = [raw.get("descriptionPlain"),*(part.get("content") for part in raw.get("lists") or []),
-                 raw.get("additionalPlain")]
-        content = " ".join(p for p in parts if p)
+        sections=[("",raw.get("descriptionPlain") or "")]
+        for entry in raw.get("lists") or []:
+            title_text=entry.get("text")
+            label=title_text.strip() if isinstance(title_text,str) and len(title_text)<90 else ""
+            sections.append((label,entry.get("content") or ""))
+        sections.append(("",raw.get("additionalPlain") or ""))
+        # Keep the stable body used for cross-version change detection.
+        content = " ".join(body for _,body in sections if body)
         # createdAt is creation time, not necessarily a public release.
         published = None
         internship = (cats.get("commitment") or "").lower()=="internship"
@@ -141,8 +146,11 @@ def adapt(board, raw, sites=SITES):
         content = raw.get("descriptionPlain") or raw.get("descriptionHtml") or ""
         published = raw.get("publishedAt")
         internship = raw.get("employmentType")=="Intern"
-    return dict(id=pid,title=title,location={"name":location},content=content,
-                first_published=published,internship=internship)
+    adapted=dict(id=pid,title=title,location={"name":location},content=content,
+                 first_published=published,internship=internship,boardFields=board_fields.read(provider,raw))
+    if provider=="lv":
+        adapted["sections"]=sections
+    return adapted
 
 
 def download(board, read=get_json, sites=SITES):
