@@ -1,30 +1,39 @@
-"""python -m forge [--refresh]"""
+
+"""Build, manually refresh, or keep a local daily schedule."""
 import argparse
 from contextlib import closing
 
-from .catalog import ROOT, BOARDS, connect, seed, refresh, render, snapshot
+from .catalog import ROOT, connect, seed, render, snapshot
+from .daily import build, watch
 
 
 def main():
-    cli = argparse.ArgumentParser(description="Build the portable CareerForge job board")
-    cli.add_argument("--refresh",action="store_true",help="GET public Greenhouse boards before building")
-    cli.add_argument("--pristine",action="store_true",help="build only the reviewed sample using a temporary DB")
-    args = cli.parse_args()
-    if args.refresh and args.pristine:
-        cli.error("select only one build mode")
-    path = ROOT/".local"/"jobs.sqlite"
-    if not args.pristine:
-        path.parent.mkdir(exist_ok=True)
-    with closing(connect(":memory:" if args.pristine else path)) as db:
-        seed(db, include_snapshot=not args.pristine)
-        errors = refresh(db) if args.refresh else {}
-        for board, error in errors.items():
-            print(f"{BOARDS[board]}: {error}. Kept last available snapshot.")
-        data = snapshot(db)
-        render(data,ROOT/"CareerForge.html")
-        print(f"CareerForge.html ready. {len(data['jobs'])} records, {len(errors)} update failures.")
-        return 1 if errors else 0
+    cli=argparse.ArgumentParser(description="CareerForge local job discovery")
+    mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--pristine",action="store_true",help="rebuild only the original reviewed fixtures")
+    mode.add_argument("--refresh",action="store_true",help="fetch all configured public boards now")
+    mode.add_argument("--daily",action="store_true",help="run if today's scheduled scan is due")
+    mode.add_argument("--watch",action="store_true",help="keep the daily scheduler running")
+    cli.add_argument("--hour",type=int,default=8,choices=range(24),metavar="0-23")
+    args=cli.parse_args()
+    try:
+        if args.pristine:
+            with closing(connect(":memory:")) as db:
+                seed(db)
+                render(snapshot(db),ROOT/"CareerForge.html")
+            return 0
+        if args.watch:
+            watch(ROOT,args.hour)
+            return 0
+        action="daily" if args.daily else "manual" if args.refresh else "offline"
+        return build(ROOT,action,args.hour,progress=lambda key,err: print(key,err or "OK",flush=True))
+    except BlockingIOError:
+        print("An update or daily scheduler is already running.")
+        return 2
+    except KeyboardInterrupt:
+        print("Stopped. Completed company checks have been saved.")
+        return 130
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     raise SystemExit(main())

@@ -1,0 +1,100 @@
+"""Local scheduling, portable startup state and single-writer protection."""
+from contextlib import closing, contextmanager
+from datetime import datetime
+import json
+from pathlib import Path
+import time
+
+from .catalog import ROOT, connect, render, seed, snapshot, refresh
+from .feeds import EMPLOYERS, check_id, SITES
+
+TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6}
+
+
+def initialize(db, starter=ROOT/"data/starter.json"):
+    """Only a fresh checkout gets the public release snapshot. Never replace live history."""
+    if db.execute("SELECT 1 FROM listings LIMIT 1").fetchone():
+        return
+    if not starter.exists():
+        seed(db,include_snapshot=True)
+        return
+    data=json.loads(starter.read_text(encoding="utf8"))
+    for b,pid,payload,*_ in data["listings"]:
+        record=json.loads(payload)
+        if not check_id(SITES[b][0],pid) or record["board"]!=b or record["id"]!=pid:
+            raise ValueError("invalid release data")
+    with db:
+        for table,n in TABLES.items():
+            db.executemany(f"INSERT INTO {table} VALUES({','.join(['?']*n)})",data[table])
+
+
+def export_public(db, target):
+    """Explicit release operation on a public-only catalog, never invoked on refresh."""
+    data={k:db.execute("SELECT * FROM "+k+" ORDER BY rowid").fetchall() for k in TABLES}
+    target.write_text(json.dumps(data,ensure_ascii=False,indent=1)+"\n",encoding="utf8")
+
+
+@contextmanager
+def exclusive(path):
+    """OS lock is released on termination, including an interrupted sync."""
+    with path.open("a+b") as f:
+        if not f.tell():
+            f.write(b"0")
+            f.flush()
+        f.seek(0)
+        try:
+            if __import__("os").name=="nt":
+                import msvcrt
+                msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
+            else:
+                import fcntl
+                fcntl.flock(f.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except OSError as exc:
+            raise BlockingIOError("another CareerForge process is active") from exc
+        yield
+
+
+def due(db, now, hour):
+    """Catch up on the same day after wake. Ignore interrupted attempts."""
+    day=now.date().isoformat()
+    if now.hour<hour:
+        return False
+    return not db.execute("""SELECT 1 FROM runs WHERE day=? AND trigger='daily'
+        AND finished IS NOT NULL LIMIT 1""",(day,)).fetchone()
+
+
+def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, **kwargs):
+    """Guard both the database and HTML. Daily checks do not fetch before the chosen hour."""
+    local=folder/".local"
+    local.mkdir(exist_ok=True)
+    with exclusive(local/"update.lock"), closing(connect(local/"jobs.sqlite")) as db:
+        initialize(db)
+        page=folder/"CareerForge.html"
+        if mode=="daily" and not due(db,now or datetime.now(),hour):
+            if not page.exists():
+                render(snapshot(db),page)
+            return 0
+        errors={}
+        if mode in ("manual","daily"):
+            print(f"Reading {len(boards)} public job boards...",flush=True)
+            errors=refresh(db,boards=boards,now=now.astimezone().isoformat() if now else None,
+                           trigger=mode,**kwargs)
+        data=snapshot(db)
+        render(data,page)
+        for board,error in errors.items():
+            print(f"{board}: {error}. Previous listings retained.")
+        print(f"CareerForge ready: {len(data['jobs'])} records, {len(errors)} source errors.",flush=True)
+        return int(bool(errors))
+
+
+def watch(folder, hour=8, sleep=time.sleep, run=build):
+    """Run until the console is closed. File lock stops duplicate watch processes."""
+    (folder/".local").mkdir(exist_ok=True)
+    with exclusive(folder/".local"/"watch.lock"):
+        print(f"Daily refresh at {hour:02d}:00 local time. Keep this window open. Ctrl+C stops it.",flush=True)
+        while True:
+            try:
+                run(folder,"daily",hour)
+            except BlockingIOError:
+                print("Already updating. Will check again.",flush=True)
+            sleep(60)
