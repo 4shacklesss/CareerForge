@@ -10,7 +10,7 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import changes, eligibility, watchlist
+from . import changes, eligibility, technical, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,9 +26,6 @@ US = re.compile(r"\b(?:United States|USA|U\.S\.A|US|California|New York|Washingt
 ROLE = re.compile(r"software|back[ -]?end|full[ -]?stack|SWE\b|AI engineer|machine learning|application engineer|platform engineer|product engineer", re.I)
 LEVEL = re.compile(r"\b(?:interns?|internships?|new grad\w*|university grad\w*|college grad\w*|early career|entry[ -]level|engineer I|graduate 2027)\b", re.I)
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
-SKILLS = ("Python", "Java", "Go", "React", "TypeScript", "JavaScript", "FastAPI",
-          "Spring Boot", "PostgreSQL", "Postgres", "AWS", "Docker", "Kubernetes", "Redis", "Kafka", "C++")
-TECH = {name: re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)", 0 if name=="Go" else re.I) for name in SKILLS}
 CANADA = re.compile(r"\b(?:Toronto|Vancouver|Montreal|Canada|Ottawa|Calgary|Waterloo|ON|QC|BC|AB)\b(?:,\s*(?:ON|QC|BC|AB))?,\s*CA\b",re.I)
 ADVANCED = re.compile(r"\b(?:Ph\.?D\.?|doctorate|doctoral|master(?:['’]?s)?)\b",re.I)
 UNDERGRAD = re.compile(r"\b(?:BS|B\.S\.|BA|undergrad\w*|bachelor\w*)\b",re.I)
@@ -104,7 +101,6 @@ def extract(board, p, text):
     if not (US.search(CANADA.sub("",location)) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
         return None
     kind = "intern" if p.get("internship") or re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
-    skills = [name for name, pattern in TECH.items() if pattern.search(text)][:9]
     areas = [key for key, regex in [
         ("backend", r"\bback[ -]?end\b"), ("full", r"\bfull[ -]?stack\b"),
         ("ai", r"\b(?:AI|LLM|agentic)\b"), ("data",r"machine learning|big data"),
@@ -115,7 +111,7 @@ def extract(board, p, text):
     # accidentally omit "undergraduate or" and reverse the apparent meaning.
     hint = higher or eligibility.EDUCATION.search(text)
     job=dict(board=board,id=p["id"],title=title,location=location,kind=kind,
-                areas=areas,skills=skills,window="unknown",
+                areas=areas,skills=[],window="unknown",
                 reason="标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
                 check="请确认招聘年份、毕业窗口、工作地点与经验要求。",
                 quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
@@ -127,6 +123,7 @@ def extract(board, p, text):
     if facts.get("dateConflict"):
         job["quote"]=""
         job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
+    technical.enrich(job,p,text)
     return job
 
 
@@ -164,6 +161,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     job.pop("sourceTitle",None)
                     job.pop("sourceLocation",None)
                     job["location"] = clean((p.get("location") or {}).get("name") or "")[:180] or job["location"]
+                technical.enrich(job,p,text)
             else:
                 job = extract(board,p,text)
                 if job is None and previous:
@@ -265,7 +263,7 @@ def snapshot(db):
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
-            for field in ("ruleLimit","experienceQuote","noSponsorQuote","visaCaution","visaConflict","dateConflict"):
+            for field in ("ruleLimit","experienceQuote","noSponsorQuote","visaCaution","visaConflict","dateConflict","technical"):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
