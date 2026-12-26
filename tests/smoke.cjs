@@ -765,6 +765,25 @@ async function run(){
     console.log(JSON.stringify(await verifyConditions(page)));
     await el("healthButton").click();
     assert.match(await el("healthSummary").innerText(),/已检查 \d+ \/ \d+ 个招聘板/);
+    const intake=await page.evaluate(()=>{
+      const {discovery,reports}=JSON.parse(document.getElementById("feed").textContent);
+      return (discovery?.recent||[]).filter(probe=>probe.day===reports[0].day);
+    });
+    assert.equal(await el("healthRows").locator(".directoryCheck").count(),intake.length);
+    for(const probe of intake)assert.ok((await el("healthRows").innerText()).includes(probe.slug));
+    for(const [width,height] of [[320,576],[390,844],[612,390],[1440,960]]){
+      await page.setViewportSize({width,height});
+      const fits=await page.evaluate(()=>{
+        const panel=document.getElementById("healthPanel"),rows=document.getElementById("healthRows");
+        panel.scrollTop=panel.scrollHeight;
+        const close=document.getElementById("closeHealth").getBoundingClientRect();
+        const foot=document.getElementById("healthFoot").getBoundingClientRect(),rect=panel.getBoundingClientRect();
+        const visible=close.top>=rect.top&&close.bottom<=rect.bottom&&foot.bottom<=rect.bottom+1;
+        panel.scrollTop=0;
+        return visible&&panel.scrollWidth<=panel.clientWidth+1&&rows.scrollHeight<=rows.clientHeight+1;
+      });
+      assert.ok(fits,"health dialog at "+width);
+    }
     await el("closeHealth").click();
     await el("sponsor").check();
     const positive=await cards.count();

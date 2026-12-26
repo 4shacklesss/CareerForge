@@ -129,6 +129,7 @@
     return words.join("。");
   }
   function reason(error){
+    if(error==="EmptyBoard")return "公开接口返回空列表。已保留旧记录，不能据此判定岗位下架。";
     if(error==="HTTP 429")return "接口限流，本轮停止请求。";
     if(["HTTP 401","HTTP 403","HTTP 404","HTTP 410"].includes(error))
       return "公开接口不可用。请核对招聘板地址和官网。";
@@ -159,11 +160,27 @@
     for(const key of plan.recovered)
       row(key,"补查已恢复","已合并最新结果，原失败记录保留在本机。",true);
     if(!daily.end)target.append(el("p","notice","本次未完成。重启本地检查程序后，仍在当天的定时批次可以继续检查。"));
-    if(!target.children.length)target.append(el("p","healthOK","本次检查没有记录失败或数量异常。"));
+    if(!target.children.length)target.append(el("p","healthOK","正式来源未记录请求失败或数量异常。"));
+    const groups=Forge.changes(daily,jobs);
+    const end=Date.parse(daily.end);
+    const later=jobs.filter(j=>groups.new.has(j.key)&&j.first?.includes("T")&&Date.parse(j.first)>end);
+    const counts=el("div","intake");
+    counts.append(el("strong","","当天变动"),
+      el("p","",(Number.isInteger(daily.matched)?"本批收录 "+daily.matched+" 条。":"")+
+        "当天新增发现 "+groups.new.size+" 个岗位，首次接入另计 "+groups.baseline.size+" 个存量岗位。"+
+        (later.length?"新增中有 "+later.length+" 个在本批结束后收录。":"")));
+    target.append(counts);
+    const probes=(discovery.recent||[]).filter(item=>item.day===daily.day);
+    if(probes.length){
+      target.append(el("strong","intakeTitle","当天的候选来源试查"),
+        el("small","intakeHint","仅显示近期试查记录。接入后才计入正式来源。"));
+      for(const item of probes)target.append(directoryCheck(item));
+    }
     const note=retryText(daily);
     $("healthFoot").textContent=(note?note+"。":"")+
       "这是一份本地快照。Start.cmd 运行期间才会定时补查，刷新页面查看新结果。手动全量刷新会取代之前的补查计划。";
     $("healthPanel").showModal();
+    $("healthPanel").scrollTop=0;
   }
   function initReport(){
     if (!daily) return;
@@ -888,6 +905,15 @@
     group.append(fields,defaults,field("备注","note","area",1500));
     return {group,choose};
   }
+  function directoryCheck(item){
+    const states={tracked:"已接入",checking:"本次未完成",empty:"无目标岗位",duplicate:"可能重复"};
+    const notes={network:"网络或接口异常",invalid:"响应未通过检查",limit:"接口限流",unlisted:"空列表，暂未接入"};
+    const row=el("div","directoryCheck"+(item.result==="error"?" failedProbe":""));
+    const state=states[item.result]||notes[item.note]||"未通过";
+    row.append(el("strong","",item.name),el("span","",state+(item.matches?" · "+item.matches+" 条符合初筛":"")),
+      el("small","",item.day+" · "+item.source+" · "+item.slug+(item.seen?" · "+item.seen+" 条原始职位":"")));
+    return row;
+  }
   function showDirectory(){
     const checked=discovery.checked||0;
     const active=discovery.enabled!==false;
@@ -897,16 +923,8 @@
       "每日最多试查 "+(discovery.maxProbes||3)+" 个，累计最多接入 "+(discovery.maxTracked||40)+
       " 个。有美国目标岗位才接入。这里显示最近 12 个入口的试查记录，日常更新结果见下方来源列表。":
       "自动来源已暂停。已有岗位可以从包含受限记录的视图中找到。");
-    const states={tracked:"接入",checking:"本次未完成",empty:"无目标岗位",duplicate:"可能重复"};
-    const notes={network:"网络或接口异常",invalid:"响应未通过检查",limit:"接口限流"};
     $("directoryChecks").replaceChildren();
-    for(const item of discovery.recent||[]){
-      const row=el("div","directoryCheck");
-      const state=states[item.result]||notes[item.note]||"未通过";
-      row.append(el("strong","",item.name),el("span","",state+(item.matches?" · "+item.matches+" 条符合初筛":"")),
-        el("small","",item.day+" · "+item.source+" · "+item.slug+(item.seen?" · "+item.seen+" 条原始职位":"")));
-      $("directoryChecks").append(row);
-    }
+    for(const item of discovery.recent||[])$("directoryChecks").append(directoryCheck(item));
     $("showDiscovered").hidden=!jobs.some(j=>j.discovered);
     $("showDiscovered").onclick=()=>{
       $("backup").close();clearFilters();selected="";f.tab="new";

@@ -1274,6 +1274,25 @@ test("daily health details distinguish recovery, rate limits and incomplete upda
   page.closeHealth.click();
   assert.equal(page.healthPanel.open,false);
 });
+test("daily health keeps supplemental discoveries, failed feeds and current trials separate",()=>{
+  const report={day:"2026-12-26",success:1,checked:2,expected:2,seen:50,matched:2,failed:1,duplicates:0,
+    end:"2026-12-26T16:09:00Z",events:{new:[jobs[0].key,jobs[1].key],baseline:[jobs[2].key]},
+    retry:{pending:[],recovered:[],errors:{x:"EmptyBoard"}}};
+  const feed={jobs:[{...jobs[0],first:"2026-12-26T08:09:00-08:00"},
+                    {...jobs[1],first:"2026-12-26T08:11:00-08:00"},jobs[2]],
+    boards:{x:"Monitored"},syncs:{},reports:[report],discovery:{recent:[
+      {name:"Candidate",slug:"trial",source:"Lever",day:report.day,result:"error",note:"unlisted"},
+      {name:"Previous",slug:"old",source:"Lever",day:"2026-12-25",result:"error",note:"limit"}]}};
+  const ui=mount(new Map(),false,feed);
+  ui.healthButton.click();
+  const text=ui.healthRows.all().map(n=>n.textContent).join(" ");
+  assert.match(ui.healthSummary.textContent,/已检查 2 \/ 2 个招聘板，成功 1 个/);
+  for(const phrase of ["不能据此判定岗位下架","当天新增发现 2 个","另计 1 个存量",
+                       "1 个在本批结束后收录","Candidate","空列表，暂未接入"])assert.ok(text.includes(phrase),phrase);
+  assert.doesNotMatch(text,/Previous|接口限流|正式来源未记录请求失败/);
+  assert.ok(ui.directoryChecks.all().some(n=>n.textContent.includes("空列表")));
+  assert.equal(ui.syncinfo.textContent.includes("1/2"),true);
+});
 test("directory probes, adopted boards and built-ins have separate counts and filters",()=>{
   const found=sampleJD({discovered:true,board:"xgh-discovered",key:"xgh-discovered:12345",id:12345,
     company:"Campus",source:"Greenhouse",url:"https://job-boards.greenhouse.io/discovered/jobs/12345"});
