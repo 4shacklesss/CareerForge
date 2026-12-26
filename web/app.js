@@ -7,7 +7,7 @@
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
   const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
   const f={tab:"new",kind:"",area:"",search:"",order:"fit",sponsor:false,more:false};
-  const extraFilters=["workMode","payMode","conditionMode","closingMode"];
+  const extraFilters=["workMode","payMode","conditionMode","closingMode","publishedMode"];
   const officeNames={remote:"远程",hybrid:"混合办公",onsite:"现场办公",attendance:"有出勤要求",conflict:"办公方式有冲突"};
   const conditionNames={experience:"经验条件",schedule:"实习时间",education:"学历与在读要求",
     authorization:"工作许可原文",clearance:"安全许可条款"};
@@ -227,6 +227,10 @@
       $("focusCause").textContent=causes[category];
       $("focusInfo").textContent=category==="closing"?due.day+due.clock+
         (due.clock?" · 本机时间":" · 时刻待核"):daily.day+" · "+(saved?"待投":"发现");
+      if(category==="new"){
+        const published=Forge.publication(job);
+        $("focusInfo").textContent=daily.day+" 发现 · "+(published?.text||"发布日待核");
+      }
       $("focusRole").textContent=job.company+" · "+job.title;
       $("focusCaption").textContent=(saved?"待投 · ":"")+reason+"　/　"+job.location;
       shortcut.onclick=()=>{
@@ -379,7 +383,8 @@
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
     const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
-    $("summary").textContent=filtered.length+" 个岗位 · "+(f.area?
+    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="published"?
+      filtered.filter(j=>Forge.publication(j,now)?.known).length+" 个有发布日":f.area?
       filtered.filter(j=>Forge.selectedArea(j,f.area).kind==="work").length+" 个有职责原文":f.order==="closing"?
       filtered.filter(j=>Forge.deadline(j,now)?.soon).length+" 个七天内截止":f.order==="company"?
       new Set(filtered.map(j=>j.company.toLowerCase().trim())).size+" 家公司":f.order==="evidence"?
@@ -408,6 +413,11 @@
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
       const factsForRow=terms(j);
+      if(f.publishedMode||["published","time"].includes(f.order)||segment==="new"){
+        const pub=Forge.publication(j,now);
+        factsForRow.unshift([pub?.text||"发布日待核",!pub?.known]);
+        if(f.order==="time"||segment==="new")factsForRow.unshift(["首次发现 "+date(j.first),false]);
+      }
       const track=f.area&&Forge.selectedArea(j,f.area);
       if(track)factsForRow.unshift([Forge.areaNames[track.area]+" · "+Forge.areaKinds[track.kind],track.kind==="option"]);
       const timing=scheduleNotes[Forge.scheduleStatus(j,now)];
@@ -741,6 +751,12 @@
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
+    const pub=Forge.publication(j);
+    const stamps=el("p","postDates");
+    const published=el("span","",pub?.text||"发布日待核");
+    published.title=pub?j.source+" · "+pub.field+" · 招聘板日期":"没有经过核对的招聘板发布日期";
+    stamps.append(published,el("span","","首次发现 "+date(j.first)),el("span","","最近见到 "+date(j.last)));
+    panel.append(stamps);
     if(j.locationEvidence){
       const proof=j.locationEvidence,block=el("details","officeProof");
       block.append(el("summary","","办公城市来自招聘板的办公室信息"),
@@ -826,7 +842,6 @@
     visa.append(el("small","","OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
     panel.append(visa);
     if(row.status!=="applied") panel.append(recordForm);
-    panel.append(el("p","stamp","首次发现 "+date(j.first)+"　·　最近见到 "+date(j.last)+(j.published?"　·　首发 "+j.published:"")));
   }
   function form(j,row,defaults){
     const group=el("section","section record");

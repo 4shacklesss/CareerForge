@@ -29,6 +29,7 @@ const JobComparison=(()=>{
     const [rank,fit]=model.graduation(job,state.grad);
     const restriction=job.limit||(job.higher?"研究生岗位":"");
     const dates=model.deadline(job,now);
+    const published=model.publication(job,now);
     const dateLabel=dates?.status==="elapsed"?dates.day+dates.clock+" · 已过原文时间":dates?.label;
     const conditions=(...types)=>(job.conditions||[]).filter(x=>types.includes(x.type));
     const study=job.degree,office=job.workplace;
@@ -71,6 +72,7 @@ const JobComparison=(()=>{
         !study&&degreeProof.length?"有在读条件":""]),degreeProof,study&&study.status!=="bachelor")],
       ["申请截止",brief(text([dateLabel,dates?.zone]),quotes(job.deadline?.evidence),
         dates?.soon||dates?.status==="elapsed"||dates?.status==="review")],
+      ["招聘板日期",brief(published?.text,published?[text([job.source,published.field,published.day])]:[],published&&!published.known)],
       ["工作地点",brief(job.location,[job.locationEvidence?.quote,job.locationEvidence?.office])],
       ["办公方式",brief(offices[office?.mode],office?.evidence.map(e=>
         text([{field:"招聘板",location:"地点",description:"正文",tag:"招聘标签"}[e.source],e.quote])),office?.mode==="conflict")],

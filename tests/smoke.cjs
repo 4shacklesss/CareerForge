@@ -121,6 +121,50 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyPostingDays(browser){
+  const context=await browser.newContext({viewport:{width:1440,height:960},timezoneId:"America/Los_Angeles"});
+  const errors=[],outbound=[];
+  try{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>errors.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.clock.setFixedTime(new Date("2026-12-26T16:00:00Z"));
+    await page.goto(url);
+    const el=id=>page.locator("#"+id);
+    const jobs=JSON.parse(await el("feed").textContent()).jobs;
+    const active=jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.changed&&!j.paused&&!j.withdrawn);
+    const known=active.filter(j=>!j.indexed&&["Ashby","Greenhouse"].includes(j.source)&&j.published&&j.published<="2026-12-26");
+    await el("order").selectOption("published");
+    await el("filtersToggle").click();
+    for(const [mode,n] of [["known",known.length],["month",known.filter(j=>j.published>="2026-11-27").length],
+      ["week",known.filter(j=>j.published>="2026-12-20").length],["unknown",active.length-known.length]]){
+      await el("publishedMode").selectOption(mode);
+      assert.equal(await el("list").locator(".card").count(),n);
+      if(mode==="month")await shot(page,"publication");
+    }
+    await el("resetConditions").click();
+    for(const [source,label] of [["Ashby","最近发布"],["Greenhouse","首次发布"],["Lever","发布日待核"]]){
+      const job=active.find(j=>j.source===source&&!j.indexed&&(j.published<="2026-12-26"||source==="Lever"));
+      if(!job)continue;
+      await el("search").fill(String(job.id));
+      const info=el("detail").locator(".postDates");
+      assert.ok((await info.innerText()).includes(label));
+      assert.match(await info.innerText(),/首次发现/);
+      if(source==="Ashby"){
+        assert.doesNotMatch(await info.innerText(),/首次发布/);
+        for(const width of [1121,1021,960,850,720,412,390,320]){
+          await page.setViewportSize({width,height:844});
+          await layout(page,width);
+          if(width===390){await info.scrollIntoViewIfNeeded();await shot(page,"publication-mobile");}
+        }
+      }
+    }
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(outbound,[]);
+    console.log(JSON.stringify({publicationDates:known.length,pendingPublication:active.length-known.length}));
+  }finally{await context.close();}
+}
 async function verifyJobAreas(browser){
   const context=await browser.newContext({viewport:{width:1440,height:960}});
   const errors=[],outbound=[];
@@ -580,9 +624,11 @@ async function verifyTimezones(browser){
         const now=Date.parse("2026-12-26T18:00:00Z");
         const clock=Forge.deadline({deadline:{kind:"time",when:"2027-01-01T03:00:00-05:00"}},now);
         const day=Forge.deadline({deadline:{kind:"date",when:"2027-01-04"}},now);
-        return [clock.day+clock.clock,day.day+day.clock,clock.zone];
+        const published=Forge.publication({source:"Ashby",published:"2026-12-24"},now);
+        return [clock.day+clock.clock,day.day+day.clock,clock.zone,published.day,published.age];
       });
       assert.deepEqual(dates.slice(0,2),[expected,"2027-01-04"]);
+      assert.deepEqual(dates.slice(3),["2026-12-24",timeZone==="Asia/Shanghai"?3:2]);
       assert.deepEqual(outbound,[]);
       results[timeZone]=dates.join(" / ");
     }finally{await session.close();}
@@ -773,6 +819,7 @@ async function run(){
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
+    await verifyPostingDays(browser);
     await verifyJobAreas(browser);
     await verifyJobComparison(browser);
     await verifyBoardFields(browser);

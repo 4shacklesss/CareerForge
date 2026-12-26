@@ -76,6 +76,44 @@ test("comparison picker uses main search rules, stable keys, saved status and re
   assert.deepEqual(pick("shown","",[base.key,two.key]),[]);
 });
 
+test("published dates use the correct source and inclusive local calendar windows",()=>{
+  const now=new Date(2026,11,26,0,1).getTime();
+  const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
+  const row=(id,published,source="Greenhouse",patch={})=>({...base,id,key:"demo:"+id,board:"demo",
+    window:"year",first:"2026-12-26T03:00:00-08:00",source,published,changed:false,indexed:false,...patch});
+  const rows=[row(1,"2026-12-26"),row(2,"2026-12-20","Ashby"),row(3,"2026-12-19"),row(4,"2026-11-27"),
+    row(5,"2026-11-26"),row(6,undefined),row(7,"2026-12-26","Lever"),row(8,"2026-12-27"),row(9,"2026-02-29")];
+  const list=publishedMode=>Forge.filter(rows,blank,{...opt,publishedMode,order:"published"},undefined,now).map(j=>j.id);
+  assert.deepEqual(list("week"),[1,2]);
+  assert.deepEqual(list("month"),[1,2,3,4]);
+  assert.deepEqual(list("known"),[1,2,3,4,5]);
+  assert.deepEqual(list("unknown"),[6,7,8,9]);
+  assert.equal(Forge.publication(rows[0],now).field,"first_published");
+  assert.equal(Forge.publication(rows[1],now).field,"publishedAt");
+  assert.equal(Forge.publication(rows[1],now).text,"最近发布 2026-12-20");
+  assert.equal(Forge.publication(rows[7],now).known,false);
+  for(const key of ["missing","changed","paused","withdrawn","indexed"]){
+    assert.equal(Forge.publication({...rows[0],[key]:true},now),null);
+  }
+  const early=row(11,"2022-12-26","Ashby",{first:"2026-12-26T10:30:00Z"});
+  const recent=row(12,"2022-11-15","Greenhouse",{first:"2026-12-26T04:00:00-08:00"});
+  const pair=[early,recent];
+  assert.deepEqual(Forge.filter(pair,blank,{...opt,order:"time"},undefined,now),[recent,early]);
+  assert.deepEqual(Forge.filter(pair,blank,{...opt,order:"published"},undefined,now),[early,recent]);
+  const ui=mount(new Map(),false,{jobs:pair,boards:{demo:"Example"},syncs:{}});
+  ui.order.value="published";ui.order.oninput();
+  let stamps=ui.detail.all().find(el=>el.className==="postDates");
+  assert.equal(stamps.children[0].textContent,"最近发布 2022-12-26");
+  assert.match(stamps.children[0].title,/publishedAt/);
+  ui.order.value="time";ui.order.oninput();
+  stamps=ui.detail.all().find(el=>el.className==="postDates");
+  assert.equal(stamps.children[0].textContent,"首次发布 2022-11-15");
+  ui.publishedMode.value="unknown";ui.publishedMode.oninput();
+  assert.equal(ui.list.children.filter(el=>el.className==="card").length,0);
+  assert.equal(ui.list.children[0].className,"empty");
+  ui.resetConditions.click();
+  assert.equal(ui.list.children.length,2);
+});
 test("area filters keep original tags and distinguish stated work from optional assignments",()=>{
   const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
   const role=(n,fields)=>({...base,id:n,key:"demo:"+n,areas:[],reviewed:null,board:"demo",...fields});

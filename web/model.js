@@ -73,6 +73,26 @@ const Forge = (() => {
   }
   const two=n=>String(n).padStart(2,"0");
   const calendar=d=>d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
+  function publication(job,now=Date.now()){
+    if(job.changed||job.missing||job.withdrawn||job.paused||job.indexed)return null;
+    const day=job.published;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+    const stamp=Date.parse(day);
+    if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==day)return null;
+    const ash=job.source==="Ashby";
+    if(!ash&&job.source!=="Greenhouse")return null;
+    // The source calendar day is intentional. UTC midnight must not turn a
+    // date-only field into the previous day in western time zones.
+    const age=(Date.parse(calendar(new Date(now)))-stamp)/86400000;
+    const field=ash?"publishedAt":"first_published";
+    const label=ash?"最近发布":"首次发布";
+    return {day,field,age,label,known:age>=0,text:(age<0?"平台日期待核":label)+" "+day};
+  }
+  function discovered(job){
+    const first=job.first||"";
+    const stamp=Date.parse(first.length===10?first+"T00:00:00":first);
+    return Number.isFinite(stamp)?stamp:0;
+  }
   function reportStamp(report,now=Date.now()){
     const current=new Date(now),today=calendar(current);
     const kind=report?.retry?.passes?"补查":report?.trigger==="daily"?"定时":
@@ -144,8 +164,13 @@ const Forge = (() => {
     return {rows,different,review};
   }
   function meetsConditions(j,f,now){
-    if(!f.workMode&&!f.payMode&&!f.conditionMode&&!f.closingMode)return true;
+    if(!f.workMode&&!f.payMode&&!f.conditionMode&&!f.closingMode&&!f.publishedMode)return true;
     if(j.changed||j.missing||j.paused||j.withdrawn)return false;
+    if(f.publishedMode){
+      const pub=publication(j,now);
+      if(f.publishedMode==="unknown"){if(pub?.known)return false;}
+      else if(!pub?.known||f.publishedMode==="week"&&pub.age>=7||f.publishedMode==="month"&&pub.age>=30)return false;
+    }
     if(f.closingMode){
       const item=deadline(j,now);
       if(f.closingMode==="soon"?!item?.soon:f.closingMode!==(item?.status||"unknown"))return false;
@@ -215,10 +240,18 @@ const Forge = (() => {
       return searchJob(j,terms);
     });
     const dates=f.order==="closing"?new Map(matches.map(j=>[j,deadline(j,now)])):null;
+    const published=f.order==="published"?new Map(matches.map(j=>{
+      const info=publication(j,now);
+      return [j,info?.known?info.day:""];
+    })):null;
     matches.sort((a,b) => {
       const left=fit(a,state.grad)[0],right=fit(b,state.grad)[0],diff=left-right;
-      const recent = b.first.localeCompare(a.first);
+      const recent=discovered(b)-discovered(a);
       if (f.order==="time") return recent || diff;
+      if(published){
+        if(left>=4||right>=4)return diff||recent;
+        return published.get(b).localeCompare(published.get(a))||diff||recent;
+      }
       if (dates){
         if(left>=4||right>=4)return diff||recent;
         return closingOrder(dates.get(a),dates.get(b))||diff||recent;
@@ -308,6 +341,6 @@ const Forge = (() => {
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
-          read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
+          read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

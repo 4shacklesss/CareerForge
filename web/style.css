@@ -291,11 +291,15 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 #filtersToggle::after{content:"⌄";padding-left:8px}
 #filtersToggle[aria-expanded=true]::after{content:"⌃"}
 #filtersToggle[data-active=true]{background:#e6f4e6;border-color:#9fc7af}
-#filtersPanel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;
+#filtersPanel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end;
   gap:10px 14px;border-radius:14px;padding:13px 16px;margin-top:8px;background:#fff;border:1px solid var(--line)}
 #filtersPanel label{display:grid;gap:4px;min-width:0}
 #filtersPanel select{width:100%;min-width:0;color:var(--fg)}
 #filtersPanel small{grid-column:1/-1;line-height:1.5}
+.postDates{display:flex;flex-wrap:wrap;gap:3px 15px;margin:5px 0 0;
+  font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.postDates span:first-child{color:var(--green);font-weight:550}
+@media(max-width:1120px){#filtersPanel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cardFacts,.payRow{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:baseline}
 .cardFacts{margin-top:8px;color:var(--green);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .cardFacts span+span{padding-left:12px;border-left:1px solid var(--line)}
@@ -327,7 +331,7 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 @media(max-width:900px){
   #filtersPanel{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
   #filtersPanel select{padding-inline:7px;font-size:13px}
-  #resetConditions{grid-column:1/-1}
+  #resetConditions{grid-column:auto}
   #filtersToggle{margin-left:auto}
   .controls .check{margin-left:2px}
 }
