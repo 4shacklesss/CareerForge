@@ -121,6 +121,28 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyTimezones(browser){
+  const results={};
+  for(const [timeZone,expected] of [["America/Los_Angeles","2027-01-01 00:00"],
+    ["America/New_York","2027-01-01 03:00"],["Asia/Shanghai","2027-01-01 16:00"]]){
+    const session=await browser.newContext({timezoneId:timeZone});
+    try{
+      const page=await session.newPage(),outbound=[];
+      await session.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+      await page.goto(url);
+      const dates=await page.evaluate(()=>{
+        const now=Date.parse("2026-12-26T18:00:00Z");
+        const clock=Forge.deadline({deadline:{kind:"time",when:"2027-01-01T03:00:00-05:00"}},now);
+        const day=Forge.deadline({deadline:{kind:"date",when:"2027-01-04"}},now);
+        return [clock.day+clock.clock,day.day+day.clock,clock.zone];
+      });
+      assert.deepEqual(dates.slice(0,2),[expected,"2027-01-04"]);
+      assert.deepEqual(outbound,[]);
+      results[timeZone]=dates.join(" / ");
+    }finally{await session.close();}
+  }
+  console.log(JSON.stringify(results));
+}
 async function verifyConditions(page){
   const el=id=>page.locator("#"+id),cards=page.locator("#list .card");
   const initial=await cards.count();
@@ -159,6 +181,24 @@ async function verifyConditions(page){
   await el("conditionMode").selectOption("clearance");
   assert.match(await el("detail").innerText(),/security clearance/i);
   await el("resetConditions").click();
+  await el("order").selectOption("closing");
+  await el("closingMode").selectOption("ongoing");
+  if(await cards.count()){
+    await el("detail").locator(".closingProof summary").click();
+    assert.match(await el("detail").locator(".closingProof").innerText(),/滚动接收/);
+  }
+  await el("resetConditions").click();
+  const future=await page.evaluate(()=>JSON.parse(document.getElementById("feed").textContent).jobs
+    .find(j=>j.deadline?.kind==="time"&&!j.limit&&!j.higher&&!j.missing));
+  if(future){
+    await el("search").fill(String(future.id));
+    const deadline=el("detail").locator(".closingProof");
+    await deadline.locator("summary").click();
+    assert.ok((await deadline.innerText()).includes(future.deadline.when));
+    assert.match(await deadline.innerText(),/本机 UTC/);
+    await shot(page,"deadline");
+    await el("search").fill("");
+  }
   await el("filtersToggle").click();
   await el("order").selectOption("fit");
   return {companies,hourly};
@@ -254,6 +294,7 @@ async function run(){
     }
     await page.setViewportSize({width:1300,height:950});
     const versions=await verifyResumeWorkflow(page);
+    await verifyTimezones(browser);
     assert.deepEqual(failures,[]);
     assert.deepEqual(outbound,[]);
     console.log(JSON.stringify({browser:browser.version(),initial,positive,matches,versions,failures,outbound}));

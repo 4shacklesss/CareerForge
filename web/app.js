@@ -7,7 +7,7 @@
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
   const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
   const f={tab:"new",kind:"",area:"",search:"",order:"fit",sponsor:false,more:false};
-  const extraFilters=["workMode","payMode","conditionMode"];
+  const extraFilters=["workMode","payMode","conditionMode","closingMode"];
   const officeNames={remote:"远程",hybrid:"混合办公",onsite:"现场办公",attendance:"有出勤要求",conflict:"办公方式有冲突"};
   const conditionNames={experience:"经验条件",schedule:"实习时间",education:"学历与在读要求",
     authorization:"工作许可原文",clearance:"安全许可条款"};
@@ -272,11 +272,13 @@
     $("filtersToggle").setAttribute("data-active",String(!!n));
     $("grad").value=state.grad;
     $("extras").hidden=f.tab!=="new"||!!segment;
-    const filtered=Forge.filter(jobs,state,f,compare);
+    const now=Date.now();
+    const filtered=Forge.filter(jobs,state,f,compare,now);
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
     const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
-    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="company"?
+    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="closing"?
+      filtered.filter(j=>Forge.deadline(j,now)?.soon).length+" 个七天内截止":f.order==="company"?
       new Set(filtered.map(j=>j.company.toLowerCase().trim())).size+" 家公司":f.order==="evidence"?
       basis.active?filtered.filter(j=>compare(j).entries.length).length+" 个有经历依据":"请先填写技能或经历":
       count+" 个已核对原文");
@@ -303,6 +305,8 @@
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
       const factsForRow=terms(j);
+      const due=Forge.deadline(j,now);
+      if(due)factsForRow.unshift([due.label,!!due.soon||["review","elapsed"].includes(due.status)]);
       if(j.conditions?.some(row=>row.type==="clearance"))factsForRow.push(["提及安全许可",true]);
       else if(j.authQuote||j.conditions?.some(row=>row.type==="authorization"))factsForRow.push(["提及工作许可",false]);
       if(!j.missing&&!j.paused&&!j.changed&&factsForRow.length){
@@ -468,6 +472,22 @@
       box.append(el("small","conditionLabel",conditionNames[item.type]),el("blockquote","",item.quote));
     }
   }
+  function showDeadline(panel,j){
+    const due=Forge.deadline(j);
+    if(!due)return;
+    const near=due.soon||["review","elapsed"].includes(due.status);
+    const block=el("details","closingProof"+(near?" near":""));
+    const summary=due.day?"申请截止 "+due.day+due.clock+" · "+due.zone:due.label;
+    block.append(el("summary","",summary+(due.status==="elapsed"?" · 日期已过，核对官网":"")));
+    for(const item of j.deadline.evidence){
+      block.append(el("small","",item.source==="field"?"招聘板截止字段":"职位原文"),el("blockquote","",item.quote));
+    }
+    const caution=due.status==="ongoing"?"可能在招满后提前结束。":
+      due.status==="review"?"时间、格式或不同来源需要核对，未参与倒计时。":
+      due.instant===null?"未给出具体时刻，筛选仅按本机日历比较。":"已根据原始时区换算。";
+    block.append(el("small","",caution+"是否仍可申请请以官网为准。最近见到 "+date(j.last)));
+    panel.append(block);
+  }
   function detail(j){
     const panel=$("detail");
     refreshProfile=()=>{};
@@ -487,6 +507,7 @@
         el("small","",(proof.source==="title"?"职位标题":"发布地点")+" · "+proof.quote+"　/　最近见到 "+date(j.last)));
       panel.append(block);
     }
+    showDeadline(panel,j);
     if(j.discovered)panel.append(el("small","discoveryTag","自动发现 · "+
       (j.source==="Greenhouse"?"名称来自招聘方公开数据。":"显示招聘板标识，公司全名请核对官网。")));
     if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));

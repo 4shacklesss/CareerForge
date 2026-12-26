@@ -59,6 +59,18 @@ class CompensationTests(unittest.TestCase):
                      "Base salary for a candidate with 3 years of experience is $150,000."]:
             self.assertEqual(extract(text)[0]["unit"],"unknown")
 
+    def test_zoned_wage_period_requires_the_employers_specific_forward_reference(self):
+        lead=("The expected hourly range for this role is based on the location where the work will "
+              "be performed and is aligned to one of 3 compensation zones.")
+        benefits=" Paid time off includes 24 hours of sick leave per year."
+        block="Zone 1 (San Francisco, CA; Seattle, WA) $60 — $60 USD"
+        row,=extract(lead+benefits*3+" "+block)
+        self.assertEqual(row["lead"],lead)
+        self.assertEqual(row["quote"],block)
+        self.assertEqual(row["unit"],"hour")
+        other,=extract("One of 3 compensation zones."+benefits*3+" "+block)
+        self.assertEqual(other["unit"],"unknown")
+
     def test_market_and_degree_brackets_stay_independent(self):
         text=("SF Bay Area Hourly Rate $52 — $55 USD. Bellevue, Washington Hourly Rate $49.50 — $55 USD. "
               "For roles based in New York City, the estimated hourly range for this role is "

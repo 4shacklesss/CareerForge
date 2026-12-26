@@ -11,7 +11,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
-from . import __version__, changes, conditions, directory, eligibility, reader, technical, watchlist, worksites
+from . import (__version__, changes, closing, conditions, directory, eligibility, reader,
+               technical, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -141,6 +142,7 @@ def extract(board, p, text):
         job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
     technical.enrich(job,p,text)
     conditions.enrich(job,text)
+    closing.enrich(job,p,text)
     return job
 
 
@@ -193,6 +195,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                         job["locationEvidence"]=proof
                 technical.enrich(job,p,text)
                 conditions.enrich(job,text)
+                closing.enrich(job,p,text)
             else:
                 job = extract(board,p,text)
                 if job is None and previous:
@@ -203,9 +206,11 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
             matched+=1
             if job.get("changed"):
                 job.pop("locationEvidence",None)
+                job.pop("deadline",None)
             # Keep legacy content digests stable while tracking structured
             # fields that can change independently of the location label.
-            extra_changed=bool(previous and previous.get("locationEvidence")!=job.get("locationEvidence"))
+            extra_changed=bool(previous and any(previous.get(k)!=job.get(k)
+                                                for k in ("locationEvidence","deadline")))
             changes.observe(db,board,pid,now,previous,hashes.get(pid),changes.digest(p,text),
                             missing.get(pid),baseline,extra_changed=extra_changed)
             published = p.get("first_published")
@@ -304,7 +309,7 @@ def snapshot(db, directory_enabled=True):
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
-                          "visaConflict","dateConflict","technical","locationEvidence",*conditions.FIELDS):
+                          "visaConflict","dateConflict","technical","locationEvidence","deadline",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],

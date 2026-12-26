@@ -12,6 +12,45 @@ const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("closing dates preserve precision, instant boundaries, stale and rolling cases",()=>{
+  const end="2027-01-01T03:00:00-05:00",stamp=Date.parse(end),week=7*86400000;
+  const job={deadline:{kind:"time",when:end}};
+  assert.equal(Forge.deadline(job,stamp-week-1).soon,false);
+  assert.equal(Forge.deadline(job,stamp-week).soon,true);
+  assert.equal(Forge.deadline(job,stamp-1).status,"upcoming");
+  assert.equal(Forge.deadline(job,stamp).status,"elapsed");
+  assert.equal(Forge.deadline(job,stamp+1).soon,false);
+  const only={deadline:{kind:"date",when:"2027-01-04"}};
+  const calendar=Forge.deadline(only,new Date(2027,0,4,23,59).getTime());
+  assert.equal(calendar.day,"2027-01-04");
+  assert.equal(calendar.instant,null);
+  assert.equal(calendar.soon,true);
+  assert.equal(Forge.deadline(only,new Date(2027,0,5,0,0).getTime()).status,"elapsed");
+  assert.equal(Forge.deadline({deadline:{kind:"time",when:"2027-01-01T03:00"}}).status,"review");
+  assert.equal(Forge.deadline({deadline:{kind:"date",when:"2027-02-29"}}).status,"review");
+  assert.equal(Forge.deadline({deadline:{kind:"ongoing"}}).status,"ongoing");
+  for(const key of ["withdrawn","changed","paused","missing"])assert.equal(Forge.deadline({...job,[key]:true}),null);
+});
+
+test("deadline ordering prioritizes live jobs and leaves graduation conflicts at the end",()=>{
+  const now=Date.parse("2026-12-26T18:00Z");
+  const make=(id,kind,when,more={})=>({...jobs[0],key:"example:"+id,id,first:today,window:"year",
+    higher:false,limit:"",changed:false,missing:null,deadline:kind?{kind,when}:null,...more});
+  const list=[make(1,"time","2026-12-23T17:00:00Z"),make(2,"ongoing"),make(3),
+    make(4,"date","2027-01-04"),make(5,"time","2027-01-01T03:00:00-05:00"),
+    make(6,"date","2026-12-29",{limit:"限制"}),make(7,"review")];
+  const found=closingMode=>Forge.filter(list,blank,{...opt,more:true,order:"closing",closingMode},undefined,now)
+    .map(j=>j.id);
+  assert.deepEqual(found(""),[5,4,2,3,7,1,6]);
+  assert.deepEqual(found("soon"),[5,6]);
+  assert.deepEqual(found("upcoming"),[5,4,6]);
+  assert.deepEqual(found("ongoing"),[2]);
+  assert.deepEqual(found("unknown"),[3]);
+  assert.deepEqual(found("review"),[7]);
+  assert.deepEqual(found("elapsed"),[1]);
+  assert.equal(list[0].missing,null);
+});
+
 test("company rotation keeps job identities, company ordering and unavailable roles separate",()=>{
   const make=(company,id,fields={})=>({...jobs[0],key:"example:"+id,company,id,first:today,window:"year",
     higher:false,limit:"",changed:false,missing:null,...fields});

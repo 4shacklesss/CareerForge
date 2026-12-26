@@ -291,7 +291,7 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 #filtersToggle::after{content:"⌄";padding-left:8px}
 #filtersToggle[aria-expanded=true]::after{content:"⌃"}
 #filtersToggle[data-active=true]{background:#e6f4e6;border-color:#9fc7af}
-#filtersPanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;
+#filtersPanel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;
   gap:10px 14px;border-radius:14px;padding:13px 16px;margin-top:8px;background:#fff;border:1px solid var(--line)}
 #filtersPanel label{display:grid;gap:4px;min-width:0}
 #filtersPanel select{width:100%;min-width:0;color:var(--fg)}
@@ -316,9 +316,10 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .officeProof small{display:block;margin-top:5px}
 .verifyFact{color:#89521b}
 @media(max-width:1120px){.controls{flex-wrap:wrap}}
-@media(max-width:760px){
+@media(max-width:900px){
   #filtersPanel{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
   #filtersPanel select{padding-inline:7px;font-size:13px}
+  #resetConditions{grid-column:1/-1}
   #filtersToggle{margin-left:auto}
   .controls .check{margin-left:2px}
 }
@@ -326,3 +327,9 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   #filtersPanel{grid-template-columns:minmax(0,1fr)}
   .jobTerms summary small{font-size:12px}
 }
+.closingProof{margin-top:12px;border-left:3px solid #bad4b0;padding:6px 11px;background:#f3f7f1;
+  color:var(--green);font-size:13px;overflow-wrap:anywhere}
+.closingProof summary{cursor:pointer;font-weight:600}
+.closingProof.near{background:#fff4dc;color:#784308;border-color:#dd993b}
+.closingProof blockquote{margin:8px 0;background:#fff}
+.closingProof small{display:block;margin-top:7px}

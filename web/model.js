@@ -47,9 +47,45 @@ const Forge = (() => {
     }
     return rounds.flat().concat(rest);
   }
-  function meetsConditions(j,f){
-    if(!f.workMode&&!f.payMode&&!f.conditionMode)return true;
+  const two=n=>String(n).padStart(2,"0");
+  const calendar=d=>d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
+  function deadline(job,now=Date.now()){
+    const info=job.deadline;
+    if(!info||job.changed||job.missing||job.paused||job.withdrawn)return null;
+    if(info.kind==="ongoing")return {status:"ongoing",label:"滚动接收"};
+    const review={status:"review",label:"截止信息待核"};
+    if(!["time","date"].includes(info.kind))return review;
+    const exact=info.kind==="time";
+    if(exact&&!/(?:Z|[+-]\d\d:\d\d)$/.test(info.when))return review;
+    const stamp=new Date(info.when);
+    if(!Number.isFinite(stamp.getTime()))return review;
+    if(!exact&&stamp.toISOString().slice(0,10)!==info.when)return review;
+    // Day-only dates are floating dates. Parsing them as midnight UTC and
+    // then displaying local time can shift the day for users west of UTC.
+    const day=exact?calendar(stamp):info.when;
+    const remaining=exact?stamp.getTime()-now:Date.parse(day)-Date.parse(calendar(new Date(now)));
+    const expired=remaining<0||(exact&&remaining===0);
+    const soon=!expired&&remaining<=7*86400000;
+    const clock=exact?" "+two(stamp.getHours())+":"+two(stamp.getMinutes())+
+      (stamp.getSeconds()?":"+two(stamp.getSeconds()):""):"";
+    const shift=stamp.getTimezoneOffset(),abs=Math.abs(shift);
+    const zone=exact?"本机 UTC"+(shift<=0?"+":"−")+two(Math.floor(abs/60))+":"+two(abs%60):"时刻和时区待核";
+    const label=expired?"截止信息待复核":day+clock+" 截止";
+    return {status:expired?"elapsed":"upcoming",soon,day,clock,zone,label,instant:exact?stamp.getTime():null};
+  }
+  function closingOrder(a,b){
+    const weight=row=>row?.status==="upcoming"?0:row?.status==="elapsed"?2:1;
+    const diff=weight(a)-weight(b);
+    if(diff||weight(a)!==0)return diff;
+    return a.day.localeCompare(b.day)||(a.instant??0)-(b.instant??0);
+  }
+  function meetsConditions(j,f,now){
+    if(!f.workMode&&!f.payMode&&!f.conditionMode&&!f.closingMode)return true;
     if(j.changed||j.missing||j.paused||j.withdrawn)return false;
+    if(f.closingMode){
+      const item=deadline(j,now);
+      if(f.closingMode==="soon"?!item?.soon:f.closingMode!==(item?.status||"unknown"))return false;
+    }
     if(f.workMode&&(j.workplace?.mode||"unknown")!==f.workMode)return false;
     const pay=j.pay||[];
     if(f.payMode){
@@ -62,7 +98,7 @@ const Forge = (() => {
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
   }
-  function filter(jobs, state, f, match=()=>({rank:4,entries:[],overlap:[]})) {
+  function filter(jobs,state,f,match=()=>({rank:4,entries:[],overlap:[]}),now=Date.now()){
     const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
       if (f.platform==="directory"&&!j.discovered) return false;
@@ -72,7 +108,7 @@ const Forge = (() => {
       if (f.kind && j.kind!==f.kind) return false;
       if (f.area && !j.areas.includes(f.area)) return false;
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
-      if (!meetsConditions(j,f)) return false;
+      if (!meetsConditions(j,f,now)) return false;
       if (f.matchMode==="entry" && !match(j).entries.length) return false;
       if (f.matchMode==="skills" && !match(j).overlap.length) return false;
       if (f.matchMode==="resume" && !match(j).versions?.length) return false;
@@ -85,10 +121,15 @@ const Forge = (() => {
                matcher.terms(j.title).includes(name)||j.company.toLowerCase()===t;
       });
     });
+    const dates=f.order==="closing"?new Map(matches.map(j=>[j,deadline(j,now)])):null;
     matches.sort((a,b) => {
       const left=fit(a,state.grad)[0],right=fit(b,state.grad)[0],diff=left-right;
       const recent = b.first.localeCompare(a.first);
       if (f.order==="time") return recent || diff;
+      if (dates){
+        if(left>=4||right>=4)return diff||recent;
+        return closingOrder(dates.get(a),dates.get(b))||diff||recent;
+      }
       if (f.order==="evidence"){
         // Keep known conflicts and stale postings below active opportunities regardless of overlap.
         if(left>=4||right>=4)return diff||recent;
@@ -139,6 +180,6 @@ const Forge = (() => {
       related:new Set(jobs.filter(j=>j.related?.length&&!j.missing).map(j=>j.key))
     };
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge};
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

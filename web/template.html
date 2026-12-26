@@ -49,14 +49,19 @@
       <option value="authorization">工作许可</option><option value="clearance">安全许可</option>
       <option value="schedule">实习时间</option>
     </select></label>
-    <button id="resetConditions" class="quiet">重置这三项</button>
+    <label>申请期限<select id="closingMode">
+      <option value="">全部期限</option><option value="soon">七天内截止</option><option value="upcoming">有未来截止日期</option>
+      <option value="ongoing">滚动接收</option><option value="elapsed">已到截止日期</option>
+      <option value="review">截止信息待核</option><option value="unknown">未提取到期限</option>
+    </select></label>
+    <button id="resetConditions" class="quiet">重置附加筛选</button>
     <small>仅按最近可用的岗位原文筛选。标签、例外和适用条件请在详情里核对。</small>
   </div>
   <div class="split">
     <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span>
     <span class="listTools">
       <select id="matchMode" aria-label="按资料筛选"><option value="">不限匹配</option><option value="entry">经历有提及</option><option value="skills">技能有交集</option><option value="resume">简历有提及</option></select>
-      <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="company">按公司轮看</option><option value="evidence">我的经历优先</option><option value="time">最近发现优先</option></select>
+      <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="company">按公司轮看</option><option value="closing">临近截止优先</option><option value="evidence">我的经历优先</option><option value="time">最近发现优先</option></select>
     </span></div><div id="list"></div>
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份、经验受限及来源暂未列出的记录</label></section>
     <aside id="detail" aria-label="岗位详情"></aside>

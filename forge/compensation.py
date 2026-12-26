@@ -36,7 +36,9 @@ DEFERRED = (
     (re.compile(r"\b(?:the )?base salary range for this position is listed below\.",re.I),
      re.compile(r"\bUS,\s*[A-Z]{2}, [A-Za-z. ]{2,32}$")),
     (re.compile(r"\b(?:the )?hourly base pay rate stated below\.",re.I),re.compile(r"\bInternship$")),
-    (re.compile(r"\b(?:one of )?\d compensation zones\.",re.I),
+    (re.compile(r"\b(?:(?:the )?expected (?:hourly|monthly|annual) range for this role is based on "
+                r"the location where the work will be performed and is aligned to )?"
+                r"(?:one of )?\d compensation zones\.",re.I),
      re.compile(r"\bZone \d+ \([A-Za-z,; .]{2,96}\)$")),
 )
 DEGREE = re.compile(r"\b(Bachelor[’']?s|Master[’']?s|Ph\.?D\.?)\b",re.I)
