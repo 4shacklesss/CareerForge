@@ -22,6 +22,23 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
     dirty=true;
     status("修改待保存"+(unavailable?" · 当前仅本页有效":""));
   };
+  const review=resumeReview({el,btn,status,changed,redraw:drawFiles,insert:(key,value)=>{
+    if(key==="entry"){
+      if(value.length>3000||draft.entries.length>=100){
+        status("每条经历最多 3000 字，共 100 条。请缩短选区或整理经历。",true);return;
+      }
+      draft.entries.unshift({type:"项目",title:"",org:"",when:"",body:value});
+      drawRows("entries");changed();
+      status("已摘录到个人经历。请确认或关闭核对区，到个人经历补充标题和类型。");
+    }else if(key==="school"||key==="degree"){
+      if(value.length>Portfolio.fields[key]||/[\r\n]/.test(value)){
+        status("请选择单行文字，最多 "+Portfolio.fields[key]+" 字。",true);return;
+      }
+      if(draft[key]&&!confirm("替换基础资料中的原有内容？"))return;
+      draft[key]=value;$("p"+key).value=value;changed();
+      status("已填入基础资料草稿，保存前可以修改。");
+    }
+  }});
   function populate(){
     $("versions").replaceChildren();
     for(const file of profile.files){
@@ -47,6 +64,7 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
     $("resumeLabel").value="";
   }
   function show(data){
+    review.reset();
     draft=structuredClone(data);
     for(const key of Object.keys(Portfolio.fields))$("p"+key).value=draft[key];
     clearFile();
@@ -55,6 +73,7 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
     drawFiles();
   }
   function snapshot(){
+    if(review.active()){pages("Files");review.requireClosed();}
     if($("resumeFile").files?.length||$("resumeLabel").value.trim()){
       pages("Files");
       throw new Error("请先将简历加入列表，或清空文件和版本名。");
@@ -110,19 +129,41 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
   }
   function drawFiles(){
     $("resumeRows").replaceChildren();
+    function whenClosed(action){
+      if(busy)return;
+      try{review.requireClosed();action();}
+      catch(e){status(e.message,true);}
+    }
     for(const [i,file] of draft.files.entries()){
       const row=el("div","pEntry");
       const tools=el("div","tools");
       const primary=file.label===draft.primary;
-      const pick=btn(primary?"默认简历":"设为默认",primary?"current":"",()=>{
+      const pick=btn(primary?"默认简历":"设为默认",primary?"current":"",()=>whenClosed(()=>{
         draft.primary=file.label;changed();drawFiles();
-      });
+      }));
       pick.disabled=primary;
-      tools.append(pick,btn("下载原件","",()=>{
+      tools.append(btn("读取并核对","readResume",()=>perform(()=>review.start(file,row))),
+        btn("粘贴文字","",()=>perform(()=>review.start(file,row,true))),pick,btn("下载原件","",()=>{
         const bytes=Uint8Array.from(Portfolio.decode(file),c=>c.charCodeAt(0));
         download(new Blob([bytes],{type:"application/octet-stream"}),file.name);
-      }),btn("移除","quiet",()=>removeRow("files",i)));
+      }),btn("移除","quiet",()=>whenClosed(()=>removeRow("files",i))));
       row.append(el("strong","",file.label),el("small","",file.name+" · "+Math.ceil(file.size/1024)+" KiB"),tools);
+      if(file.evidence?.length){
+        const checked=el("details","checkedResume");
+        const names=file.evidence.map(n=>n.skill);
+        checked.append(el("summary","","已核对 "+names.length+" 项 · "+names.slice(0,5).join("、")+(names.length>5?" 等":"")));
+        for(const item of file.evidence){
+          const evidence=el("div","resumeProof");
+          evidence.append(el("strong","",item.skill),el("small","",item.source==="manual"?"来自粘贴":"来自文件"),
+            el("p","ownQuote",item.quote));
+          checked.append(evidence);
+        }
+        checked.append(btn("清除核对结果","quiet",()=>whenClosed(()=>{
+          if(!confirm("只清除此版本的技术与摘录？保留文件原件，保存资料后生效。"))return;
+          delete file.evidence;changed();drawFiles();
+        })));
+        row.append(checked);
+      }
       $("resumeRows").append(row);
     }
   }
@@ -156,6 +197,7 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
     finally{busy=false;$("profileBody").inert=false;$("saveProfile").disabled=false;}
   }
   $("addResume").onclick=()=>perform(async()=>{
+    review.requireClosed();
     const file=$("resumeFile").files[0];
     if(!file)throw new Error("请先选择本机简历。");
     const entry=await Portfolio.attach(file,$("resumeLabel").value);
@@ -163,7 +205,8 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
     draft.files=next.files;
     draft.primary=next.primary;
     clearFile();drawFiles();changed();
-    status("已加入列表。点击保存资料后可在岗位中选用。");
+    status("已加入列表。可点“读取并核对”，或直接保存资料。");
+    $("resumeRows").lastElementChild?.scrollIntoView({block:"nearest"});
   });
   $("exportProfile").onclick=()=>perform(()=>{
     const data=snapshot();
@@ -197,7 +240,7 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
     dirty=false;
   }
   $("closeProfile").onclick=()=>{
-    if(!busy&&(!dirty||confirm("放弃本次未保存的修改？")))close();
+    if(!busy&&(!(dirty||review.active())||confirm("放弃本次未保存的修改？")))close();
   };
   panel.oncancel=e=>{e.preventDefault();$("closeProfile").onclick();};
   $("saveProfile").onclick=()=>perform(async()=>{

@@ -294,6 +294,7 @@ def render(data, target):
            .replace("/*MATCH*/",read("match.js").replace("/*VOCAB*/{}",vocabulary))
            .replace("/*LOGIC*/",read("model.js")).replace("/*PROFILE*/",read("profile.js"))
            .replace("/*READER*/",read("reader.js").replace("/*PDFJS*/null",reader.bundle()))
+           .replace("/*REVIEW*/",read("review.js"))
            .replace("/*EDITOR*/",read("editor.js")).replace("/*VIEW*/",read("app.js"))
            .replace("<!--CATALOG-->",encoded))
     tmp = target.with_suffix(".html.tmp")

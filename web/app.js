@@ -38,7 +38,12 @@
     return comparisons.get(j.key);
   }
   function noteMatch(node,j){
-    const {fromEntries,personal}=compare(j);
+    const {fromEntries,personal,versions}=compare(j);
+    if(versions.length&&(f.matchMode==="resume"||(!fromEntries.length&&!personal.length))){
+      node.hidden=false;
+      node.textContent="简历提及 · "+versions[0].found.slice(0,3).map(n=>n.skill).join("、");
+      return;
+    }
     const names=fromEntries.length?fromEntries:personal;
     node.hidden=!names.length;
     node.textContent=names.length?(fromEntries.length?"经历提及 · ":"技能交集 · ")+names.slice(0,3).join("、")+
@@ -241,12 +246,50 @@
       const box=el("div","empty");
       box.append(el("h2","","暂无符合条件的岗位"),el("p","",f.tab==="new"?"可以调整关键词或筛选条件。":"在岗位详情里更改状态后，就能在这里看到记录。"),
         btn(f.tab==="new"?"清除筛选":"回到发现","primary",()=>setTab("new")));
-      if(f.matchMode)box.append(el("p","","可以在「我的资料」里填写技能，或给项目、实习经历补充实际用过的技术。"),
+      if(f.matchMode)box.append(el("p","",f.matchMode==="resume"?
+        "在「我的资料 → 简历」里读取并核对技术，保存资料后再试。":
+        "可以在「我的资料」里填写技能，或给项目、实习经历补充实际用过的技术。"),
         btn("编辑我的资料","",()=>$("personal").click()));
       $("list").append(box);
     }
   }
-  function comparison(box,j){
+  function versionComparison(box,j,match,choose){
+    const total=personal.get().files.length;
+    if(!total)return;
+    const section=el("div","resumeAdvice");
+    section.append(el("h4","","简历版本对照"));
+    if(!basis.files.length){
+      section.append(el("small","","在我的资料里选择简历，点击“读取并核对”，保存后即可比较。"));
+    }else if(!match.versions.length){
+      section.append(el("small","",j.technical?.length?
+        "这份 JD 与已核对的简历暂时没有共同技术词。":"缺少可核对的技术原文，暂不比较版本。"));
+    }else{
+      const leaders=match.versions.filter(r=>r.leading);
+      const limited=Forge.fit(j,state.grad)[0]>=4;
+      section.append(el("small","","已核对 "+basis.files.length+" / "+total+" 份。"+
+        (limited?"请先核实岗位限制，以下只列技术交集。":
+          "依次比较明确要求、资格或备选、加分项、工作内容。同组备选只计一次。")));
+      for(const v of match.versions){
+        const version=el("details","experienceHit versionHit");
+        const summary=el("summary");
+        const heading=!limited&&v.leading&&basis.files.length>1?
+          (leaders.length>1?"并列 · ":"优先核对 · "):"";
+        summary.append(el("strong","",heading+v.label),el("span","",v.found.map(x=>x.skill).join("、")));
+        version.append(summary);
+        for(const item of v.found){
+          const proof=el("div","resumeProof");
+          proof.append(el("strong","",Matching.types[item.kind]+" · "+item.skill),
+            el("small","",item.source==="file"?"简历摘录":"粘贴摘录"),el("p","ownQuote",item.quote));
+          version.append(proof);
+        }
+        version.append(btn("记录此版本","smallAction",()=>choose(v.label)));
+        section.append(version);
+      }
+      section.append(el("small","","仅展示有技术交集的版本。记录版本只会修改本机的岗位记录。"));
+    }
+    box.append(section);
+  }
+  function comparison(box,j,choose){
     const match=compare(j);
     box.replaceChildren();
     box.hidden=match.unusable||!j.skills.length;
@@ -267,7 +310,7 @@
       if(match.overlap.length){
         box.append(el("p","compareCaption","✓ 你的技能或经历中也提到这些技术。"));
       }else box.append(el("p","compareCaption","资料中暂未找到可对应的技术词，仍可核对原文。"));
-      if(match.toCheck.length)box.append(el("p","reviewLine","要求中提到、资料尚未列出 · "+match.toCheck.join("、")));
+      if(match.toCheck.length)box.append(el("p","reviewLine","要求中提到、技能与经历尚未列出 · "+match.toCheck.join("、")));
       if(match.entries.length){
         const examples=el("div","experienceHits");
         for(const item of match.entries.slice(0,3)){
@@ -284,6 +327,7 @@
     }else{
       box.append(el("p","compareCaption","填写技能与项目后，这里会列出能对应的经历。"));
     }
+    versionComparison(box,j,match,choose);
     if(j.technical?.length){
       const details=el("details","techProof");
       details.append(el("summary","","核对 JD 技术原文 · "+j.technical.length+" 条"));
@@ -344,7 +388,7 @@
       panel.append(links);
     }
     const defaults=btn("","pickDefault",null);
-    const recordForm=form(j,row,defaults);
+    const {group:recordForm,choose}=form(j,row,defaults);
     if(row.status==="applied") panel.append(recordForm);
     const evidence=el("section","section");
     const skills=el("section","section skillsAndExperience");
@@ -352,7 +396,7 @@
     evidence.append(label,el("p","",j.reason),el("p","",j.check));
     refreshProfile=()=>{
       const profile=personal.get();
-      comparison(skills,j);
+      comparison(skills,j,choose);
       defaults.hidden=!profile.primary;
       defaults.textContent="使用默认简历 · "+profile.primary;
     };
@@ -380,6 +424,7 @@
     title.append(el("h3","",row.status==="applied"?"已投递 · 手动记录":"我的准备记录"),saved);
     group.append(title);
     const fields=el("div","fields");
+    let choose;
     function field(name,key,type,limit){
       const label=el("label","",name);
       const input=el(type==="area"?"textarea":"input");
@@ -390,13 +435,15 @@
       input.placeholder=key==="resume"?"如 backend-v2":key==="note"?"记录要核对的条件、后续动作或官网回执":"";
       if(key==="resume"){
         input.setAttribute("list","versions");
-        defaults.onclick=()=>{
-          const primary=personal.get().primary;
-          if(!primary||input.value===primary)return;
-          if(input.value&&!confirm("用默认版本名替换当前岗位的简历记录？"))return;
-          input.value=primary;
+        choose=name=>{
+          if(!name||input.value===name)return;
+          if((input.value||row.status==="applied")&&
+             !confirm("将此岗位的简历记录改为「"+name+"」？请确认与实际使用的版本一致。"))return;
+          input.value=name;
           input.oninput();
+          toast(writable?"已记录简历版本 · "+name:"版本仅在本页有效，请导出记录。");
         };
+        defaults.onclick=()=>choose(personal.get().primary);
         defaults.hidden=true;
       }
       input.oninput=()=>{
@@ -413,7 +460,7 @@
     if(row.status==="applied") fields.append(field("投递日期","date","date"));
     fields.append(field("简历版本","resume","text",100));
     group.append(fields,defaults,field("备注","note","area",1500));
-    return group;
+    return {group,choose};
   }
   function sources(){
     const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort();

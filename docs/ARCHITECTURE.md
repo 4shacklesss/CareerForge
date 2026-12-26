@@ -1,6 +1,13 @@
 
 # CareerForge 架构
 
+## 本机简历与版本对照
+
+1. 添加文件时只检查扩展名、尺寸和文件头，草稿保存原件。选择“读取并核对”后才执行正文读取。构建脚本将本地存放的 [PDF.js](../vendor/pdfjs/README.md) 校验、压缩并嵌入页面。校验失败时停用 PDF 读取，保留岗位构建和手动粘贴。页面的网络连接策略仍为禁用。
+2. PDF.js 只提取文本，使用独立解析线程，关闭动态求值选项、外部资源读取和渲染。限 12 页和 8 万字符，超时终止。不支持扫描识别或解密。[WordprocessingML 正文](https://learn.microsoft.com/en-us/office/open-xml/word/structure-of-a-wordprocessingml-document) 仅读取 ZIP 内 word/document.xml。按 [ZIP 格式说明](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) 校验目录、成员、大小和 CRC，限制解压到 2 MiB，跳过外部关系、删除内容和显式隐藏文字。使用 [浏览器流式解压](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream/DecompressionStream)，不解包到磁盘。正文可能缺少表头以外的特殊组件或多栏顺序，使用前须复核。
+3. web/review.js 把选区复制到经历或教育草稿。只给文件追加用户确认的技术名、短句和来源（文件或粘贴）。已有个人资料可以没有 evidence 字段。未确认的提取文本不写入个人资料，原件仍随资料保存。备份导入验证短句和技术名能对应，无法证明该文字一定出自对应文件。
+4. web/match.js 按明确要求、资格与备选、加分、工作内容依次对比，每个词只计一次，同组备选至多一次。对照不依赖默认版本、文件名、经历或手填技能。并列时显示并列。原文变更或来源缺失时不提供建议。写入岗位记录只采用用户选择的版本名。
+
 ## 从 JD 到经历对照
 
 同步器在校验岗位和去重后，将 JD 送入 `forge/eligibility.py` 抽取毕业时间、工作许可与经验限制，送入 `forge/technical.py` 识别技术语句。每项技术依据保存分类、技能和原文，必要时附小标题。正文有变则重新计算，不能继续核对的旧证据退出匹配。项目使用 `data/technologies.json` 同步后台和前端的技术词表。

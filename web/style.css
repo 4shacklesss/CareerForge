@@ -223,6 +223,29 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .filedrop button{justify-self:start}
 .readerNotice{margin:14px 0 3px;color:var(--muted);font-size:13px}
 .readerNotice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow-y:auto;font-size:11px}
+.checkedResume,.reviewBox,.resumeAdvice{margin-top:12px;overflow-wrap:anywhere}
+.checkedResume summary,.readerNotice summary{color:var(--green);cursor:pointer}
+.checkedResume summary,.resumeProof,.reviewBox{font-size:13px}
+.resumeAdvice h4,.reviewBox h4{font-size:15px;margin:0 0 5px}
+.resumeAdvice>small{display:block;margin-top:6px;color:var(--muted)}
+.resumeProof{padding:8px 0;border-top:1px solid var(--line);margin-top:7px}
+.resumeProof small,.experienceHit .resumeProof small{display:inline;margin-left:9px}
+.resumeProof p{white-space:pre-wrap;margin-top:4px}
+.versionHit button{margin-top:8px}
+.readResume{color:var(--green);background:var(--soft)}
+.reviewBox{border-top:1px solid var(--line);padding:12px 0 3px}
+.reviewBox p{margin:4px 0 10px}
+#profile .excerptTools select{width:auto;max-width:100%;font-size:13px}
+.reviewChoices{margin:13px 0 9px}
+#profile .reviewChoice{display:flex;gap:9px;align-items:flex-start;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+#profile .reviewChoice:hover{background:var(--paper)}
+#profile .reviewChoice input{flex:0 0 16px;width:16px;height:16px;margin:2px 0;accent-color:var(--green)}
+.reviewChoice small{display:block;color:var(--muted);line-height:1.5;font-size:13px}
+.reviewActions{padding:8px 0 4px}
+.reviewChoice{scroll-margin-block:12px}
+.reviewBox{scroll-margin-top:6px}
+.pEntry .tools.reviewActions{gap:6px}
+#profile .reviewActions :is(.primary,.quiet){font-size:13px;padding:8px 10px}
 .pEntry{border:1px solid var(--line);overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
 #profile .tools{flex-wrap:wrap}
 .pEntry .tools{margin-top:8px}

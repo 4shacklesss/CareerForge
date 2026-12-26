@@ -1,6 +1,7 @@
 "use strict";
 // The profile is a separate private document. Never put its contents in the job feed.
 const Portfolio=(()=>{
+  const matcher=typeof module!=="undefined"?require("./match.js"):Matching;
   const limit=5*1024*1024;
   const fields={name:80,email:160,phone:48,city:100,school:140,degree:140,skills:600};
   const types=["项目","实习","工作","课程","活动","其他"];
@@ -51,6 +52,17 @@ const Portfolio=(()=>{
     decode(entry);
     return entry;
   }
+  function evidence(list){
+    check(Array.isArray(list)&&list.length<=100,"简历核对记录格式错误");
+    const seen=new Set();
+    return list.map(item=>{
+      const skill=str(item?.skill,60,true),quote=str(item?.quote,220,true);
+      check(["file","manual"].includes(item?.source)&&!seen.has(skill)&&
+        matcher.resumeCandidates(quote).some(n=>n.skill===skill),"简历技术与文字不一致，请核对备份");
+      seen.add(skill);
+      return {skill,quote,source:item.source};
+    });
+  }
   function validate(doc){
     const out=empty();
     check(doc?.format===out.format,"请选择 CareerForge 个人资料备份");
@@ -72,7 +84,9 @@ const Portfolio=(()=>{
       names.add(label.toLowerCase());
       total+=decode(f).length;
       check(total<=limit*4,"简历合计最多 20 MiB");
-      return {name:filename(f.name),label,size:f.size,data:f.data};
+      const entry={name:filename(f.name),label,size:f.size,data:f.data};
+      if("evidence" in f)entry.evidence=evidence(f.evidence);
+      return entry;
     });
     out.primary=str(doc.primary,100);
     check(out.files.length?out.files.some(f=>f.label===out.primary):!out.primary,"默认简历与文件列表不符");

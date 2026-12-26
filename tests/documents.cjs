@@ -4,7 +4,8 @@ const {gzipSync,deflateRawSync}=require("node:zlib");
 const word="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const wordXml=(body)=>'<?xml version="1.0" encoding="UTF-8"?>'+
   '<w:document xmlns:w="'+word+'"><w:body>'+body+'</w:body></w:document>';
-const sample=wordXml('<w:p><w:r><w:t>项目经历</w:t></w:r></w:p>'+
+const sample=wordXml('<w:p><w:r><w:t>Sample University</w:t></w:r></w:p>'+
+  '<w:p><w:r><w:t>项目经历</w:t></w:r></w:p>'+
   '<w:p><w:r><w:t>Implemented Type</w:t></w:r><w:r><w:t>Script with React.</w:t></w:r></w:p>'+
   '<w:del><w:r><w:t>Removed: Ruby.</w:t></w:r></w:del>'+
   '<w:r><w:rPr><w:vanish/></w:rPr><w:t>Hidden: Kotlin</w:t></w:r>'+

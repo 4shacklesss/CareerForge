@@ -34,7 +34,7 @@
   <div class="split">
     <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span>
     <span class="listTools">
-      <select id="matchMode" aria-label="按资料筛选"><option value="">不限匹配</option><option value="entry">经历有提及</option><option value="skills">技能有交集</option></select>
+      <select id="matchMode" aria-label="按资料筛选"><option value="">不限匹配</option><option value="entry">经历有提及</option><option value="skills">技能有交集</option><option value="resume">简历有提及</option></select>
       <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="evidence">我的经历优先</option><option value="time">最近发现优先</option></select>
     </span></div><div id="list"></div>
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份、经验受限及来源暂未列出的记录</label></section>
@@ -65,7 +65,7 @@
     </section>
     <section id="pFiles" hidden>
       <h3>我的简历</h3>
-      <p>每份简历使用独立版本名。岗位详情可以选用已保存的版本。更换默认版本不影响过往记录。</p>
+      <p>添加后点“读取并核对”，只勾选这份简历实际写到的技术。保存后在岗位详情对比各版本。默认版本和历史记录保持独立。</p>
       <div class="filedrop">
         <label>从本机选择简历<input id="resumeFile" type="file" accept=".pdf,.docx"></label>
         <small>PDF 或 DOCX · 每份最多 5 MiB，合计最多 20 MiB</small>
@@ -85,7 +85,7 @@
     </section>
     <section id="pTransfer" hidden>
       <h3>个人资料备份</h3>
-      <p>包含本次编辑的资料、链接、经历与所有简历原件。文件没有加密，请保存在私人目录，勿提交到 Git 或发送给他人。</p>
+      <p>包含本次编辑的资料、链接、经历、简历原件及已核对的技术摘录。文件没有加密，请保存在私人目录，勿提交到 Git 或发送给他人。</p>
       <div class="tools"><button id="exportProfile">导出个人资料</button><button id="importProfile">导入个人资料</button><input type="file" id="profileBackup" accept=".json" hidden></div>
       <p>导入后先预览，点击“保存资料”才会替换现有资料。投递记录与浏览历史请在主页“数据与备份”单独导出。</p>
     </section>
@@ -120,6 +120,7 @@
 <script>/*LOGIC*/</script>
 <script>/*PROFILE*/</script>
 <script>/*READER*/</script>
+<script>/*REVIEW*/</script>
 <script>/*EDITOR*/</script>
 <script>/*VIEW*/</script>
 </body>

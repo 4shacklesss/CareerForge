@@ -322,6 +322,45 @@ test("sorting by experience cannot promote stale or incompatible roles above act
 });
 const fakeFile=(name,text)=>Object.assign(new Blob([text]),{name});
 const fakeResume=fakeFile("sample.pdf","%PDF-1.4 mock data only\n%%EOF");
+test("resume extraction suggests specific evidence, ignoring links, negations, and future plans",()=>{
+  const found=Matching.resumeCandidates(
+    "Email: java@example.test\nSkills: Python3\nBuilt Python services with Postgres.\n"+
+    "Did not use Java.\nI want to learn Rust.\nhttps://example.test/React\n熟悉 TypeScript。计划学习 Go。");
+  assert.deepEqual(found.map(n=>n.skill),["Python","PostgreSQL","TypeScript"]);
+  assert.equal(found[0].quote,"Built Python services with Postgres.");
+  const long=Matching.resumeCandidates("a ".repeat(250)+"C++ and Swift "+"t ".repeat(300));
+  assert.equal(long.length,2);
+  assert.ok(long.every(n=>n.quote.length<=220&&n.quote.includes(n.skill)));
+});
+test("comparison uses only confirmed quotes, scores alternatives once and withholds stale advice",()=>{
+  const file=(label,text)=>({label,evidence:Matching.resumeCandidates(text)});
+  const files=[file("Both","Python, Java"),file("One","Java"),file("Preferred","Python, React"),
+               file("Required","PostgreSQL"),file("PostgreSQL","Git")];
+  const basis=Matching.prepare({skills:"",entries:[],files});
+  const result=Matching.compare(sampleJD(),basis);
+  assert.deepEqual(result.versions.map(r=>r.label),["Required","Preferred","Both","One"]);
+  assert.deepEqual(result.versions.map(r=>r.leading),[true,false,false,false]);
+  assert.deepEqual(result.versions[2].counts,result.versions[3].counts);
+  assert.deepEqual(result.overlap,[]);
+  assert.deepEqual(result.toCheck,["PostgreSQL"]);
+  const tie=Matching.compare(sampleJD(),Matching.prepare({skills:"",entries:[],files:files.slice(0,2)}));
+  assert.ok(tie.versions.every(f=>f.leading));
+  for(const patch of [{missing:"2026-01-01"},{withdrawn:true},{paused:true},{changed:true},{technical:[]}]){
+    assert.deepEqual(Matching.compare(sampleJD(patch),basis).versions,[]);
+  }
+});
+test("reviewed evidence is validated on backup import and old profiles still load",async()=>{
+  const file=await Portfolio.attach(fakeResume,"Test");
+  const base={...Portfolio.empty(),primary:file.label,files:[file]};
+  assert.deepEqual(Portfolio.validate(base),base);
+  const row={skill:"Python",quote:"Worked with Python",source:"manual"};
+  file.evidence=[row];
+  assert.deepEqual(Portfolio.validate(base),base);
+  for(const bad of [null,[row,row],[{...row,skill:"Java"}],[{...row,quote:"No Python."}],
+    [{...row,source:"url"}],[{...row,quote:"Python "+"A".repeat(300)}]]){
+    assert.throws(()=>Portfolio.validate({...base,files:[{...file,evidence:bad}]}));
+  }
+});
 
 // Minimal asynchronous IndexedDB double. The transaction is committed after the read handler.
 function vault(){
@@ -364,6 +403,48 @@ async function addFile(page,file,label){
   write(page.resumeLabel,label);
   await page.addResume.click();
 }
+test("review needs confirmation, stores selected excerpts separately and never changes a job on its own",async()=>{
+  const store=new Map(),db=vault(),job=sampleJD();
+  const feed={boards:{[job.board]:job.company},syncs:{},jobs:[job]};
+  let ui=mount(store,false,feed,db);
+  await ui.personal.click();
+  await addFile(ui,fakeResume,"Backend v1");
+  await ui.btn("resumeRows","粘贴文字").click();
+  const input=ui.resumeRows.all().find(n=>n.className==="resumeText");
+  write(input,"Built Python APIs.\nUsed PostgreSQL for my private demo.\nJava");
+  ui.btn("resumeRows","识别技术").click();
+  await ui.saveProfile.click();
+  assert.equal(ui.profile.open,true);
+  assert.match(ui.pstatus.textContent,/先确认/);
+  const py=ui.resumeRows.all().find(n=>n.type==="checkbox"&&n.value==="Python");
+  assert.equal(py.checked,false);
+  py.checked=true;py.onchange();
+  ui.btn("resumeRows","确认 1 项").click();
+  await ui.saveProfile.click();
+  assert.equal(store.size,0);
+  const saved=(await Portfolio.transaction(db)).profile;
+  assert.deepEqual(saved.files[0].evidence,[{skill:"Python",quote:"Built Python APIs.",source:"manual"}]);
+  assert.doesNotMatch(JSON.stringify(saved),/private demo|Java/);
+  ui=mount(store,false,feed,db);
+  await ui.personal.click();ui.closeProfile.click();
+  write(ui.matchMode,"resume");
+  assert.equal(ui.list.children.length,1);
+  assert.ok(ui.detail.all().some(n=>n.textContent==="Built Python APIs."));
+  assert.equal(store.size,0);
+  ui.btn("detail","记录此版本").click();
+  assert.equal(Forge.read(store.get("careerforge:v1")).records[job.key].resume,"Backend v1");
+  ui.export.click();
+  assert.doesNotMatch(await ui.blob.text(),/Built Python|private demo|%PDF/);
+  await ui.personal.click();ui.goFiles.click();
+  ui.btn("resumeRows","清除核对结果").click();
+  ui.closeProfile.click();
+  await ui.personal.click();ui.goFiles.click();
+  assert.ok(ui.resumeRows.all().some(n=>n.textContent.includes("已核对 1 项")));
+  ui.btn("resumeRows","清除核对结果").click();
+  await ui.saveProfile.click();
+  assert.equal(ui.detail.hidden,true);
+  assert.equal(Forge.read(store.get("careerforge:v1")).records[job.key].resume,"Backend v1");
+});
 test("live profile changes update job evidence without leaking an entry into the activity backup",async()=>{
   const db=vault(),store=new Map();
   const job=sampleJD(),other=sampleJD({...jobs[1],technical:[],skills:["C#"]});
@@ -382,7 +463,7 @@ test("live profile changes update job evidence without leaking an entry into the
   assert.ok(ui.detail.all().some(n=>n.textContent==="Only private sample"));
   assert.ok(ui.detail.all().some(n=>n.textContent==="Proficiency in Python or Java."));
   assert.ok(ui.list.all().some(n=>n.textContent.includes("经历提及 · PostgreSQL、React")));
-  assert.ok(!ui.detail.all().some(n=>n.textContent.includes("资料尚未列出")));
+  assert.ok(!ui.detail.all().some(n=>n.textContent.includes("技能与经历尚未列出")));
   const note=ui.detail.all().find(n=>n.tag==="textarea");
   write(note,"Follow up");
   await ui.personal.click();
@@ -391,7 +472,7 @@ test("live profile changes update job evidence without leaking an entry into the
   assert.equal(ui.detail.hidden,true);
   change(ui.matchMode,"skills");
   assert.equal(ui.list.children.length,1);
-  assert.ok(ui.detail.all().some(n=>n.textContent.includes("资料尚未列出 · PostgreSQL")));
+  assert.ok(ui.detail.all().some(n=>n.textContent.includes("技能与经历尚未列出 · PostgreSQL")));
   assert.equal(ui.detail.all().find(n=>n.tag==="textarea").value,"Follow up");
   ui.export.click();
   assert.doesNotMatch(await ui.blob.text(),/Only private sample|Built with Postgres|Python/);

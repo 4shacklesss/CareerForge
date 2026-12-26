@@ -43,6 +43,7 @@ const Forge = (() => {
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
       if (f.matchMode==="entry" && !match(j).entries.length) return false;
       if (f.matchMode==="skills" && !match(j).overlap.length) return false;
+      if (f.matchMode==="resume" && !match(j).versions?.length) return false;
       if (!terms.length)return true;
       const content = [j.company,j.title,j.location,j.id,j.source,...j.skills].join(" ").toLowerCase();
       return terms.every(t=>{

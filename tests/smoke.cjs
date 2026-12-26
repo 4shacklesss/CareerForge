@@ -13,11 +13,106 @@ async function verifyExtraction(page){
   },{name,data:buffer.toString("base64"),size:buffer.length});
   assert.equal(await read("sample.pdf",pdf()),"Built Python APIs with FastAPI and Redis.");
   assert.match(await read("blank.pdf",pdf("")),/^Failed: 没有读到/);
-  assert.equal(await read("sample.docx",docx()),"项目经历\nImplemented TypeScript with React.\nC++ and SQL");
+  assert.equal(await read("sample.docx",docx()),"Sample University\n项目经历\nImplemented TypeScript with React.\nC++ and SQL");
   const dtd='<!DOCTYPE root [<!ENTITY example SYSTEM "https://example.test/fake">]>';
   assert.match(await read("unsafe.docx",docx(dtd+sample.slice(sample.indexOf("<w:document")))),/^Failed: /);
   assert.match(await read("invalid.docx",docx("<bad>")),/^Failed: /);
   assert.equal(await read("again.pdf",pdf("Java")),"Java");
+}
+
+async function verifyResumeWorkflow(page){
+  const el=id=>page.locator("#"+id);
+  const area=el("resumeRows");
+  const button=(scope,name)=>scope.getByRole("button",{name,exact:true});
+  const open=async()=>{
+    await el("personal").click();await el("goFiles").click();
+  };
+  const save=async()=>{
+    await el("saveProfile").click();await el("profile").waitFor({state:"hidden"});
+  };
+  async function add(name,buffer,label){
+    const mimeType=name.endsWith(".pdf")?"application/pdf":
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    await el("resumeFile").setInputFiles({name,buffer,mimeType});
+    await el("resumeLabel").fill(label);
+    await el("addResume").click();
+    const row=area.locator(".pEntry").last();
+    await button(row,"读取并核对").click();
+    await row.locator(".resumeText").waitFor();
+    await page.waitForFunction(()=>!document.querySelector("#saveProfile").disabled);
+    return row;
+  }
+  await open();
+  const a=await add("sample.pdf",pdf(),"Backend sample");
+  const check=(row,name)=>row.locator('input[type="checkbox"][value="'+name+'"]');
+  await check(a,"Python").check();
+  await check(a,"Redis").check();
+  await shot(page,"resume-review");
+  assert.equal(await check(a,"FastAPI").isChecked(),false);
+  await button(a,"确认 2 项").click();
+  const b=await add("sample.docx",docx(),"Full stack sample");
+  assert.match(await b.locator(".resumeText").inputValue(),/Implemented TypeScript with React/);
+  await b.locator(".resumeText").evaluate(t=>t.setSelectionRange(0,t.value.indexOf("\n")));
+  await b.locator(".excerptTools select").selectOption("school");
+  await button(b,"摘录选中文字").click();
+  assert.equal(await el("pschool").inputValue(),"Sample University");
+  await b.locator(".resumeText").evaluate(t=>t.setSelectionRange(t.value.indexOf("Implemented"),t.value.lastIndexOf("\n")));
+  await b.locator(".excerptTools select").selectOption("entry");
+  await button(b,"摘录选中文字").click();
+  await button(b,"全选").click();
+  await button(b,"确认 4 项").click();
+  await el("goEntries").click();
+  assert.equal(await el("entryRows").locator("textarea").first().inputValue(),"Implemented TypeScript with React.");
+  await el("entryRows").locator("input").first().fill("Sample web app");
+  await save();
+  await page.reload();
+  await open();
+  assert.equal(await el("pschool").inputValue(),"Sample University");
+  assert.equal(await area.locator(".checkedResume").count(),2);
+  await el("closeProfile").click();
+  await el("matchMode").selectOption("resume");
+  const matches=await page.locator("#list .card").count();
+  assert.ok(matches>0);
+  const version=page.locator("#detail .versionHit").first();
+  await version.locator("summary").click();
+  const label=await version.locator("summary strong").textContent();
+  const input=el("detail").locator('input[list="versions"]');
+  assert.equal(await input.inputValue(),"");
+  await button(version,"记录此版本").click();
+  const name=await input.inputValue();
+  assert.ok(name&&label.endsWith(name));
+  const history=await page.evaluate(()=>localStorage.getItem("careerforge:v1"));
+  assert.doesNotMatch(history,/Built Python APIs|Implemented TypeScript|sample\.pdf|data:|%PDF/);
+  await version.scrollIntoViewIfNeeded();
+  await shot(page,"resume-evidence");
+  await page.reload();
+  await el("matchMode").selectOption("resume");
+  await page.waitForFunction(()=>document.querySelector('#detail input[list="versions"]')?.value);
+  assert.equal(await input.inputValue(),name);
+  await page.setViewportSize({width:320,height:824});
+  await open();
+  await button(area.locator(".pEntry").first(),"读取并核对").click();
+  await area.locator(".reviewChoice").first().waitFor();
+  assert.ok(await el("profileBody").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await area.locator(".reviewActions").scrollIntoViewIfNeeded();
+  await shot(page,"resume-mobile");
+  await button(area,"关闭核对区").click();
+  await page.setViewportSize({width:1024,height:900});
+  const noText=await add("blank.pdf",pdf(""),"Image sample");
+  assert.match(await noText.innerText(),/没有读到/);
+  await noText.locator(".resumeText").fill("Java and SQL. Not using React.");
+  await button(noText,"识别技术").click();
+  assert.equal(await noText.locator(".reviewChoice").count(),2);
+  await button(noText,"全选").click();
+  await button(noText,"确认 2 项").click();
+  await noText.locator(".checkedResume summary").click();
+  assert.match(await noText.innerText(),/来自粘贴/);
+  page.once("dialog",dialog=>dialog.accept());
+  await el("closeProfile").click();
+  await open();
+  assert.equal(await area.locator(".pEntry").count(),2);
+  await el("closeProfile").click();
+  return matches;
 }
 const url=pathToFileURL(path.resolve(__dirname,"..","CareerForge.html")).href;
 const screenshots=process.env.FORGE_SCREENSHOTS;
@@ -110,9 +205,11 @@ async function run(){
         await shot(page,"mobile");
       }
     }
+    await page.setViewportSize({width:1300,height:950});
+    const versions=await verifyResumeWorkflow(page);
     assert.deepEqual(failures,[]);
     assert.deepEqual(outbound,[]);
-    console.log(JSON.stringify({browser:browser.version(),initial,positive,matches,failures,outbound}));
+    console.log(JSON.stringify({browser:browser.version(),initial,positive,matches,versions,failures,outbound}));
   }finally{
     await browser.close();
   }

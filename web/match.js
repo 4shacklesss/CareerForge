@@ -15,7 +15,7 @@ const Matching=(()=>{
   const unique=values=>[...new Set(values)];
   const types={required:"明确要求",choice:"列举或备选",qualification:"资格条件",
                preferred:"加分项",work:"工作内容",mention:"其他提及"};
-  function terms(text){
+  function occurrences(text){
     const found=[];
     for(const match of text.matchAll(findTech)){
       const word=match[0],name=canonical(word);
@@ -24,9 +24,28 @@ const Matching=(()=>{
       if(name==="Go"&&/^(?:-| (?:live|ahead|beyond|through|out|to|above|further)\b)/i.test(next))continue;
       if(name==="C"&&(/^(?:-)/.test(next)||/(?:objective-|series |class |level )$/i.test(text.slice(0,match.index))))continue;
       if(name==="Spark"&&/^ fun/i.test(next))continue;
-      found.push(name);
+      found.push({name,index:match.index});
     }
-    return unique(found);
+    return found;
+  }
+  function terms(text){
+    return unique(occurrences(text).map(t=>t.name));
+  }
+  function resumeCandidates(text){
+    const notes=new Map();
+    const action=/\b(?:built|created|shipped|implemented|designed|developed|deployed|maintained|wrote|using|reduced|improved)\b|实现|负责|构建|开发|上线|搭建|使用|设计|优化/i;
+    for(const line of text.split(/[\n。；;!?！？]+|(?<=\.)\s+/)){
+      const clean=line.replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+/gi," ").trim();
+      if(!clean||uncertain.test(clean))continue;
+      for(const {name,index} of occurrences(clean)){
+        const old=notes.get(name);
+        const start=Math.max(0,Math.min(index-90,clean.length-220));
+        const quote=clean.slice(start,start+220).replace(/^[\udc00-\udfff]|[\ud800-\udbff]$/g,"").trim();
+        if(!terms(quote).includes(name))continue;
+        if(!old||(!action.test(old.quote)&&action.test(quote)))notes.set(name,{skill:name,quote});
+      }
+    }
+    return [...notes.values()];
   }
   function listed(text){
     return unique(text.split(/[,，;；、\n]/).flatMap(part=>{
@@ -53,9 +72,39 @@ const Matching=(()=>{
   function prepare(profile){
     const skills=new Set(listed(profile.skills));
     const entries=profile.entries.map(entry=>({entry,notes:entryTerms(entry)}));
-    return {skills,entries,active:!!skills.size||entries.some(e=>e.notes.size)};
+    const files=(profile.files||[]).filter(f=>f.evidence?.length).map(f=>({
+      label:f.label,notes:new Map(f.evidence.map(n=>[n.skill,n]))
+    }));
+    return {skills,entries,files,active:!!skills.size||entries.some(e=>e.notes.size)};
   }
   const condition=g=>["required","choice","qualification"].includes(g.kind);
+  // Count an alternative list only once. Keep conditions, optional skills, and
+  // job duties distinct. Never infer a qualification from a file or version name.
+  function compareFiles(groups,files=[]){
+    const useful=groups.filter(g=>g.kind!=="mention");
+    const matches=files.map(({label,notes})=>{
+      const found=[],seen=new Set();
+      const counts=[0,0,0,0];
+      const priorities=["required","qualification","choice","preferred","work"];
+      for(const kind of priorities){
+        for(const g of useful.filter(g=>g.kind===kind)){
+          const skills=g.skills.filter(t=>notes.has(t)&&!seen.has(t));
+          if(!skills.length)continue;
+          const slot=kind==="required"?0:condition(g)?1:kind==="preferred"?2:3;
+          counts[slot]+=kind==="choice"?1:skills.length;
+          for(const skill of skills){seen.add(skill);found.push({...notes.get(skill),kind});}
+        }
+      }
+      return {label,found,counts};
+    }).filter(f=>f.found.length);
+    function order(a,b){
+      for(const [i,n] of a.counts.entries())if(n!==b.counts[i])return b.counts[i]-n;
+      return 0;
+    }
+    matches.sort(order);
+    for(const row of matches)row.leading=order(row,matches[0])===0;
+    return matches;
+  }
   function compare(job,basis){
     const unusable=!!(job.changed||job.missing||job.withdrawn||job.paused);
     const groups=unusable?[]:job.technical||[];
@@ -82,8 +131,9 @@ const Matching=(()=>{
                                .filter(t=>!overlap.includes(t)));
     const rank=entries.some(e=>e.direct)?0:personal.some(t=>conditions.has(t))?1:
                entries.length?2:personal.length?3:4;
-    return {active:basis.active,unusable,personal,entries,fromEntries,overlap,toCheck,rank};
+    const versions=compareFiles(groups,basis.files);
+    return {active:basis.active,unusable,personal,entries,fromEntries,overlap,toCheck,rank,versions};
   }
-  return {canonical,types,terms,listed,prepare,compare};
+  return {canonical,types,terms,listed,prepare,compare,resumeCandidates};
 })();
 if(typeof module!=="undefined")module.exports=Matching;
