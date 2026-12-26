@@ -7,7 +7,7 @@ import sqlite3
 
 from . import health
 from .catalog import ROOT, connect, seed, render, snapshot
-from .daily import build, repair_page, watch
+from .daily import build, check_public, repair_page, watch
 
 
 def open_page():
@@ -35,6 +35,7 @@ def main():
     mode.add_argument("--daily",action="store_true",help="run if today's scheduled scan is due")
     mode.add_argument("--watch",action="store_true",help="keep the daily scheduler running")
     mode.add_argument("--doctor",action="store_true",help="read-only local database, page and reader checks")
+    mode.add_argument("--check-public",action="store_true",help="verify the bundled public snapshot entirely in memory")
     mode.add_argument("--repair-page",action="store_true",help="regenerate a stale page offline from verified local data")
     cli.add_argument("--hour",type=int,default=8,choices=range(24),metavar="0-23")
     cli.add_argument("--open-page",action="store_true",help="open the completed startup, refresh or repair page")
@@ -42,6 +43,10 @@ def main():
     if args.open_page and not (args.startup or args.refresh or args.repair_page):
         cli.error("--open-page requires --startup, --refresh or --repair-page")
     try:
+        if args.check_public:
+            data=check_public(ROOT/"data/starter.json")
+            print(f"Public snapshot OK. {len(data['jobs'])} listings, {len(data['syncs'])} sources.")
+            return 0
         if args.doctor:
             code,messages=health.diagnose(ROOT)
             for message in messages:

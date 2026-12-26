@@ -3,15 +3,15 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 import sqlite3
 import time
+from tempfile import NamedTemporaryFile
 
 from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target
-from . import directory, health, recovery, watchlist
-from .feeds import EMPLOYERS, check_id, SITES
-
-TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6,
-        "volume_drops":3,"directory_checks":9}
+from . import directory, health, public_data, recovery, watchlist
+from .feeds import EMPLOYERS
+from .public_data import TABLES
 
 
 def initialize(db, starter=ROOT/"data/starter.json"):
@@ -32,38 +32,56 @@ def restore(db, starter):
     if not starter.exists():
         seed(db,include_snapshot=True)
         return
-    data=json.loads(starter.read_text(encoding="utf8"))
-    data.setdefault("directory_checks",[])
-    sites=dict(SITES)
-    for row in data["directory_checks"]:
-        directory.validate_row(row)
-        if row[5]=="tracked":
-            sites[row[0]]=tuple(row[1:4])
-    for b,pid,payload,*_ in data["listings"]:
-        record=json.loads(payload)
-        if b not in sites or not check_id(sites[b][0],pid) or record["board"]!=b or record["id"]!=pid:
-            raise ValueError("invalid release data")
+    insert_public(db,public_data.read(starter))
+
+
+def insert_public(db,data):
     with db:
-        data.setdefault("volume_drops",[])  # Pre-guard public snapshots.
         for table,n in TABLES.items():
             db.executemany(f"INSERT INTO {table} VALUES({','.join(['?']*n)})",data[table])
 
 
+def check_public(target):
+    """Verify a distributable catalog in memory, without reading local history."""
+    data=public_data.read(target,pool=directory.pool())
+    with closing(connect(":memory:")) as clean:
+        insert_public(clean,data)
+        health.validate_database(clean)
+        return snapshot(clean)
+
+
 def export_public(db, target):
     """Explicit release operation on a public-only catalog, never invoked on refresh."""
+    # Read the watchlist and all public tables from one consistent view. A
+    # savepoint also works when the caller already has an open transaction.
+    db.execute("SAVEPOINT public_export")
+    try:
+        _export_public(db,target)
+    finally:
+        db.execute("RELEASE public_export")
+
+
+def _export_public(db,target):
     if watchlist.status(db):
         raise ValueError("refusing to publish a personal watchlist")
-    allowed=directory.pool()
-    for row in db.execute("SELECT * FROM directory_checks"):
-        directory.validate_row(row)
-        if allowed.get(row[0])!=tuple(row[1:3]):
-            raise ValueError("refusing to publish an unknown directory source")
-    sources=SITES.keys()|directory.tracked(db).keys()
-    for table in ("listings","syncs","observations","events","checks","volume_drops"):
-        if any(b not in sources for (b,) in db.execute(f"SELECT DISTINCT board FROM {table}")):
-            raise ValueError("refusing to publish a non-public source")
-    data={k:db.execute("SELECT * FROM "+k+" ORDER BY rowid").fetchall() for k in TABLES}
-    target.write_text(json.dumps(data,ensure_ascii=False,indent=1)+"\n",encoding="utf8",newline="\n")
+    if target.suffix.lower()!=".json" or target.is_symlink():
+        raise ValueError("invalid public export target")
+    data={}
+    for table,columns in public_data.COLUMNS.items():
+        rows=db.execute("SELECT * FROM "+table+" ORDER BY rowid")
+        public_data.require([f[0] for f in rows.description]==columns.split(),"table layout")
+        data[table]=rows.fetchall()
+    public_data.validate(data,pool=directory.pool())
+    body=(json.dumps(data,ensure_ascii=False,indent=1,allow_nan=False)+"\n").encode("utf8")
+    public_data.require(len(body)<=public_data.MAX_BYTES,"file size")
+    with NamedTemporaryFile(dir=target.parent,suffix=".tmp",delete=False) as stream:
+        temp=Path(stream.name)
+    try:
+        temp.write_bytes(body)
+        public_data.require(check_public(temp)==snapshot(db),"round trip")
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 @contextmanager
