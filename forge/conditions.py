@@ -76,6 +76,8 @@ US=r"(?:U\.?S\.?|United States)"
 CLEARANCE=r"active (?:Full Scope Poly level )?"+US+r" security clearance"
 ALTERNATIVE=r",? or eligibility and willingness to obtain (?:a "+US+r" security clearance|one)"
 REQUIREMENTS=[
+    ("authorization",r"applicants must be legally authorized to work in the posting location "
+                     r"for the duration of the internship(?=\.|$)"),
     ("authorization",r"applicants must be authorized to work in the U\.S\. to be considered for this position\."
                      r"(?: F-1 students are eligible if they are using Curricular Practical Training \(CPT\)\.)?"
                      r"(?: \w+ does not support students on J-1 visas (?:for internships )?at this time\.)?"),
@@ -93,6 +95,11 @@ REQUIREMENTS=[
     ("education",r"a bachelor[’']s or master[’']s degree in computer science or a directly related field, "
                  r"obtained by summer 2027, or equivalent work experience"),
     ("education",r"one or less academic year remaining after your \w+ internship"),
+    ("education",r"currently pursuing a degree in computer science, software engineering, or a related "
+                 r"technical field, or equivalent hands-on engineering experience(?=\.|$)"),
+    ("education",r"currently pursuing a degree or program in computer science, engineering, "
+                 r"mathematics, statistics or relevant field to the role(?=\.|$)"),
+    ("education",r"you should not be enrolled in classes, which would conflict with full-time commitment(?=\.|$)"),
     ("education",r"this should be your final internship before graduating\."),
     ("education",r"candidates can participate in the fellowship during Grandes Écoles[’'] gap year, "
                  r"as a 3rd year internship, or within 12-months of graduation\."),
@@ -114,6 +121,10 @@ REQUIREMENTS=[
     ("schedule",r"available to relocate to [A-Za-z ]{2,40} for \d{1,2}-\d{1,2} months starting [A-Za-z]+ 20\d\d"),
     ("schedule",r"fellowships will begin [A-Za-z]{3,9} 20\d\d\."),
     ("schedule",r"this internship has a flexible start date in 20\d\d(?=\.|$)"),
+    ("schedule",r"ability to commit to a full-time \([1-9]\d hours/week monday [-–] friday\) "
+                r"for a minimum [1-9]\d?[- ]week internship(?=\.|$)"),
+    ("schedule",r"you can participate in the full duration of the [1-9]\d?-week program "
+                r"from mid-june to early august 20\d\d(?=\.|$| why should you)"),
     ("schedule",r"must be able to start internship on [A-Za-z]{3,9} \d{1,2}, 20\d\d"),
     ("schedule",r"available for a (?:summer 2027 internship \(may/june start dates\) in San Francisco or New York"
                 r"|may or june 2027 start date|10 week internship between june and august)"),

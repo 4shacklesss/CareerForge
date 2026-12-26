@@ -31,8 +31,12 @@ RULES={
         r"Please only apply to the internship role that best fits your interest / experience\. "
         r"Multiple applications may result in delayed review of your application\."),
     "pdf":r"An updated resume / CV [-–] please do so in PDF format\.",
+    # Hiring until filled does not say when applications close or whether
+    # a posting is still accepting them. Never manufacture a due date.
+    "untilFilled":(r"We will be hiring interns on a rolling basis until all roles are filled\."
+                   r"|Recruitment will be ongoing until teams find an ideal match\."),
 }
-RULES={kind:re.compile(r"\b"+pattern,re.I) for kind,pattern in RULES.items()}
+RULES={kind:re.compile(r"\b(?:"+pattern+r")",re.I) for kind,pattern in RULES.items()}
 NEGATED=re.compile(
     r"\b(?:not|no|no longer|old|prior|previous|formerly|unless|if|example|e\.g\.|"
     r"does not apply|not applicable|exception|hypothetical|expired)(?: policy| rule| limit)?[: ,]*$",re.I)

@@ -10,6 +10,20 @@ NO="This position is not eligible for immigration sponsorship."
 
 
 class EligibilityTests(unittest.TestCase):
+    def test_december_to_june_requires_explicit_graduation_language(self):
+        for separator in ["-", " – ", "—", " to ", " and "]:
+            phrase="You will graduate between December 2027"+separator+"June 2028"
+            self.assertEqual(facts(phrase+" You have experience."),{"window":"dec","dateQuote":phrase})
+        phrase="You will graduate between December 2027-June 2028"
+        for line in ["Our program runs between December 2027-June 2028",
+                     "Preferred: "+phrase, "If "+phrase, "Example "+phrase, phrase+"?",
+                     phrase+" or September 2028.",phrase+" is optional.",phrase+" unless approved.",
+                     "You will graduate between November 2027-June 2028."]:
+            with self.subTest(line=line):
+                self.assertEqual(facts(line),{})
+        conflict=facts(phrase+". Must be graduating in 2028.")
+        self.assertEqual(conflict,{"dateConflict":True})
+
     def test_alternative_years_are_intersected_with_the_2027_profile(self):
         for text,expected in [
             ("Graduation date in Fall 2027 or Spring 2028.", "fallTerm"),

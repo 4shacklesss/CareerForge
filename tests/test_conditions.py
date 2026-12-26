@@ -6,6 +6,34 @@ from test_catalog import board, post
 
 
 class Conditions(unittest.TestCase):
+    def test_degree_alternative_and_class_schedule_are_kept_whole(self):
+        edu="Currently pursuing a degree in Computer Science, Software Engineering, or a related technical field, or equivalent hands-on engineering experience"
+        text="Required Skills and Experience: "+edu+"."
+        job=catalog.extract("stripe",post(text=text),text)
+        self.assertEqual(job["conditions"],[dict(type="education",quote=edu)])
+        self.assertNotIn("degree",job)
+        self.assertEqual(job["window"],"unknown")
+        for line in [
+            "You should not be enrolled in classes, which would conflict with full-time commitment",
+            "Currently pursuing a degree or program in Computer Science, Engineering, Mathematics, Statistics or relevant field to the role"]:
+            self.assertEqual(conditions.conditions(line+"."),[dict(type="education",quote=line)])
+            self.assertEqual(conditions.conditions(line+" or an equivalent."),[])
+        self.assertEqual(conditions.conditions(edu.split(", or equivalent")[0]+"."),[])
+
+    def test_full_program_duration_and_authorization_do_not_create_a_deadline(self):
+        program="You can participate in the full duration of the 8-week program from mid-June to early August 2027"
+        hours="Ability to commit to a full-time (40 hours/week Monday - Friday) for a minimum 12 week internship"
+        permission="Applicants must be legally authorized to work in the posting location for the duration of the internship"
+        for kind,line in [("schedule",program),("schedule",hours),("authorization",permission)]:
+            text=line+"."
+            job=catalog.extract("stripe",post(text=text),text)
+            self.assertEqual(job["conditions"],[dict(type=kind,quote=line)])
+            self.assertEqual(job["window"],"unknown")
+            for key in ("visaQuote","noSponsorQuote","ruleLimit","deadline"):
+                self.assertNotIn(key,job)
+            self.assertEqual(conditions.conditions("Example "+text),[])
+            self.assertEqual(conditions.conditions(line+" or a comparable schedule."),[])
+
     def test_no_office_decision_from_general_or_technical_phrases(self):
         for sentence in ["Build a hybrid search system with remote attestation.",
                          "We are a remote-first company and offer hybrid options to many teams.",

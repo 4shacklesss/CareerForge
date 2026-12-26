@@ -5,6 +5,16 @@ from test_catalog import post
 
 
 class SubmissionTests(unittest.TestCase):
+    def test_hiring_until_filled_does_not_establish_an_application_deadline(self):
+        for line in ["We will be hiring interns on a rolling basis until all roles are filled.",
+                     "Recruitment will be ongoing until teams find an ideal match."]:
+            job=catalog.extract("stripe",post(text=line),line)
+            self.assertEqual(job["submission"],[dict(kind="untilFilled",quote=line)])
+            self.assertNotIn("deadline",job)
+            for changed in ["Previous: "+line,"Example: "+line,line+" However, the policy expired.",
+                            line.replace("until","only if"),"Review on a rolling basis."]:
+                self.assertEqual(submission.extract(changed),[])
+
     def test_rolling_limit_and_retry_quote(self):
         cap=("These limits apply to all roles: Candidates may submit up to 4 applications "
              "during any rolling 21-day period.")

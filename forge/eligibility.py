@@ -18,6 +18,11 @@ DATE_RULES = (
     ("fall", "", START+r" between (?:fall|september) 2027 (?:and|to|[-–]) (?:summer|july) 2028"),
     ("fall", "", r"bachelor[’']s degree expected between fall 2027 and spring 2028"),
     ("dec", "", START+r" in december 2027 or spring 2028"),
+    # Of the 2027 options, only December belongs to this cross-year range.
+    # Require a graduation anchor so that program duration is never enough.
+    ("dec", "", r"(?:you (?:will|must) graduate|expected graduation date|graduating) between "
+                r"december 2027(?:\s*[-–—]\s*| (?:and|to) )june 2028"
+                r"(?=\.|$|[; ]+(?:you (?:have|are|will|can)|required skills|must have)\b)"),
     ("dec", "", r"graduating (?:in )?december 2027 or later"),
     ("student", "", r"(?:must graduate before summer|graduating by june) 2028"),
     ("student", "", r"on track to graduate with a bachelor[’']s in computer science or a related "
