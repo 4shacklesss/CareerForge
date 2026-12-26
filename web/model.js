@@ -11,10 +11,30 @@ const Forge = (() => {
     if(!state.remember||!validKey(key))return state;
     return {...state,visits:{...state.visits,[key]:time}};
   }
-  function merge(current,backup){
+  function importPlan(current,backup){
+    const conflicts=[],additions=[],same=[];
+    for(const [key,row] of Object.entries(backup.records)){
+      const local=current.records[key];
+      if(!local){additions.push(key);continue;}
+      const fields=["status","date","resume","note"].filter(k=>local[k]!==row[k]);
+      if(fields.length)conflicts.push({key,fields});
+      else same.push(key);
+    }
+    const visits=Object.keys(backup.visits).filter(k=>backup.visits[k]>(current.visits[k]||0));
+    return {conflicts,additions,same,visits};
+  }
+  function merge(current,backup,choices={}){
     const visits={...current.visits};
-    for(const [key,time] of Object.entries(backup.visits)) visits[key]=Math.max(visits[key]||0,time);
-    return {...current,grad:backup.grad,records:{...current.records,...backup.records},visits};
+    if(choices.visits!==false){
+      for(const [key,time] of Object.entries(backup.visits))visits[key]=Math.max(visits[key]||0,time);
+    }
+    const records={...current.records};
+    for(const [key,row] of Object.entries(backup.records)){
+      if(!Object.hasOwn(records,key)||choices.replace?.has(key))records[key]={...row};
+    }
+    const useGrad=choices.grad??(current.grad==="year"&&backup.grad!=="year");
+    return {...current,grad:useGrad?backup.grad:current.grad,records,visits,
+      remember:current.remember&&backup.remember};
   }
   const info = (state, key) => state.records[key] || {status:"new",date:"",resume:"",note:""};
   function fit(j, grad) {
@@ -216,6 +236,6 @@ const Forge = (() => {
     }
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory};
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

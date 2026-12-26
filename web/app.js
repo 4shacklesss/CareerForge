@@ -70,15 +70,22 @@
     lastSaved=localStorage.getItem(storageKey);
     if(lastSaved!==null) state=Forge.read(lastSaved);
   } catch {warn();}
+  function writeLocal(next){
+    if(localStorage.getItem(storageKey)!==lastSaved)throw new Error("storage changed");
+    const serialized=JSON.stringify(next);
+    localStorage.setItem(storageKey,serialized);
+    lastSaved=serialized;
+  }
   function persist(next){
     state=next;
-    if(!writable) return;
-    try {
-      if(localStorage.getItem(storageKey)!==lastSaved) return warn();
-      const serialized=JSON.stringify(state);
-      localStorage.setItem(storageKey,serialized);
-      lastSaved=serialized;
-    } catch {warn();}
+    if(!writable)return;
+    try{writeLocal(next);}catch{warn();}
+  }
+  function replaceFromBackup(expected,next){
+    if(!writable||state!==expected)return false;
+    try{writeLocal(next);}catch{return false;}
+    state=next;
+    return true;
   }
   function record(j,patch){
     persist(Forge.update(state,j.key,patch,today()));
@@ -815,28 +822,7 @@
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};
-  $("settings").onclick=()=>{$("result").textContent=""; $("backup").showModal();};
-  $("close").onclick=()=>$("backup").close();
-  $("export").onclick=()=>{
-    download(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"careerforge-"+today()+".backup.json");
-  };
-  $("import").onclick=()=>$("restore").click();
-  $("restore").onchange=async()=>{
-    const file=$("restore").files[0];
-    if(!file) return;
-    try{
-      if(file.size>5000000) throw new Error("文件超过 5 MB");
-      const data=Forge.read(await file.text());
-      const keys=Object.keys(data.records);
-      const overlap=keys.filter(k=>Object.hasOwn(state.records,k)).length;
-      if(!confirm("合并 "+keys.length+" 条求职记录和 "+Object.keys(data.visits).length+" 条浏览记录，并恢复毕业设置。将用备份覆盖其中 "+overlap+" 条同编号记录。继续吗？")) return;
-      persist(Forge.merge(state,data));
-      const absent=keys.filter(k=>!jobs.some(j=>j.key===k)).length;
-      $("result").textContent="已合并。"+(absent?absent+" 条对应岗位不在当前快照中，记录已保留。":"")+(writable?"":"当前仅在本页有效。");
-      draw();
-    }catch{$("result").textContent="无法读取该备份，请选择本应用导出的完整 JSON 文件（最大 5 MB）。";}
-    finally{$("restore").value="";}
-  };
+  backupPanel({$,el,index,draw,today,download,get:()=>state,commit:replaceFromBackup,canWrite:()=>writable});
   sources();
   initReport();
   draw();

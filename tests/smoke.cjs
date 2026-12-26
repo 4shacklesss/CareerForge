@@ -121,6 +121,79 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyTransfer(browser){
+  const context=await browser.newContext({viewport:{width:1080,height:900},acceptDownloads:true});
+  try{
+    const page=await context.newPage(),outbound=[],failures=[];
+    page.setDefaultTimeout(6000);
+    page.on("pageerror",e=>failures.push(e.message));
+    page.on("dialog",dialog=>dialog.accept());
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.goto(url);
+    const el=id=>page.locator("#"+id);
+    const file=(name,data)=>({name,mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
+    const local=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("careerforge:v1")));
+    const download=async id=>{
+      const event=page.waitForEvent("download");
+      await el(id).click();
+      const transfer=await event,parts=[];
+      for await(const part of await transfer.createReadStream())parts.push(part);
+      return JSON.parse(Buffer.concat(parts).toString());
+    };
+    await el("detail").getByRole("button",{name:"标记已投",exact:true}).click();
+    await el("detail").locator("textarea").first().fill("local note");
+    const saved=await local(),key=Object.keys(saved.records)[0],incoming=structuredClone(saved);
+    incoming.records[key]={status:"saved",date:"",resume:"Example",note:"<em>draft</em>"};
+    incoming.records["oldboard:77"]={status:"later",date:"",resume:"",note:"historical"};
+    await el("settings").click();
+    assert.deepEqual(await download("export"),saved);
+    const profile=await page.evaluate(()=>Portfolio.empty());
+    const raw=pdf();
+    profile.files=[{name:"sample.pdf",label:"Example",size:raw.length,data:raw.toString("base64")}];
+    profile.primary="Example";profile.name="Not shown in summary";
+    const sources=[file("history.json",incoming),file("portfolio.json",profile)];
+    await el("backupFiles").setInputFiles(sources);
+    await el("auditSummary").getByText(/结构检查通过/).waitFor();
+    assert.doesNotMatch(await el("auditSummary").innerText(),/Not shown/);
+    await shot(page,"backup");
+    await el("restore").setInputFiles(sources[0]);
+    await el("restoreReview").waitFor();
+    await el("conflictList").locator("summary").click();
+    assert.equal(await el("conflictList").locator("em").count(),0);
+    assert.match(await el("conflictList").innerText(),/<em>draft/);
+    assert.deepEqual(await local(),saved);
+    const defaultCopy=await download("downloadRestore");
+    assert.deepEqual(defaultCopy.records[key],saved.records[key]);
+    await el("conflictList").locator('input[type="checkbox"]').check();
+    await el("conflicts").scrollIntoViewIfNeeded();
+    await shot(page,"merge-review");
+    await page.setViewportSize({width:320,height:844});
+    await el("conflicts").scrollIntoViewIfNeeded();
+    assert.ok(await el("backup").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    await shot(page,"merge-mobile");
+    const merged=await download("downloadRestore");
+    assert.equal(merged.records[key].status,"saved");
+    assert.deepEqual(await local(),saved);
+    await el("applyRestore").click();
+    assert.deepEqual(await local(),merged);
+    await el("undoRestore").click();
+    assert.deepEqual(await local(),saved);
+    await el("toProfileBackup").click();
+    await el("pTransfer").waitFor();
+    await el("profileBackup").setInputFiles(sources[1]);
+    await el("pBasic").waitFor();
+    await el("saveProfile").click();
+    await el("profile").waitFor({state:"hidden"});
+    await page.reload();
+    await el("settings").click();
+    await el("toProfileBackup").click();
+    assert.deepEqual(await download("exportProfile"),profile);
+    assert.deepEqual(await local(),saved);
+    assert.deepEqual(failures,[]);
+    assert.deepEqual(outbound,[]);
+  }finally{await context.close();}
+}
+
 async function verifyBoardRecords(browser){
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   try{
@@ -375,6 +448,7 @@ async function run(){
     await page.setViewportSize({width:1300,height:950});
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
+    await verifyTransfer(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);
     assert.deepEqual(outbound,[]);

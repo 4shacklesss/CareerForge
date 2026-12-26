@@ -191,6 +191,31 @@ test("corrupt, invalid date and prototype-shaped backups are rejected",()=>{
   }
 });
 
+const jsonFile=data=>new Blob([JSON.stringify(data)],{type:"application/json"});
+const localKey="careerforge:v1";
+test("a backup plan preserves current conflicts unless an exact key is selected",()=>{
+  const key=jobs[0].key,other=jobs[1].key,extra=jobs[2].key;
+  const current=Forge.visit(Forge.update(Forge.update({...blank,grad:"summer"},key,
+    {status:"applied",note:"saved locally",resume:"v2"},today),other,{status:"later"},today),key,15);
+  const backup=Forge.update(Forge.update(Forge.update({...blank,grad:"fall",remember:false,
+    visits:{[key]:11,[extra]:30}},key,{status:"saved",note:"previous",resume:"v1"},today),other,
+    {status:"later"},today),extra,{status:"saved"},today);
+  assert.deepEqual(Forge.importPlan(current,backup),{
+    conflicts:[{key,fields:["status","date","resume","note"]}],additions:[extra],same:[other],visits:[extra]});
+  const conservative=Forge.merge(current,backup);
+  assert.deepEqual(conservative.records[key],current.records[key]);
+  assert.equal(conservative.remember,false);
+  assert.equal(conservative.grad,"summer");
+  assert.equal(conservative.visits[key],15);
+  const explicit=Forge.merge(current,backup,{replace:new Set([key]),visits:false,grad:true});
+  assert.equal(explicit.grad,"fall");
+  assert.equal(explicit.visits[extra],undefined);
+  assert.equal(explicit.records[key].date,"");
+  assert.equal(explicit.records[key].status,"saved");
+  assert.equal(current.records[key].status,"applied");
+  assert.deepEqual(Forge.read(JSON.stringify(explicit)),explicit);
+});
+
 // Run the shipped scripts, including the real import/export handlers, in a small offline DOM double.
 function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   class Element {
@@ -221,6 +246,84 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("preview, per-record choice, pagination, separate export and undo use the original state",async()=>{
+  let previous=Forge.blank(),incoming=Forge.blank();
+  for(let i=1;i<=12;i++){
+    previous=Forge.update(previous,"sample:"+i,{status:"applied",note:"local "+i},today);
+    incoming=Forge.update(incoming,"sample:"+i,{status:"saved",note:"<point>"+i},today);
+  }
+  incoming=Forge.update(incoming,"demo:99",{status:"later"},today);
+  const raw=JSON.stringify(previous),storage=new Map([[localKey,raw]]),ui=mount(storage);
+  ui.settings.click();
+  ui.restore.files=[jsonFile(incoming)];
+  await ui.restore.onchange();
+  assert.equal(storage.get(localKey),raw);
+  assert.equal(ui.conflictList.children.length,10);
+  const select=()=>{
+    const checkbox=ui.conflictList.children[0].all().find(n=>n.tag==="input");
+    checkbox.checked=true;checkbox.onchange();
+  };
+  select();ui.nextConflict.click();select();
+  assert.equal(ui.conflictList.children.length,2);
+  ui.prevConflict.click();
+  assert.equal(ui.conflictList.children[0].all().find(n=>n.tag==="input").checked,true);
+  assert.match(ui.restoreDecision.textContent,/替换 2 条/);
+  ui.downloadRestore.click();
+  assert.equal(storage.get(localKey),raw);
+  const standalone=Forge.read(await ui.blob.text());
+  assert.equal(standalone.records["sample:1"].note,"<point>1");
+  assert.equal(standalone.records["sample:11"].status,"saved");
+  assert.equal(standalone.records["sample:2"].date,today);
+  assert.equal(standalone.records["demo:99"].status,"later");
+  ui.applyRestore.click();
+  assert.deepEqual(Forge.read(storage.get(localKey)),standalone);
+  assert.equal(ui.undoRestore.hidden,false);
+  ui.undoRestore.click();
+  assert.deepEqual(Forge.read(storage.get(localKey)),previous);
+});
+
+test("cancelled reads, quota errors and an intervening writer cannot partially apply a backup",async()=>{
+  const old=Forge.update(blank,jobs[0].key,{status:"saved"},today);
+  const incoming=Forge.update(blank,jobs[1].key,{status:"later"},today);
+  const store=new Map([[localKey,JSON.stringify(old)]]),ui=mount(store);
+  ui.settings.click();
+  let finish;
+  ui.restore.files=[{size:100,text:()=>new Promise(resolve=>{finish=resolve;})}];
+  const loading=ui.restore.onchange();
+  ui.close.click();
+  finish(JSON.stringify(incoming));
+  await loading;
+  assert.equal(ui.restoreReview.hidden,true);
+  ui.settings.click();ui.restore.files=[jsonFile(incoming)];await ui.restore.onchange();
+  ui.cancelRestore.click();
+  assert.deepEqual(Forge.read(store.get(localKey)),old);
+  ui.restore.files=[jsonFile(incoming)];await ui.restore.onchange();
+  store.set=()=>{throw new Error("full");};
+  ui.applyRestore.click();
+  assert.match(ui.result.textContent,/没有覆盖/);
+  assert.equal(ui.restoreReview.hidden,false);
+  ui.export.click();
+  assert.deepEqual(Forge.read(await ui.blob.text()),old);
+  delete store.set;
+  store.set(localKey,"another window");
+  ui.applyRestore.click();
+  assert.equal(store.get(localKey),"another window");
+  assert.equal(ui.undoRestore.hidden,true);
+});
+
+test("undo does not overwrite a different window or revive a closed transfer",async()=>{
+  const store=new Map(),ui=mount(store);
+  ui.settings.click();
+  ui.restore.files=[jsonFile(Forge.update(blank,jobs[0].key,{status:"later"},today))];
+  await ui.restore.onchange();ui.applyRestore.click();
+  store.set(localKey,"intervening");
+  ui.undoRestore.click();
+  assert.match(ui.result.textContent,/无法安全撤销/);
+  assert.equal(store.get(localKey),"intervening");
+  ui.close.click();ui.settings.click();
+  assert.equal(ui.undoRestore.hidden,true);
+});
+
 test("packaged page: only this posting's application policy is shown beside local history",()=>{
   const data=JSON.parse(mount(new Map()).feed.textContent);
   const make=(id,board="sample")=>({...Forge.filter(data.jobs,blank,opt)[0],id,board,key:board+":"+id,
@@ -313,6 +416,8 @@ test("packaged page: save, reload, apply manually, add note and restore into fre
   const fresh=mount(new Map());
   fresh.restore.files=[page.blob];
   await fresh.restore.onchange();
+  assert.equal(fresh.restoreReview.hidden,false);
+  fresh.applyRestore.click();
   fresh.btn("nav","已投").click();
   assert.equal(fresh.detail.all().find(x=>x.tag==="textarea").value,input.value);
   assert.equal(fresh.detail.all().find(x=>x.tag==="a").href,first.href);
@@ -429,6 +534,7 @@ test("only explicit views count, revisits deduplicate, pausing survives reload a
   page.list.children[0].click();
   page.restore.files=[new Blob([JSON.stringify({version:1,grad:"spring",records:{}})])];
   await page.restore.onchange();
+  page.applyRestore.click();
   const state=Forge.read(storage.get("careerforge:v1"));
   assert.equal(state.remember,false);
   assert.equal(Object.keys(state.visits).length,1);
@@ -526,6 +632,31 @@ test("sorting by experience cannot promote stale or incompatible roles above act
   assert.equal(Forge.filter([other,exact],blank,options)[0],other);
 });
 const fakeFile=(name,text)=>Object.assign(new Blob([text]),{name});
+test("backup inspection validates both formats without importing either or displaying personal text",async()=>{
+  const file=await Portfolio.attach(fakeFile("test.pdf","%PDF-test"),"demo v1");
+  const profile={...Portfolio.empty(),name:"Private Name",primary:file.label,files:[file]};
+  const record=Forge.update(blank,jobs[0].key,{status:"applied",note:"private note",resume:"missing-label"},today);
+  const storage=new Map(),ui=mount(storage);
+  ui.settings.click();
+  async function inspect(...files){
+    ui.backupFiles.files=files;
+    await ui.backupFiles.onchange();
+    return ui.auditSummary.all().map(n=>n.textContent).join(" ");
+  }
+  const text=await inspect(jsonFile(record),jsonFile(profile));
+  assert.match(text,/结构检查通过/);
+  assert.match(text,/1 个未找到同名文件/);
+  assert.doesNotMatch(text,/Private Name|private note|missing-label|demo v1/);
+  assert.match(await inspect(jsonFile(profile),jsonFile(profile)),/最多选择/);
+  assert.match(await inspect(jsonFile({...profile,primary:"wrong"})),/文件不完整/);
+  assert.match(await inspect(new Blob(["not json"])),/未修改/);
+  assert.match(await inspect({size:40*1024*1024}),/未修改/);
+  ui.restore.files=[jsonFile(profile)];
+  await ui.restore.onchange();
+  assert.match(ui.result.textContent,/这是个人资料备份/);
+  assert.equal(ui.restoreReview.hidden,true);
+  assert.equal(storage.size,0);
+});
 const fakeResume=fakeFile("sample.pdf","%PDF-1.4 mock data only\n%%EOF");
 test("resume extraction suggests specific evidence, ignoring links, negations, and future plans",()=>{
   const found=Matching.resumeCandidates(

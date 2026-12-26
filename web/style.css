@@ -466,3 +466,46 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   .actions button,.actions a{min-height:42px;display:flex;align-items:center;justify-content:center}
   .actions .quiet{border-color:var(--line)}
 }
+#backup{width:min(700px,94vw);padding:22px;overflow-wrap:anywhere}
+.backupHead{background:white;position:sticky;top:-22px;z-index:2;margin:-22px -2px 0;
+  padding:17px 2px 11px;border-bottom:1px solid var(--line)}
+#backup{scroll-padding-top:78px}
+#backup .tools{flex-wrap:wrap;gap:8px}
+#backup p{line-height:1.55;margin:10px 0}
+#backup button{font-size:13px}
+#backup button:disabled{opacity:.5;cursor:default}
+.backupCards,.changeSides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.backupCards section{display:flex;flex-direction:column;background:#f5f8f4;border:1px solid var(--line);
+  padding:14px;border-radius:13px}
+#backupCount{font-weight:600;color:var(--green);margin-bottom:0!important}
+.backupCards .tools{margin-top:auto;padding-top:4px}
+.backupCards button{padding-inline:10px}
+.backupAudit{margin:12px 0}
+#auditSummary,#restoreReview{background:#f4f7f3;border-radius:13px;padding:14px;margin-bottom:10px}
+#auditSummary{font-size:14px}
+#backup #auditSummary p{margin:4px 0}
+#backup #result:not(:empty){padding:9px 12px;background:#fff4dc;border-radius:8px;color:#68420c}
+#backup>h3{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+#reviewOptions{display:grid;gap:6px}
+#reviewOptions label,.useBackup{cursor:pointer;display:flex;gap:8px;align-items:flex-start;color:var(--fg)}
+#reviewOptions input,.useBackup input{flex-shrink:0;margin-top:3px}
+#conflictList{display:grid;gap:9px;max-height:min(38vh,370px);overflow:auto}
+#conflictList[data-single=true]{max-height:none;overflow:visible}
+.mergeRow{border:1px solid var(--line);background:white;border-radius:10px;padding:11px;min-width:0}
+.useBackup{font-weight:600}
+.mergeRow>small{padding-left:24px;display:block}
+.changeDetails{font-size:13px;color:var(--green);margin-top:7px}
+.changeDetails summary{cursor:pointer}
+.changeSides{margin-top:7px}
+.recordSide{background:var(--paper);padding:10px;border-radius:8px;min-width:0}
+.recordSide small{display:block;margin-top:7px}
+#backup .recordSide p{margin:0;white-space:pre-wrap;color:var(--fg)}
+#conflictPages{margin-top:10px;font-size:13px}
+#restoreDecision{color:var(--green);font-weight:600}
+@media(max-width:610px){
+  #backup{padding:15px}
+  .backupHead{top:-15px;margin-top:-15px;padding-block:11px 8px}
+  .backupCards,.changeSides{grid-template-columns:minmax(0,1fr)}
+  .backupCards section,#restoreReview{padding:11px}
+  #backup .tools button{padding-inline:9px;white-space:normal}
+}

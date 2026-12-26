@@ -161,12 +161,49 @@
   <div id="healthRows"></div>
   <p id="healthFoot"></p>
 </dialog>
-<dialog id="backup">
-  <div class="line"><h2>数据与备份</h2><button id="close" aria-label="关闭">关闭</button></div>
-  <p>导出包含毕业设置、浏览记录、标记、简历版本名和备注。换目录、浏览器或设备前请导出并妥善保管这份明文备份。</p>
-  <div class="tools"><button id="export">导出记录</button><button id="import">导入记录</button><input type="file" id="restore" accept=".json" hidden></div>
-  <p>姓名、链接、经历与简历原件请在“我的资料 → 备份”单独导出。</p>
+<dialog id="backup" aria-labelledby="backupTitle">
+  <div class="line backupHead"><h2 id="backupTitle">数据与备份</h2><button id="close" aria-label="关闭">关闭</button></div>
+  <p>换目录或浏览器前，请在原页面分别导出下面两份明文备份，保存在私人目录。导入后核对无误，再停用原页面。</p>
+  <div class="backupCards">
+    <section>
+      <h3>求职记录</h3><p id="backupCount"></p>
+      <p>包括毕业季、浏览历史、职位状态、简历版本名和备注。</p>
+      <div class="tools"><button id="export" class="primary">导出记录</button><button id="import">导入记录</button>
+        <input type="file" id="restore" accept=".json" hidden></div>
+    </section>
+    <section>
+      <h3>个人资料</h3>
+      <p>联系方式、链接、经历、简历原件和已核对的技术摘录。请在“我的资料 → 备份”单独管理。</p>
+      <div class="tools"><button id="toProfileBackup">前往资料备份</button></div>
+    </section>
+  </div>
+  <div class="tools backupAudit">
+    <button id="auditFiles">检查备份文件</button>
+    <input type="file" id="backupFiles" multiple accept=".json" hidden>
+    <small>选择一份或两份 JSON 文件。只检查，不导入。</small>
+  </div>
+  <div id="auditSummary" role="status" hidden></div>
+  <section id="restoreReview" aria-label="合并预览" hidden>
+    <div class="line"><h3>合并预览</h3><button id="cancelRestore" class="quiet">取消导入</button></div>
+    <p id="restoreSummary"></p>
+    <div id="reviewOptions">
+      <label id="gradOption"><input type="checkbox" id="useGrad"><span id="gradChoice"></span></label>
+      <label id="visitOption"><input type="checkbox" id="useVisits"><span id="visitChoice"></span></label>
+    </div>
+    <p id="rememberChoice" hidden></p>
+    <div id="conflicts" hidden>
+      <p>同一岗位的记录有差异。默认保留本机内容。勾选后会整条采用备份，包括日期、版本名和备注。</p>
+      <div id="conflictList"></div>
+      <div id="conflictPages" class="line" hidden><button id="prevConflict">上一页</button><span id="conflictPage"></span><button id="nextConflict">下一页</button></div>
+    </div>
+    <p id="restoreDecision" aria-live="polite"></p>
+    <div class="tools">
+      <button id="applyRestore" class="primary">确认合并</button>
+      <button id="downloadRestore">仅导出合并副本</button>
+    </div>
+  </section>
   <p id="result" role="status"></p>
+  <button id="undoRestore" hidden>撤销本次合并</button>
   <h3>公开岗位来源</h3><p>下方显示各招聘平台最近一次检查的结果。运行 Start.cmd 并保持窗口开启，每天本地时间 08:00 自动同步。Refresh.cmd 可随时手动刷新。更新后请重新载入页面。</p>
   <p id="coverage"></p>
   <details class="expand directoryInfo">
@@ -193,6 +230,7 @@
 <script>/*READER*/</script>
 <script>/*REVIEW*/</script>
 <script>/*EDITOR*/</script>
+<script>/*BACKUP*/</script>
 <script>/*VIEW*/</script>
 </body>
 </html>
