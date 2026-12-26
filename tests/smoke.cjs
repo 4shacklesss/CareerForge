@@ -5,6 +5,20 @@ const path = require("node:path");
 const {pathToFileURL} = require("node:url");
 const {chromium} = require("playwright-core");
 const {mkdirSync} = require("node:fs");
+const {pdf,docx,sample}=require("./documents.cjs");
+
+async function verifyExtraction(page){
+  const read=(name,buffer)=>page.evaluate(async f=>{
+    try{return await ResumeReader.extract(f);}catch(e){return "Failed: "+e.message;}
+  },{name,data:buffer.toString("base64"),size:buffer.length});
+  assert.equal(await read("sample.pdf",pdf()),"Built Python APIs with FastAPI and Redis.");
+  assert.match(await read("blank.pdf",pdf("")),/^Failed: 没有读到/);
+  assert.equal(await read("sample.docx",docx()),"项目经历\nImplemented TypeScript with React.\nC++ and SQL");
+  const dtd='<!DOCTYPE root [<!ENTITY example SYSTEM "https://example.test/fake">]>';
+  assert.match(await read("unsafe.docx",docx(dtd+sample.slice(sample.indexOf("<w:document")))),/^Failed: /);
+  assert.match(await read("invalid.docx",docx("<bad>")),/^Failed: /);
+  assert.equal(await read("again.pdf",pdf("Java")),"Java");
+}
 const url=pathToFileURL(path.resolve(__dirname,"..","CareerForge.html")).href;
 const screenshots=process.env.FORGE_SCREENSHOTS;
 async function shot(page,name){
@@ -42,6 +56,7 @@ async function run(){
     const profile=async()=>{await el("personal").click();await el("profile").waitFor({state:"visible"});};
     const save=async()=>{await el("saveProfile").click();await el("profile").waitFor({state:"hidden"});};
     await page.goto(url);
+    await verifyExtraction(page);
     const initial=await cards.count();
     assert.ok(initial>0);
     await shot(page,"desktop");

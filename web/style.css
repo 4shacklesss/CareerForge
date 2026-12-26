@@ -221,6 +221,8 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .filedrop,.vacant{background:var(--paper);border:1px dashed #bdd0c1}
 .filedrop{display:grid;gap:10px}
 .filedrop button{justify-self:start}
+.readerNotice{margin:14px 0 3px;color:var(--muted);font-size:13px}
+.readerNotice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow-y:auto;font-size:11px}
 .pEntry{border:1px solid var(--line);overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
 #profile .tools{flex-wrap:wrap}
 .pEntry .tools{margin-top:8px}

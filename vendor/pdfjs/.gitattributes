@@ -1,0 +1,3 @@
+# Preserve the verified upstream files byte for byte on all platforms.
+*.mjs -text -diff linguist-vendored=true
+LICENSE -text

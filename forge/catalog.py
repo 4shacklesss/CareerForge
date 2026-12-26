@@ -10,7 +10,7 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import changes, eligibility, technical, watchlist
+from . import changes, eligibility, reader, technical, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -293,6 +293,7 @@ def render(data, target):
     doc = (read("template.html").replace("/*STYLE*/",read("style.css"))
            .replace("/*MATCH*/",read("match.js").replace("/*VOCAB*/{}",vocabulary))
            .replace("/*LOGIC*/",read("model.js")).replace("/*PROFILE*/",read("profile.js"))
+           .replace("/*READER*/",read("reader.js").replace("/*PDFJS*/null",reader.bundle()))
            .replace("/*EDITOR*/",read("editor.js")).replace("/*VIEW*/",read("app.js"))
            .replace("<!--CATALOG-->",encoded))
     tmp = target.with_suffix(".html.tmp")

@@ -2,6 +2,9 @@
 function profileEditor({$,el,btn,toast,today,download,refresh}){
   const tabs=["Basic","Files","Entries","Transfer"];
   const panel=$("profile");
+  $("readerTitle").textContent=ResumeReader.version?
+    "本地读取与许可说明 · PDF.js "+ResumeReader.version:"本地读取说明 · PDF 模块暂不可用";
+  $("readerLicense").textContent=ResumeReader.license?"Copyright Mozilla Foundation\n"+ResumeReader.license:"";
   let profile=Portfolio.empty(),draft,revision=0,store,dirty=false,busy=false,unavailable=false;
   const status=(message,bad=false)=>{
     $("pstatus").textContent=message;

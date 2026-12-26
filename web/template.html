@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
 <title>CareerForge · 求职工作台</title>
 <style>/*STYLE*/</style>
 </head>
@@ -73,6 +73,10 @@
         <button id="addResume">＋ 加入简历列表</button>
       </div>
       <div id="resumeRows"></div>
+      <details class="readerNotice"><summary id="readerTitle">本地读取与许可说明</summary>
+        <p>识别只在此页进行。PDF 限 12 页，扫描件、加密文件和部分字体可能无法读取。DOCX 仅读取正文，跳过页眉、批注、修订中删除的文字等。请对照原件核实多栏顺序和遗漏。仅打开你信任的文件。</p>
+        <pre id="readerLicense"></pre>
+      </details>
     </section>
     <section id="pEntries" hidden>
       <div class="line"><h3>个人经历</h3><button id="newEntry">＋ 添加经历</button></div>
@@ -115,6 +119,7 @@
 <script>/*MATCH*/</script>
 <script>/*LOGIC*/</script>
 <script>/*PROFILE*/</script>
+<script>/*READER*/</script>
 <script>/*EDITOR*/</script>
 <script>/*VIEW*/</script>
 </body>

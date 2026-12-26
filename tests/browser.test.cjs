@@ -239,6 +239,32 @@ test("history merge keeps the latest view, rejects malformed keys and timestamps
 });
 
 const Portfolio=require("../web/profile.js");
+const Reader=require("../web/reader.js");
+const Documents=require("./documents.cjs");
+test("DOCX reads an exact bounded main part, checking CRC and rejecting duplicate or encrypted data",async()=>{
+  const bytes=await Reader.documentBytes(Documents.docx(undefined,{compress:false}));
+  assert.equal(Buffer.from(bytes).toString(),Documents.sample);
+  let supportsRaw=true;
+  try{new DecompressionStream("deflate-raw");}catch{supportsRaw=false;}
+  if(supportsRaw){
+    const inflated=await Reader.documentBytes(Documents.docx());
+    assert.deepEqual(Buffer.from(inflated),Buffer.from(bytes));
+  }
+  const bad=Documents.docx(undefined,{compress:false});
+  bad[50]^=4;
+  const broken=Documents.docx();
+  broken.writeUInt32LE(0xfffffffe,broken.length-6);
+  for(const b of [bad,broken,broken.subarray(0,12),Documents.docx("abc",{name:"../word/document.xml"}),
+    Documents.docx("a".repeat(3000000)),Documents.docx("a".repeat(3000000),{size:20}),
+    Documents.docx("abc",{repeat:true}),Documents.docx("abc",{flags:1})]){
+    await assert.rejects(Reader.documentBytes(b));
+  }
+});
+test("reader rejects blanks, strips controls and caps total text",()=>{
+  assert.equal(Reader.normalize("中文\u202d ＪＳ\n \nTypeScript\n"),"中文 JS\nTypeScript");
+  assert.throws(()=>Reader.normalize("\n • －－\n"),/没有读到/);
+  assert.throws(()=>Reader.normalize("a".repeat(80001)),/过长/);
+});
 const Matching=require("../web/match.js");
 const sampleJD=(patch={})=>({...jobs[0],skills:["Python","Java","PostgreSQL","React","Git"],
   technical:[
