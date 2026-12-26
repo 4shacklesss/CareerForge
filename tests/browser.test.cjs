@@ -12,6 +12,42 @@ const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("degree evidence is searchable without removing saved, ambiguous or unclassified jobs",()=>{
+  const source=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
+  const role=(n,status,patch={})=>({...source,key:"demo:"+n,id:n,board:"demo",
+    degree:status?{status,evidence:[]}:undefined,...patch});
+  const bachelor=role(1,"bachelor"),advanced=role(2,"advanced",{higher:true});
+  const uncertain=role(3,"conflict"),possible=role(4,"preferred"),neutral=role(5);
+  const rows=[bachelor,advanced,uncertain,possible,neutral,role(6,"bachelor",{changed:true})];
+  const find=(conditionMode,extra={},state=blank)=>Forge.filter(rows,state,{...opt,conditionMode,...extra});
+  assert.deepEqual(find("bachelor"),[bachelor]);
+  assert.deepEqual(new Set(find("education")),new Set([bachelor,uncertain,possible]));
+  assert.ok(find("education",{more:true}).includes(advanced));
+  assert.ok(find("").includes(neutral));
+  assert.equal(Forge.fit(uncertain,"year")[1],"学历条件待核");
+  assert.deepEqual(Forge.focus([uncertain],blank,{events:{new:[uncertain.key]}}),[]);
+  const saved=Forge.update(blank,advanced.key,{status:"saved",note:"keep"},today);
+  assert.deepEqual(find("",{tab:"saved"},saved),[advanced]);
+  assert.equal(Forge.info(saved,advanced.key).note,"keep");
+});
+test("placement month boundaries and conflicting variants never imply a deadline or a withdrawal",()=>{
+  const source=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
+  const row=(id,patch)=>({...source,id,key:"demo:"+id,conditions:[{type:"schedule",...patch}]});
+  const old=row(1,{startMonth:"2026-10"}),alternate=row(2,{issue:"different"}),check=row(3,{issue:"review"});
+  const current=row(4,{startMonth:"2026-11"}),other=row(5,{quote:"No year stated"});
+  const now=new Date(2026,10,1).getTime(),list=[old,alternate,check,current,other];
+  assert.equal(Forge.scheduleStatus(old,now-1),"");
+  assert.equal(Forge.scheduleStatus(old,now),"past");
+  assert.equal(Forge.scheduleStatus({...old,missing:"2026-10-01"},now),"");
+  assert.equal(Forge.scheduleStatus({...old,conditions:[...old.conditions,...current.conditions]},now),"");
+  const filter=mode=>Forge.filter(list,blank,{...opt,conditionMode:mode},undefined,now);
+  assert.deepEqual(new Set(filter("scheduleReview")),new Set([old,alternate,check]));
+  assert.equal(filter("schedule").length,list.length);
+  assert.equal(filter("").length,list.length);
+  assert.equal(Forge.deadline(old,now),null);
+  assert.deepEqual(Forge.focus(list,blank,{events:{new:[old.key]}},{},now),[]);
+});
+
 test("board history never merges employer names, copies personal notes or changes another record",()=>{
   let state=Forge.blank();
   for(const [key,status] of [["demo:1","saved"],["demo:2","applied"],["demo:3","saved"],
@@ -246,6 +282,23 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("two internship periods and both sides of a degree preference are shown as literal evidence",()=>{
+  const first=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
+  const quote="Bachelor’s degree in computing.";
+  const role={...first,quote,reviewed:null,degree:{status:"bachelor",evidence:[
+    {kind:"bachelor",source:"description",quote},{kind:"preferred",source:"description",quote:"We prefer a graduate degree."}]},
+    conditions:["May 17 - August 6","May 24 - August 13"].map(quote=>({type:"schedule",quote,issue:"different"}))};
+  const ui=mount(new Map(),false,{jobs:[role],boards:{[role.board]:role.company},syncs:{}});
+  ui.conditionMode.value="bachelor";ui.conditionMode.oninput();
+  const proof=ui.detail.all().filter(el=>el.className?.includes("studyProof"));
+  assert.equal(proof.length,2);
+  assert.ok(proof.every(el=>el.open));
+  const notes=ui.detail.all().filter(el=>el.tag==="blockquote").map(el=>el.textContent);
+  assert.equal(notes.filter(q=>q===quote).length,1);
+  assert.ok(notes.includes("We prefer a graduate degree."));
+  assert.ok(notes.includes("May 17 - August 6")&&notes.includes("May 24 - August 13"));
+  assert.ok(ui.list.all().some(el=>el.textContent==="实习日期有不同版本"));
+});
 test("preview, per-record choice, pagination, separate export and undo use the original state",async()=>{
   let previous=Forge.blank(),incoming=Forge.blank();
   for(let i=1;i<=12;i++){

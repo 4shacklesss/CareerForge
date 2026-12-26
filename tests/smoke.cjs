@@ -121,6 +121,64 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyEducation(browser){
+  const context=await browser.newContext({viewport:{width:1280,height:940}});
+  const outbound=[],failures=[];
+  try{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>failures.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.goto(url);
+    const el=id=>page.locator("#"+id);
+    const jobs=JSON.parse(await el("feed").textContent()).jobs;
+    const active=jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.paused&&!j.changed);
+    const undergrad=active.filter(j=>j.degree?.status==="bachelor");
+    const combined=undergrad.find(j=>j.degree.evidence.some(p=>p.kind==="preferred"));
+    const advanced=jobs.find(j=>j.higher&&j.degree?.evidence.some(p=>p.kind==="required"));
+    const differing=active.find(j=>j.conditions?.some(r=>r.issue==="different"));
+    const cards=el("list").locator(".card");
+    await el("filtersToggle").click();
+    await el("conditionMode").selectOption("bachelor");
+    assert.ok(undergrad.length>0);
+    assert.equal(await cards.count(),undergrad.length);
+    if(combined){
+      await el("search").fill(String(combined.id));
+      const proof=el("detail").locator(".studyProof:not(.scheduleProof)");
+      assert.equal(await proof.getAttribute("open"),"");
+      const quotes=await proof.locator("blockquote").allTextContents();
+      assert.ok(combined.degree.evidence.every(row=>quotes.includes(row.quote)));
+      await proof.scrollIntoViewIfNeeded();
+      await shot(page,"degree");
+    }
+    await el("conditionMode").selectOption("");
+    if(advanced){
+      await el("search").fill(String(advanced.id));
+      assert.equal(await cards.count(),0);
+      await el("more").check();
+      assert.equal(await cards.count(),1);
+      assert.ok((await el("detail").innerText()).includes(advanced.degree.evidence.find(r=>r.kind==="required").quote));
+      await el("more").uncheck();
+    }
+    if(differing){
+      await el("search").fill(String(differing.id));
+      await el("conditionMode").selectOption("scheduleReview");
+      assert.equal(await cards.count(),1);
+      const proof=el("detail").locator(".scheduleProof");
+      assert.equal(await proof.getAttribute("open"),"");
+      assert.ok(await proof.locator("blockquote").count()>=2);
+      for(const width of [390,320]){
+        await page.setViewportSize({width,height:844});
+        await proof.scrollIntoViewIfNeeded();
+        await layout(page,width);
+        if(width===390)await shot(page,"schedule-mobile");
+      }
+    }
+    assert.deepEqual(failures,[]);
+    assert.deepEqual(outbound,[]);
+    console.log(JSON.stringify({bachelor:undergrad.length,preference:!!combined,advanced:!!advanced,twoDates:!!differing}));
+  }finally{await context.close();}
+}
 async function verifySnapshotClock(browser){
   const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:390,height:844}});
   const failures=[],outbound=[];
@@ -481,6 +539,7 @@ async function run(){
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
+    await verifyEducation(browser);
     await verifySnapshotClock(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);

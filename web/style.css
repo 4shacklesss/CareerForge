@@ -311,6 +311,12 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .payRow span{color:var(--muted);font-size:13px}
 .conditionLabel{display:block;margin-top:16px}
 .conditionLabel+blockquote{margin-top:5px}
+.studyProof{margin-top:12px;border-radius:10px;padding:11px 13px;background:#f3f7f1;font-size:14px;color:#285345}
+.studyProof.caution{background:#fff5df;color:#75470c}
+.studyProof summary{cursor:pointer;font-weight:600;line-height:1.55}
+.studyProof p,.studyProof small{display:block;margin-top:8px;line-height:1.55}
+.studyProof blockquote{font-size:13px;margin:7px 0 9px;background:white;overflow-wrap:anywhere}
+.studyProof.caution blockquote{border-color:#d4aa68}
 .officeProof{font-size:13px;color:var(--green);margin-top:7px}
 .officeProof summary{cursor:pointer}
 .officeProof small{display:block;margin-top:5px}

@@ -11,6 +11,7 @@
   const officeNames={remote:"远程",hybrid:"混合办公",onsite:"现场办公",attendance:"有出勤要求",conflict:"办公方式有冲突"};
   const conditionNames={experience:"经验条件",schedule:"实习时间",education:"学历与在读要求",
     authorization:"工作许可原文",clearance:"安全许可条款"};
+  const scheduleNotes={different:"实习日期有不同版本",review:"实习日期待核",past:"原文开始月份已过"};
   let state=Forge.blank(), selected="", timer, writable=true, lastSaved=null;
   const date=d=>d ? (d.length===10 ? d : new Date(d).toLocaleDateString("sv-SE")) : "未更新";
   const today=()=>date(new Date().toISOString());
@@ -405,6 +406,10 @@
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
       const factsForRow=terms(j);
+      const timing=scheduleNotes[Forge.scheduleStatus(j,now)];
+      if(timing)factsForRow.unshift([timing,true]);
+      if(j.degree?.status==="preferred")factsForRow.push(["招聘方偏好硕博",true]);
+      else if(j.degree?.status==="conflict")factsForRow.push(["学历表述有不同说法",true]);
       const due=Forge.deadline(j,now);
       if(due)factsForRow.unshift([due.label,!!due.soon||["review","elapsed"].includes(due.status)]);
       if(j.conditions?.some(row=>row.type==="clearance"))factsForRow.push(["提及安全许可",true]);
@@ -573,6 +578,44 @@
       box.append(el("small","conditionLabel",conditionNames[item.type]),el("blockquote","",item.quote));
     }
   }
+  function showEducation(box,j){
+    const degree=j.degree;
+    const study=(j.conditions||[]).filter(item=>item.type==="education");
+    if(!degree&&!study.length)return;
+    const notes=degree?.evidence||[];
+    const preferred=notes.some(item=>item.kind==="preferred");
+    const titles={
+      bachelor:preferred?"列出本科，另有硕博偏好":"原文提及本科或大学年级",
+      advanced:notes.some(item=>item.kind==="required")?"必需条件写有硕博在读要求":"面向研究生的岗位",
+      preferred:"招聘方偏好硕博，需核实本科能否申请",
+      conflict:"学历条件有不同说法",review:"学历要求待核"
+    };
+    const labels={bachelor:"提及本科或大学年级",track:"研究生方向",required:"必需条件",
+      preferred:"招聘方偏好",review:"需核实"};
+    const caution=degree&&degree.status!=="bachelor";
+    const block=el("details","studyProof"+(caution?" caution":""));
+    block.open=!!caution||["education","bachelor"].includes(f.conditionMode);
+    block.append(el("summary","",titles[degree?.status]||"在读与学历条件"));
+    for(const item of notes){
+      block.append(el("small","conditionLabel",(item.source==="title"?"岗位标题":"职位原文")+" · "+labels[item.kind]),
+        el("blockquote","",item.quote));
+    }
+    showConditions(block,study.filter(item=>!notes.some(n=>n.quote.includes(item.quote))));
+    block.append(el("small","","最近见到 "+date(j.last)+"。请同时核对在读状态、专业和毕业时间。"));
+    box.append(block);
+  }
+  function showSchedule(box,j){
+    const rows=(j.conditions||[]).filter(item=>item.type==="schedule");
+    if(!rows.length)return;
+    const note=scheduleNotes[Forge.scheduleStatus(j)];
+    const block=el("details","studyProof scheduleProof"+(note?" caution":""));
+    block.open=!!note||f.conditionMode==="schedule";
+    block.append(el("summary","",note||"实习时间与时长"));
+    if(note)block.append(el("p","","请向招聘方核实适用的批次和申请截止时间。"));
+    for(const row of rows)block.append(el("blockquote","",row.quote));
+    block.append(el("small","","职位原文 · 最近见到 "+date(j.last)+"。未注明的年份不作推断。"));
+    box.append(block);
+  }
   function showDeadline(panel,j){
     const due=Forge.deadline(j);
     if(!due)return;
@@ -711,9 +754,14 @@
     };
     refreshProfile();
     if(j.roleQuote)evidence.append(el("small","","软件开发职责依据"),el("blockquote","",j.roleQuote));
-    for(const q of [j.dateQuote,j.experienceQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
+    const quoted=[...(j.degree?.evidence||[]),...(j.conditions||[])];
+    for(const q of [j.dateQuote,j.experienceQuote,j.quote]){
+      if(q&&(q!==j.quote||j.reviewed||!quoted.some(item=>item.quote.includes(q))))evidence.append(el("blockquote","",q));
+    }
+    showEducation(evidence,j);
+    showSchedule(evidence,j);
     const permission=row=>["authorization","clearance"].includes(row.type);
-    showConditions(evidence,(j.conditions||[]).filter(item=>!permission(item)));
+    showConditions(evidence,(j.conditions||[]).filter(item=>!permission(item)&&!["schedule","education"].includes(item.type)));
     panel.append(evidence,skills);
     const visa=el("section","section");
     visa.append(el("h3","","工作许可与签证担保"));

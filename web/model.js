@@ -43,6 +43,7 @@ const Forge = (() => {
     if (j.changed) return [4,"原文有变"];
     if (j.limit) return [5,j.limit];
     if (j.higher) return [5,"研究生岗位"];
+    if (j.degree?.status==="conflict") return [3,"学历条件待核"];
     if (j.window === "year") return [0,"面向 2027 届"];
     if (j.window === "recent") return [0,"在读或近期毕业"];
     if (j.window === "student") return [1,"需核对在读时间"];
@@ -114,6 +115,15 @@ const Forge = (() => {
     if(diff||weight(a)!==0)return diff;
     return a.day.localeCompare(b.day)||(a.instant??0)-(b.instant??0);
   }
+  function scheduleStatus(job,now=Date.now()){
+    if(job.changed||job.missing||job.withdrawn||job.paused)return "";
+    const rows=(job.conditions||[]).filter(row=>row.type==="schedule");
+    if(rows.some(row=>row.issue==="different"))return "different";
+    if(rows.some(row=>row.issue==="review"))return "review";
+    const starts=rows.map(row=>row.startMonth).filter(month=>/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month));
+    const month=calendar(new Date(now)).slice(0,7);
+    return starts.length&&starts.every(m=>m<month)?"past":"";
+  }
   function meetsConditions(j,f,now){
     if(!f.workMode&&!f.payMode&&!f.conditionMode&&!f.closingMode)return true;
     if(j.changed||j.missing||j.paused||j.withdrawn)return false;
@@ -130,6 +140,9 @@ const Forge = (() => {
       else if(!pay.some(p=>!p.issue&&p.unit===f.payMode))return false;
     }
     if(f.conditionMode==="graduation")return !!j.dateQuote&&!j.dateConflict;
+    if(f.conditionMode==="bachelor")return j.degree?.status==="bachelor";
+    if(f.conditionMode==="education"&&j.degree)return true;
+    if(f.conditionMode==="scheduleReview")return !!scheduleStatus(j,now);
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
     if(f.conditionMode==="submission")return !!j.submission?.length;
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
@@ -225,7 +238,7 @@ const Forge = (() => {
       const status=info(state,job.key).status;
       if(!["new","saved"].includes(status)||job.paused||syncs[job.board]?.error||report?.drops?.[job.board])continue;
       const [rank,reason]=fit(job,state.grad);
-      if(rank>=4)continue;
+      if(rank>=4||job.degree?.status==="conflict"||scheduleStatus(job,now)==="past")continue;
       const due=deadline(job,now);
       if(due?.status==="elapsed")continue;
       const saved=status==="saved";
@@ -251,6 +264,6 @@ const Forge = (() => {
     }
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp};
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus};
 })();
 if (typeof module!=="undefined") module.exports=Forge;
