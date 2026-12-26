@@ -121,6 +121,49 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyConditions(page){
+  const el=id=>page.locator("#"+id),cards=page.locator("#list .card");
+  const initial=await cards.count();
+  await el("order").selectOption("company");
+  const names=await cards.locator(".company strong").allTextContents();
+  const companies=new Set(names).size;
+  assert.equal(new Set(names.slice(0,companies)).size,companies);
+  assert.equal(names.length,initial);
+  await el("filtersToggle").click();
+  await el("workMode").selectOption("conflict");
+  assert.ok(await cards.count()>0);
+  const terms=el("detail").locator(".jobTerms");
+  await terms.locator("summary").click();
+  assert.match(await terms.innerText(),/请向招聘方确认/);
+  assert.ok(await terms.locator("blockquote").count()>=2);
+  await shot(page,"workplace");
+  await el("resetConditions").click();
+  await el("payMode").selectOption("hour");
+  const hourly=await cards.count();
+  assert.ok(hourly>0&&hourly<initial);
+  await el("workMode").selectOption("hybrid");
+  assert.ok(await cards.count()>0&&await cards.count()<=hourly);
+  await terms.locator("summary").click();
+  assert.match(await terms.innerText(),/小时/);
+  for(const width of [1280,1121,960,851,768,580,390,320]){
+    await page.setViewportSize({width,height:855});
+    await layout(page,width);
+    if(width===390){
+      await el("filtersPanel").scrollIntoViewIfNeeded();
+      await shot(page,"workplace-mobile");
+    }
+  }
+  await page.setViewportSize({width:1440,height:960});
+  await el("resetConditions").click();
+  assert.equal(await cards.count(),initial);
+  await el("conditionMode").selectOption("clearance");
+  assert.match(await el("detail").innerText(),/security clearance/i);
+  await el("resetConditions").click();
+  await el("filtersToggle").click();
+  await el("order").selectOption("fit");
+  return {companies,hourly};
+}
+
 async function layout(page,width){
   const info=await page.evaluate(()=>({
     body:document.body.scrollWidth,viewport:innerWidth,
@@ -156,6 +199,7 @@ async function run(){
     assert.ok(initial>0);
     await shot(page,"desktop");
     await layout(page,1440);
+    console.log(JSON.stringify(await verifyConditions(page)));
     await el("healthButton").click();
     assert.match(await el("healthSummary").innerText(),/已检查 \d+ \/ \d+ 个招聘板/);
     await el("closeHealth").click();

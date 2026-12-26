@@ -12,6 +12,38 @@ const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("company rotation keeps job identities, company ordering and unavailable roles separate",()=>{
+  const make=(company,id,fields={})=>({...jobs[0],key:"example:"+id,company,id,first:today,window:"year",
+    higher:false,limit:"",changed:false,missing:null,...fields});
+  const input=[make("A",1),make("a",2),make("B",3),make("A",4),make("C",5,{window:"unknown"}),
+    make("D",6,{missing:today}),make("E",7,{limit:"限制"}),make("B",8),make("F",9,{changed:true})];
+  const options={...opt,order:"company",more:true};
+  assert.deepEqual(Forge.filter(input,blank,options).map(j=>j.id),[1,3,5,2,8,4,9,7,6]);
+  const state=Forge.update(blank,input[0].key,{status:"saved"},today);
+  assert.deepEqual(Forge.filter(input,state,options).map(j=>j.id),[2,3,5,4,8,9,7,6]);
+  assert.equal(Forge.filter(input,state,{...options,tab:"saved"})[0].id,1);
+  assert.deepEqual(input.map(j=>j.id),[1,2,3,4,5,6,7,8,9]);
+});
+
+test("pay, office and requirement filters do not promote ambiguous or stale evidence",()=>{
+  const hourly={unit:"hour",low:"44",high:"55"},monthly={unit:"month",low:"8000",high:"8000"};
+  const row={...jobs[0],higher:false,missing:null,changed:false,pay:[hourly,monthly],workplace:{mode:"hybrid"},
+    conditions:[{type:"clearance"}],dateQuote:"Graduating in 2027"};
+  const conflict={...row,workplace:{mode:"conflict"},pay:[{issue:"malformed"}]};
+  const unknown={...row,workplace:null,pay:[],conditions:[],dateQuote:""};
+  const per={...row,pay:[{unit:"unknown",low:"120,000",high:"120,000"}]};
+  const rows=[row,conflict,unknown,per,...["changed","missing","paused","withdrawn"].map(k=>({...row,[k]:true}))];
+  const find=f=>Forge.filter(rows,blank,{...opt,more:true,...f});
+  assert.deepEqual(find({workMode:"remote"}),[]);
+  assert.deepEqual(find({workMode:"conflict",payMode:"review"}),[conflict]);
+  assert.deepEqual(find({workMode:"hybrid",payMode:"hour",conditionMode:"clearance"}),[row]);
+  assert.deepEqual(find({payMode:"month",conditionMode:"graduation"}),[row]);
+  assert.deepEqual(find({payMode:"unknown",workMode:"unknown"}),[unknown]);
+  assert.deepEqual(find({payMode:"stated"}),[row,per]);
+  assert.deepEqual(find({payMode:"year"}),[]);
+  assert.deepEqual(find({payMode:"review"}),[conflict,per]);
+});
+
 test("default US student view includes both tracks, research-only roles are opt-in",()=>{
   assert.equal(matches().length,17);
   assert.equal(matches({more:true}).length,20);
@@ -115,6 +147,26 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("packaged page: pay periods, exceptions and office warnings remain readable as text",()=>{
+  const data=JSON.parse(mount(new Map()).feed.textContent);
+  const quote="Active US security clearance is beneficial but not required.";
+  const original="Hourly rate for NY roles $44 to $55 per hour.";
+  const proof="This position is remote.";
+  const row={...Forge.filter(data.jobs,blank,opt)[0],
+    workplace:{mode:"conflict",evidence:[{source:"description",quote:proof,mode:"remote"},
+      {source:"tag",quote:"#LI-HYBRID",mode:"hybrid"}]},
+    pay:[{unit:"hour",low:"44",high:"55",quote:original,market:"NY"},{issue:"需核对",quote:"Salary $12,0000"}],
+    conditions:[{type:"clearance",quote}]};
+  const ui=mount(new Map(),false,{...data,jobs:[row]});
+  const content=ui.detail.all().map(x=>x.textContent);
+  for(const text of [quote,original,proof,"#LI-HYBRID","$44 – $55 / 小时","需核对","办公方式有冲突"])
+    assert.ok(content.includes(text),text);
+  ui.workMode.value="remote";ui.workMode.oninput();
+  assert.equal(ui.detail.hidden,true);
+  ui.resetConditions.click();
+  assert.equal(ui.detail.hidden,false);
+  assert.equal(ui.workMode.value,"");
+});
 test("packaged page: save, reload, apply manually, add note and restore into fresh browser",async()=>{
   const storage=new Map();
   let page=mount(storage);

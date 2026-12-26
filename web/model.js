@@ -34,6 +34,34 @@ const Forge = (() => {
     if (grad === "year") return [2,"需核对毕业季"];
     return valid.includes(grad) ? [0,"毕业窗口符合"] : [5,"毕业时间不符"];
   }
+  function roundRobin(rows,grad){
+    // Work from the already ordered list. Every company gets a first appearance
+    // before its second, while known conflicts and old records stay at the end.
+    const seen=new Map(),rounds=[],rest=[];
+    for(const job of rows){
+      if(fit(job,grad)[0]>=4){rest.push(job);continue;}
+      const name=(job.company||job.board).trim().toLowerCase();
+      const count=seen.get(name)||0;
+      (rounds[count]??=[]).push(job);
+      seen.set(name,count+1);
+    }
+    return rounds.flat().concat(rest);
+  }
+  function meetsConditions(j,f){
+    if(!f.workMode&&!f.payMode&&!f.conditionMode)return true;
+    if(j.changed||j.missing||j.paused||j.withdrawn)return false;
+    if(f.workMode&&(j.workplace?.mode||"unknown")!==f.workMode)return false;
+    const pay=j.pay||[];
+    if(f.payMode){
+      if(f.payMode==="stated"){if(!pay.some(p=>p.low&&!p.issue))return false;}
+      else if(f.payMode==="review"){if(!pay.some(p=>p.issue||p.unit==="unknown"))return false;}
+      else if(f.payMode==="unknown"){if(pay.length)return false;}
+      else if(!pay.some(p=>!p.issue&&p.unit===f.payMode))return false;
+    }
+    if(f.conditionMode==="graduation")return !!j.dateQuote&&!j.dateConflict;
+    if(f.conditionMode==="authorization"&&j.authQuote)return true;
+    return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
+  }
   function filter(jobs, state, f, match=()=>({rank:4,entries:[],overlap:[]})) {
     const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
@@ -44,6 +72,7 @@ const Forge = (() => {
       if (f.kind && j.kind!==f.kind) return false;
       if (f.area && !j.areas.includes(f.area)) return false;
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
+      if (!meetsConditions(j,f)) return false;
       if (f.matchMode==="entry" && !match(j).entries.length) return false;
       if (f.matchMode==="skills" && !match(j).overlap.length) return false;
       if (f.matchMode==="resume" && !match(j).versions?.length) return false;
@@ -56,7 +85,7 @@ const Forge = (() => {
                matcher.terms(j.title).includes(name)||j.company.toLowerCase()===t;
       });
     });
-    return matches.sort((a,b) => {
+    matches.sort((a,b) => {
       const left=fit(a,state.grad)[0],right=fit(b,state.grad)[0],diff=left-right;
       const recent = b.first.localeCompare(a.first);
       if (f.order==="time") return recent || diff;
@@ -67,6 +96,7 @@ const Forge = (() => {
       }
       return diff || recent;
     });
+    return f.order==="company"?roundRobin(matches,state.grad):matches;
   }
   function update(s,key,patch,today) {
     const row = {...info(s,key),...patch};

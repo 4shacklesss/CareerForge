@@ -7,6 +7,10 @@
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
   const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
   const f={tab:"new",kind:"",area:"",search:"",order:"fit",sponsor:false,more:false};
+  const extraFilters=["workMode","payMode","conditionMode"];
+  const officeNames={remote:"远程",hybrid:"混合办公",onsite:"现场办公",attendance:"有出勤要求",conflict:"办公方式有冲突"};
+  const conditionNames={experience:"经验条件",schedule:"实习时间",education:"学历与在读要求",
+    authorization:"工作许可原文",clearance:"安全许可条款"};
   let state=Forge.blank(), selected="", timer, writable=true, lastSaved=null;
   const date=d=>d ? (d.length===10 ? d : new Date(d).toLocaleDateString("sv-SE")) : "未更新";
   const today=()=>date(new Date().toISOString());
@@ -233,7 +237,11 @@
   };
   $("backHistory").onclick=()=>$("history").close();
   $("remember").onchange=()=>persist({...state,remember:$("remember").checked});
+  function resetConditions(){
+    for(const id of extraFilters)f[id]=$(id).value="";
+  }
   function clearFilters(){
+    resetConditions();
     segment=""; f.keys=null; f.platform=$("platform").value="";
     f.matchMode=$("matchMode").value="";
     f.kind=""; f.search=$("search").value=""; f.area=$("area").value="";
@@ -259,13 +267,17 @@
   }
   function draw(){
     drawNav(); drawReport();
+    const n=extraFilters.filter(id=>f[id]).length;
+    $("filtersToggle").textContent="更多筛选"+(n?" · "+n:"");
+    $("filtersToggle").setAttribute("data-active",String(!!n));
     $("grad").value=state.grad;
     $("extras").hidden=f.tab!=="new"||!!segment;
     const filtered=Forge.filter(jobs,state,f,compare);
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
     const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
-    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="evidence"?
+    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="company"?
+      new Set(filtered.map(j=>j.company.toLowerCase().trim())).size+" 家公司":f.order==="evidence"?
       basis.active?filtered.filter(j=>compare(j).entries.length).length+" 个有经历依据":"请先填写技能或经历":
       count+" 个已核对原文");
     $("list").replaceChildren();
@@ -290,6 +302,14 @@
       if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
+      const factsForRow=terms(j);
+      if(j.conditions?.some(row=>row.type==="clearance"))factsForRow.push(["提及安全许可",true]);
+      else if(j.authQuote||j.conditions?.some(row=>row.type==="authorization"))factsForRow.push(["提及工作许可",false]);
+      if(!j.missing&&!j.paused&&!j.changed&&factsForRow.length){
+        const facts=el("span","cardFacts");
+        for(const [text,flag] of factsForRow)facts.append(el("span",flag?"verifyFact":"",text));
+        b.append(facts);
+      }
       const relation=el("span","cardMatch");
       cardEvidence.set(j,relation);
       noteMatch(relation,j);
@@ -397,6 +417,57 @@
       box.append(details);
     }else box.append(el("small","","仅有技术标签，具体要求请打开官网核对。"));
   }
+  function wage(row){
+    if(row.issue)return "薪资数字待核";
+    const amount="$"+row.low+(row.high===row.low?"":" – $"+row.high);
+    const suffix={hour:" / 小时",month:" / 月",year:" / 年",unknown:" · 周期待核"};
+    return amount+suffix[row.unit]+(row.prorated?" · 按时长折算":"");
+  }
+  function terms(j){
+    const list=[],office=j.workplace,pay=j.pay||[];
+    if(office){
+      const tag=office.evidence.every(x=>x.source==="tag");
+      list.push([officeNames[office.mode]+(tag?"（标签）":""),office.mode==="conflict"]);
+    }
+    if(pay.length===1){
+      const row=pay[0],scope=row.degree?row.degree+" · ":row.market?"限地区 · ":"";
+      list.push([scope+wage(row),!!row.issue||row.unit==="unknown"]);
+    }else if(pay.length>1){
+      const issue=pay.some(row=>row.issue);
+      list.push([pay.length+" 档薪资"+(issue?" · 数字待核":""),issue]);
+    }
+    return list;
+  }
+  function showTerms(panel,j){
+    const facts=terms(j);
+    if(!facts.length)return;
+    const section=el("details","jobTerms"),summary=el("summary");
+    for(const [text,flag] of facts)summary.append(el("span",flag?"verifyFact":"",text));
+    summary.append(el("small","","核对原文"));
+    section.append(summary);
+    const sources={tag:"招聘标签",description:"岗位描述",location:"工作地点"};
+    if(j.workplace?.mode==="conflict")section.append(el("p","verifyFact","招聘信息有不同说法，请向招聘方确认出勤安排。"));
+    for(const piece of j.workplace?.evidence||[]){
+      section.append(el("small","",sources[piece.source]+" · "+officeNames[piece.mode]),el("blockquote","",piece.quote));
+    }
+    for(const row of j.pay||[]){
+      const scope=[row.market,row.degree].filter(Boolean);
+      const entry=el("div","payRow");
+      entry.append(el("strong",row.issue?"verifyFact":"",row.issue||wage(row)));
+      if(scope.length)entry.append(el("span","",scope.join(" · ")));
+      section.append(entry);
+      if(row.lead)section.append(el("blockquote","",row.lead));
+      section.append(el("blockquote","",row.quote));
+    }
+    section.append(el("small","","招聘原文摘录 · 最近见到 "+date(j.last)+
+      (j.pay?.length?"。金额按原文列出，未换算周期或实习总额。":"")));
+    panel.append(section);
+  }
+  function showConditions(box,items){
+    for(const item of items){
+      box.append(el("small","conditionLabel",conditionNames[item.type]),el("blockquote","",item.quote));
+    }
+  }
   function detail(j){
     const panel=$("detail");
     refreshProfile=()=>{};
@@ -435,6 +506,7 @@
       }));
     }
     panel.append(action);
+    showTerms(panel,j);
     if(j.related?.length){
       const links=el("div","related");
       links.append(el("span","","同公司同名同地点，请核对编号"));
@@ -460,6 +532,8 @@
     refreshProfile();
     if(j.roleQuote)evidence.append(el("small","","软件开发职责依据"),el("blockquote","",j.roleQuote));
     for(const q of [j.dateQuote,j.experienceQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
+    const permission=row=>["authorization","clearance"].includes(row.type);
+    showConditions(evidence,(j.conditions||[]).filter(item=>!permission(item)));
     panel.append(evidence,skills);
     const visa=el("section","section");
     visa.append(el("h3","","工作许可与签证担保"));
@@ -468,8 +542,11 @@
       j.noSponsorQuote?"该岗位明确写明不提供签证担保。":
       j.visaQuote?"该岗位明确提及提供签证担保，个人资格仍需另核。":"签证担保情况待核实。没有足够证据判断是否提供。";
     visa.append(el("p","",visaText));
-    for(const q of [j.visaQuote,j.noSponsorQuote,j.visaCaution,j.authQuote,...(j.visaConflict||[])])
+    const rules=(j.conditions||[]).filter(permission);
+    const auth=j.authQuote&&!rules.some(item=>item.quote.includes(j.authQuote))?j.authQuote:"";
+    for(const q of [j.visaQuote,j.noSponsorQuote,j.visaCaution,auth,...(j.visaConflict||[])])
       if(q) visa.append(el("blockquote","",q));
+    showConditions(visa,rules);
     visa.append(el("small","","OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
     panel.append(visa);
     if(row.status!=="applied") panel.append(recordForm);
@@ -575,7 +652,12 @@
   }
   showDirectory();
   $("findSource").oninput=sources;
-  for(const id of ["search","area","order","sponsor","more","platform","matchMode"]){
+  $("filtersToggle").onclick=()=>{
+    $("filtersPanel").hidden=!$("filtersPanel").hidden;
+    $("filtersToggle").setAttribute("aria-expanded",String(!$("filtersPanel").hidden));
+  };
+  $("resetConditions").onclick=()=>{resetConditions();selected="";draw();};
+  for(const id of ["search","area","order","sponsor","more","platform","matchMode",...extraFilters]){
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};

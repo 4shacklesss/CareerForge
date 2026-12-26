@@ -31,12 +31,32 @@
     <select id="area" aria-label="岗位方向"><option value="">全部方向</option><option value="backend">后端</option><option value="full">全栈</option><option value="ai">AI 应用</option><option value="data">数据 / ML</option></select>
     <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
     <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
+    <button id="filtersToggle" aria-controls="filtersPanel" aria-expanded="false">更多筛选</button>
+  </div>
+  <div id="filtersPanel" role="group" aria-label="更多筛选" hidden>
+    <label>办公方式<select id="workMode">
+      <option value="">全部方式</option><option value="remote">提到远程</option><option value="hybrid">混合办公</option>
+      <option value="onsite">现场办公</option><option value="attendance">提到出勤要求</option>
+      <option value="conflict">表述有冲突</option><option value="unknown">方式待核</option>
+    </select></label>
+    <label>薪资信息<select id="payMode">
+      <option value="">不限薪资</option><option value="stated">有薪资数字</option><option value="hour">注明时薪</option>
+      <option value="month">注明月薪</option><option value="year">注明年薪</option>
+      <option value="review">数字或周期待核</option><option value="unknown">未提取到薪资</option>
+    </select></label>
+    <label>原文提到<select id="conditionMode">
+      <option value="">不限条件</option><option value="graduation">毕业时间</option><option value="experience">经验要求</option>
+      <option value="authorization">工作许可</option><option value="clearance">安全许可</option>
+      <option value="schedule">实习时间</option>
+    </select></label>
+    <button id="resetConditions" class="quiet">重置这三项</button>
+    <small>仅按最近可用的岗位原文筛选。标签、例外和适用条件请在详情里核对。</small>
   </div>
   <div class="split">
     <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span>
     <span class="listTools">
       <select id="matchMode" aria-label="按资料筛选"><option value="">不限匹配</option><option value="entry">经历有提及</option><option value="skills">技能有交集</option><option value="resume">简历有提及</option></select>
-      <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="evidence">我的经历优先</option><option value="time">最近发现优先</option></select>
+      <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="company">按公司轮看</option><option value="evidence">我的经历优先</option><option value="time">最近发现优先</option></select>
     </span></div><div id="list"></div>
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份、经验受限及来源暂未列出的记录</label></section>
     <aside id="detail" aria-label="岗位详情"></aside>
