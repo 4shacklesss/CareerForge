@@ -68,7 +68,7 @@ test("corrupt, invalid date and prototype-shaped backups are rejected",()=>{
 });
 
 // Run the shipped scripts, including the real import/export handlers, in a small offline DOM double.
-function mount(storage, denied=false){
+function mount(storage, denied=false, fixture=null){
   class Element {
     constructor(tag){this.tag=tag;this.children=[];this.textContent="";this.attrs={};}
     append(...children){this.children.push(...children);}
@@ -83,6 +83,7 @@ function mount(storage, denied=false){
   const ids=Object.fromEntries([...html.matchAll(/<(\w+)[^>]*?\sid="(\w+)"/g)].map(m=>[m[2],new Element(m[1])]));
   const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
   ids.feed.textContent=scripts.shift();
+  if(fixture)ids.feed.textContent=JSON.stringify(fixture);
   const document={body:new Element("body"),getElementById:id=>ids[id],createElement:tag=>new Element(tag)};
   const localStorage={getItem(k){if(denied)throw Error("blocked");return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}};
   const ctx=vm.createContext({document,localStorage,confirm:()=>true,setTimeout(){},clearTimeout(){},
@@ -122,4 +123,41 @@ test("denied storage and concurrent edit preserve user control",()=>{
   page.btn("detail","加入待投").click();
   assert.equal(page.memory.hidden,false);
   assert.equal(storage.get("careerforge:v1"),"newer");
+});
+
+test("daily dashboard and UUID backups retain the right company and role",()=>{
+  const id="aabbccdd-aaaa-bbbb-cccc-000000000001";
+  const entry={...jobs[0],id,board:"lv-zoox",company:"Zoox",key:"lv-zoox:"+id,
+               url:"https://jobs.lever.co/zoox/"+id,source:"Lever"};
+  const data={boards:{"lv-zoox":"Zoox"},platforms:{"lv-zoox":"Lever"},syncs:{},
+    jobs:[entry,{...jobs[1],source:"Greenhouse"}],
+    reports:[{day:"2026-12-24",success:1,expected:2,seen:12,failed:1,duplicates:1,
+              events:{new:[entry.key],updated:[jobs[1].key]}}]};
+  const store=new Map();
+  let ui=mount(store,false,data);
+  assert.match(ui.syncinfo.textContent,/同步中断/);
+  ui.changes.children[0].click();
+  assert.equal(ui.list.children.length,1);
+  assert.equal(ui.detail.all().find(x=>x.tag==="a").href,entry.url);
+  ui.btn("detail","加入待投").click();
+  ui=mount(store,false,data);
+  ui.btn("nav","待投").click();
+  assert.equal(ui.list.children.length,1);
+  const backup=Forge.read(store.get("careerforge:v1"));
+  assert.equal(backup.records[entry.key].status,"saved");
+  ui.platform.value="Greenhouse";ui.platform.oninput();
+  assert.equal(ui.detail.hidden,true);
+  ui.btn("nav","发现").click();
+  assert.equal(ui.platform.value,"");
+});
+
+test("returning and suspected duplicate filters preserve historical status",()=>{
+  const row={...jobs[0],related:[jobs[1].key],withdrawn:"2026-12-01",missing:"2026-11-30"};
+  const other={...jobs[1],related:[row.key]};
+  const sets=Forge.changes({events:{withdrawn:[row.key]}},[row,other]);
+  assert.deepEqual([...sets.related],[other.key]);
+  assert.deepEqual([...sets.withdrawn],[row.key]);
+  assert.equal(Forge.fit(row,"year")[0],7);
+  assert.equal(Forge.filter([row,other],blank,opt).length,1);
+  assert.equal(Forge.filter([row,other],blank,{...opt,keys:sets.withdrawn})[0].id,row.id);
 });

@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $ = id=>document.getElementById(id);
-  const {jobs,boards,syncs}=JSON.parse($("feed").textContent);
+  const {jobs,boards,syncs,reports=[],platforms={},verified={}}=JSON.parse($("feed").textContent);
   const storageKey="careerforge:v1";
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
   const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
@@ -53,12 +53,76 @@
   }
   function company(j){
     const node=el("span","company");
-    const logo=el("span","monogram "+j.board,letters[j.board]);
+    const logo=el("span","monogram "+j.board,letters[j.board]||j.company.slice(0,2).toUpperCase());
     logo.setAttribute("aria-hidden","true");
     node.append(logo,el("strong","",j.company),el("span","type",kinds[j.kind]));
     return node;
   }
+
+  const labels={new:"新增发现",updated:"内容更新",returned:"重新出现",missing:"暂未列出",withdrawn:"来源下架",baseline:"首次接入",related:"当前疑似重复"};
+  const hints={
+    new:"已有来源中新发现的岗位，发布日期以官网为准。",
+    updated:"岗位标题、地点或描述有变化，打开官网核对最新条件。",
+    returned:"一度从来源消失的岗位再次出现。",
+    missing:"本次完整列表没有该岗位。暂时保留，不据此认定已关闭。",
+    withdrawn:"至少两个不同日期的完整列表都未列出该岗位，可能已下架。",
+    baseline:"公司首次接入时发现的岗位，可能早于这份日报发布。",
+    related:"同公司、同标题、同地点的不同编号，包含可能的重发。请比较原文再决定。"
+  };
+  let daily=reports[0], segment="";
+  const index=new Map(jobs.map(j=>[j.key,j]));
+  function initReport(){
+    if (!daily) return;
+    for(const item of reports){
+      const opt=el("option","",item.day+(item.day===today()?" · 今天":""));
+      opt.value=item.day;
+      $("day").append(opt);
+    }
+    $("day").onchange=()=>{
+      daily=reports.find(item=>item.day===$("day").value)||reports[0];
+      selected=""; clearFilters(); draw();
+    };
+    $("alljobs").onclick=()=>setTab("new");
+  }
+  function drawReport(){
+    $("brief").hidden=f.tab!=="new"||!daily;
+    if($("brief").hidden) return;
+    const groups=Forge.changes(daily,jobs);
+    const previous=daily.day!==today();
+    $("syncinfo").textContent=(daily.end ? "已完成" : "同步中断")+" · 成功 "+daily.success+"/"+daily.expected+
+      " 家 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 家失败":"");
+    $("changes").replaceChildren();
+    for(const [key,label] of Object.entries(labels)){
+      const tile=btn("","metric",()=>{
+        const next=key===segment?"":key;
+        selected=""; clearFilters();
+        segment=next;
+        f.keys=segment?groups[segment]:null;
+        draw();
+      });
+      tile.append(el("span","metriclabel",label),el("strong","",groups[key].size));
+      tile.setAttribute("aria-pressed",String(segment===key));
+      if(!groups[key].size) tile.className+=" zero";
+      if(key==="new") tile.className+=" lead";
+      $("changes").append(tile);
+    }
+    const m=segment ? hints[segment]+" 下方包含已处理及受限岗位，详情显示最新状态。" :
+      "选择上方数字查看记录。首次接入单列，同编号重复返回已合并 "+daily.duplicates+" 条。";
+    $("explain").textContent=(!daily.end?"本轮仅统计已提交的公司，其余来源可能尚无数据。 ":
+      previous?"所选日期的历史记录。 ":"")+m;
+    $("alljobs").textContent=segment?"清除筛选":"全部岗位";
+  }
+  function jump(target){
+    if(!target) return;
+    clearFilters();
+    selected=target.key;
+    f.tab=Forge.info(state,target.key).status;
+    if(target.limit||target.higher||target.missing) f.more=$("more").checked=true;
+    draw();
+    $("list").querySelector?.('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
+  }
   function clearFilters(){
+    segment=""; f.keys=null; f.platform=$("platform").value="";
     f.kind=""; f.search=$("search").value=""; f.area=$("area").value="";
     f.sponsor=$("sponsor").checked=false; f.more=$("more").checked=false;
   }
@@ -69,7 +133,7 @@
     $("nav").replaceChildren();
     $("heading").textContent={new:"岗位发现",saved:"待投清单",applied:"投递记录",later:"暂缓考虑"}[f.tab];
     for(const [key,label] of Object.entries(Forge.tabs)){
-      const count=jobs.filter(j=>Forge.info(state,j.key).status===key && (key!=="new"||f.more||!(j.higher||j.missing))).length;
+      const count=jobs.filter(j=>Forge.info(state,j.key).status===key && (key!=="new"||f.more||!(j.limit||j.higher||j.missing))).length;
       const b=btn(label,"",()=>setTab(key));
       b.append(el("span","count",count));
       b.setAttribute("aria-pressed",String(f.tab===key)); $("nav").append(b);
@@ -81,14 +145,15 @@
     }
   }
   function draw(){
-    drawNav();
+    drawNav(); drawReport();
     $("grad").value=state.grad;
-    $("extras").hidden=f.tab!=="new";
+    $("extras").hidden=f.tab!=="new"||!!segment;
     const filtered=Forge.filter(jobs,state,f);
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
-    $("summary").textContent=filtered.length+" 个岗位 · "+filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing).length+" 个已核对原文";
+    $("summary").textContent=filtered.length+" 个岗位 · "+filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length+" 个已核对原文";
     $("list").replaceChildren();
+    if(!selected||filtered[0]===chosen) $("list").scrollTop=0;
     for(const j of filtered){
       const b=btn("","card",()=>{
         selected=j.key;
@@ -100,6 +165,8 @@
       const head=el("span","line"); head.append(company(j),pill(j));
       const meta=el("span","meta");
       meta.append(el("span","location",j.location));
+      if(segment) meta.append(el("span","status",Forge.tabs[Forge.info(state,j.key).status]));
+      if(j.related?.length) meta.append(el("span","status","可能重复"));
       if(j.visaQuote&&!j.missing) meta.append(el("span","visa","明确担保"));
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
@@ -122,9 +189,11 @@
     const row=Forge.info(state,j.key);
     const top=el("div","line");
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
-               el("span","source",j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"关键词初筛"));
-    panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　#"+j.id));
-    if(j.missing||syncs[j.board]?.error) panel.append(el("p","notice",j.missing?"最近成功获取的列表中未找到该岗位，以下为历史资料。":"该公司最近一次更新失败，正在使用上次快照。"));
+               el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"关键词初筛"));
+    panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
+    if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));
+    if(j.withdrawn) panel.append(el("p","notice","自 "+date(j.missing)+" 起，多次完整同步未列出该岗位。保留历史，是否关闭以公司为准。"));
+    else if(j.missing||syncs[j.board]?.error) panel.append(el("p","notice",j.missing?"最近成功获取的列表中未找到该岗位，以下为历史资料。":"该公司最近一次更新失败，正在使用上次快照。"));
     const action=el("div","actions");
     const a=el("a","primary","查看官网 ↗");
     a.href=j.url; a.target="_blank"; a.rel="noopener noreferrer";
@@ -143,6 +212,15 @@
       }));
     }
     panel.append(action);
+    if(j.related?.length){
+      const links=el("div","related");
+      links.append(el("span","","同公司同名同地点，请核对编号"));
+      for(const k of j.related){
+        const other=index.get(k);
+        if(other)links.append(btn("#"+String(other.id).slice(-10)+" · "+Forge.tabs[Forge.info(state,k).status],"",()=>jump(other)));
+      }
+      panel.append(links);
+    }
     if(row.status==="applied") panel.append(form(j,row));
     const evidence=el("section","section");
     const label=el("div","line");label.append(el("h3","","岗位与毕业要求"),pill(j));
@@ -161,7 +239,7 @@
     visa.append(el("small","","OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
     panel.append(visa);
     if(row.status!=="applied") panel.append(form(j,row));
-    panel.append(el("p","stamp","Greenhouse　·　最近见到 "+date(j.last)+(j.published?"　·　首发 "+j.published:"")));
+    panel.append(el("p","stamp","首次发现 "+date(j.first)+"　·　最近见到 "+date(j.last)+(j.published?"　·　首发 "+j.published:"")));
   }
   function form(j,row){
     const group=el("section","section record");
@@ -195,17 +273,26 @@
     return group;
   }
   function sources(){
-    const dates=jobs.map(j=>j.last).sort();
+    const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort();
     const failed=Object.values(syncs).filter(s=>s.error).length;
-    $("runinfo").textContent=Object.keys(boards).length+" 家公司　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 家更新失败":"");
-    for(const [key,name] of Object.entries(boards)){
+    $("runinfo").textContent=Object.keys(boards).length+" 家已接入　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 家更新失败":"");
+    $("sources").replaceChildren();
+    const verifiedRows=Object.values(verified);
+    $("coverage").textContent=verifiedRows.length?
+      "接入验证 · "+verifiedRows.length+" 家 / "+verifiedRows.reduce((n,r)=>n+r.count,0).toLocaleString("en-US")+" 条原始岗位（含非目标岗）。验证与本地日报分开统计。":"";
+    const term=($("findSource").value||"").trim().toLowerCase();
+    for(const [key,name] of Object.entries(boards).sort((a,b)=>a[1].localeCompare(b[1]))){
       const s=syncs[key];
       const line=el("div","line");
-      const status=s ? (s.error?"更新失败，保留旧数据 · "+s.error:"最近成功 "+date(s.success)) : "离线原文快照";
-      line.append(el("strong","",name),el("span","",status)); $("sources").append(line);
+      const status=s ? (s.error?"更新失败，保留旧数据 · "+s.error:"最近成功 "+date(s.success)) : "尚未同步";
+      const verifiedInfo=verified[key]?" · 验证时 "+verified[key].count+" 条":"";
+      const title=name+" · "+(platforms[key]||"Greenhouse");
+      if(term&&!(title+status).toLowerCase().includes(term)) continue;
+      line.append(el("strong","",title),el("span","",status+verifiedInfo)); $("sources").append(line);
     }
   }
-  for(const id of ["search","area","order","sponsor","more"]){
+  $("findSource").oninput=sources;
+  for(const id of ["search","area","order","sponsor","more","platform"]){
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};
@@ -235,5 +322,6 @@
     finally{$("restore").value="";}
   };
   sources();
+  initReport();
   draw();
 })();

@@ -6,8 +6,10 @@ const Forge = (() => {
   const blank = () => ({version:1,grad:"year",records:{}});
   const info = (state, key) => state.records[key] || {status:"new",date:"",resume:"",note:""};
   function fit(j, grad) {
+    if (j.withdrawn) return [7,"来源已下架"];
     if (j.missing) return [6,"来源暂未列出"];
     if (j.changed) return [4,"原文有变"];
+    if (j.limit) return [5,j.limit];
     if (j.higher) return [5,"研究生岗位"];
     if (j.window === "year") return [0,"面向 2027 届"];
     if (j.window === "recent") return [0,"在读或近期毕业"];
@@ -20,12 +22,13 @@ const Forge = (() => {
   function filter(jobs, state, f) {
     const terms = f.search.toLowerCase().trim().split(/\s+/);
     const matches = jobs.filter(j => {
-      if (info(state,j.key).status !== f.tab) return false;
-      if (f.tab==="new" && !f.more && (j.higher || j.missing)) return false;
+      if (f.platform && j.source!==f.platform) return false;
+      if (f.keys ? !f.keys.has(j.key) : info(state,j.key).status !== f.tab) return false;
+      if (!f.keys && f.tab==="new" && !f.more && (j.limit || j.higher || j.missing)) return false;
       if (f.kind && j.kind!==f.kind) return false;
       if (f.area && !j.areas.includes(f.area)) return false;
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
-      const content = [j.company,j.title,j.location,j.id,...j.skills].join(" ").toLowerCase();
+      const content = [j.company,j.title,j.location,j.id,j.source,...j.skills].join(" ").toLowerCase();
       return terms.every(t=>content.includes(t));
     });
     return matches.sort((a,b) => {
@@ -49,7 +52,7 @@ const Forge = (() => {
     const out=blank();
     out.grad=raw.grad;
     for (const [key,r] of Object.entries(raw.records)) {
-      if (!/^[a-z0-9_-]{1,50}:[1-9]\d{0,15}$/.test(key) || !obj(r) ||
+      if (!/^[a-z0-9_-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key) || !obj(r) ||
           typeof r.status!=="string" || !Object.hasOwn(tabs,r.status) || typeof r.date!=="string" ||
           (r.status==="applied" ? (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
            !Number.isFinite(Date.parse(r.date)) || new Date(r.date).toISOString().slice(0,10)!==r.date) : r.date!=="") ||
@@ -59,6 +62,15 @@ const Forge = (() => {
     }
     return out;
   }
-  return {blank,info,fit,filter,read,update,tabs};
+  function changes(report,jobs){
+    const events=report?.events||{};
+    return {
+      new:new Set(events.new),updated:new Set(events.updated),returned:new Set(events.returned),
+      missing:new Set(events.missing),withdrawn:new Set(events.withdrawn),
+      baseline:new Set(events.baseline),
+      related:new Set(jobs.filter(j=>j.related?.length&&!j.missing).map(j=>j.key))
+    };
+  }
+  return {blank,info,fit,filter,read,update,tabs,changes};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

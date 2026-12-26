@@ -111,3 +111,63 @@ dialog::backdrop{background:#112f2960}
  .actions>*{font-size:13px;padding:10px 7px}.actions .quiet{padding-inline:4px}.listhead,#order{font-size:12px}.fields{display:block}
  #detail .company{font-size:15px}.title{font-size:22px}.pill{font-size:11px}.section .line{flex-wrap:wrap}.line{gap:5px}.check{white-space:normal}
 }
+/* The local-day summary is separate from personal application status. */
+.heading{margin:22px 0 18px}
+h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
+.bar{min-height:69px}
+#brief{background:#133f35;color:white;border-radius:19px;margin-bottom:14px;padding:17px 20px 13px;overflow:hidden}
+.briefhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.briefhead h2{font-size:18px;letter-spacing:.25px}
+#day,#alljobs{color:white;font-size:13px;padding:5px 10px;background:#28574c;border:1px solid #ffffff36;border-radius:8px}
+#day option{background:white;color:var(--fg)}
+#alljobs{margin-left:auto;background:transparent}
+#alljobs:hover{background:#316255}
+#syncinfo{color:#d0e8db;font-size:13px;line-height:1.4}
+#changes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:13px -6px 10px}
+.metric{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-width:0;background:#ffffff0a;color:white;border:1px solid transparent;padding:9px 13px 8px;border-radius:11px}
+.metriclabel{font-size:12px;font-weight:400;color:#dcf2e7;line-height:1.4}
+.metric strong{font-size:26px;letter-spacing:-.6px;line-height:1.18;font-variant-numeric:tabular-nums}
+.metric.zero strong{color:#bad4c9}.metric.lead strong{color:var(--lime)}
+.metric:hover{background:#ffffff19;border-color:#ffffff52}
+.metric[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.metric[aria-pressed=true] *{color:#133f35}
+#explain{font-size:12px;color:#d0e8db;line-height:1.6}
+#platform,#area{min-width:110px;max-width:150px;flex:0 1 auto}
+.controls{gap:10px;padding:10px 14px}
+#kinds button{padding-inline:12px}
+#findSource{width:100%;margin-bottom:12px}
+#sources{max-height:34vh;overflow:auto;padding-right:10px}
+#sources .line{font-size:12px}
+.status{color:#91611b;white-space:nowrap;font-size:12px}
+.place{overflow-wrap:anywhere;letter-spacing:.05px}
+.split{margin-top:18px}
+.related{border-radius:12px;padding:10px 12px;background:#f9f4e8;margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:#664620;font-size:13px}
+.related button{padding:5px 9px;font-size:12px}
+.card .company strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type{white-space:nowrap}
+@media (max-width:1080px){
+  #changes{margin-inline:-5px;gap:4px}.metric{padding-inline:8px}
+  .controls{flex-wrap:wrap}#search{min-width:135px}
+  #area,#platform{min-width:98px;max-width:140px;padding-inline:8px}
+  .controls .check{margin-left:auto}
+}
+@media (max-width:850px){
+  .heading{margin-top:15px}
+  .metriclabel{font-size:11px}
+  #changes{display:flex;overflow-x:auto;scrollbar-width:thin;padding-bottom:5px}
+  .metric{min-width:83px;flex:1}.metric strong{font-size:22px}
+  #brief{padding:15px}.briefhead{gap:9px}#syncinfo{order:4;width:100%}
+  #explain{font-size:12px}#search{flex:1 0 45%}
+}
+@media (max-width:580px){
+  #search{flex:1 0 100%}
+  #brief{padding:14px;border-radius:15px}
+  #changes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:11px -3px 4px;gap:5px}
+  .metric{min-width:0;padding:7px;gap:3px}
+  .metric:last-child{grid-column:span 2}
+  #area,#platform{max-width:none;flex:1;min-width:100px}
+  .controls .check{min-width:112px}
+  .briefhead h2{font-size:16px}#alljobs,#day{padding-inline:5px;font-size:12px}
+  #syncinfo{font-size:12px}
+  .heading label{margin-top:10px}
+}
