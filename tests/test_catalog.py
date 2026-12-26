@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from forge import catalog
 from forge.catalog import connect, seed, snapshot, refresh, apply_board, extract, render, validate, BOARDS
 
 
@@ -47,6 +48,25 @@ class Catalog(unittest.TestCase):
                 self.assertEqual(row is not None,accept)
                 if row and "Software" not in title:
                     self.assertIn(row["roleQuote"],text)
+
+    def test_specific_mobile_and_ai_roles_keep_job_level_and_location_guards(self):
+        rows=[post(i+1,title) for i,title in enumerate([
+            "AI Programmer Intern","iOS Engineer Intern","Android Engineer Intern",
+            "Android Engineering Internship","iOS Engineer, New Grad",
+            "2027 Launchpad Software Engineer Program","Contract Student Worker - Software Engineer",
+            "AI Research Engineer, New PhD Graduate","AI Programming Camp Intern",
+            "Android Design Intern","iOS Engineering Manager","Android Engineer",
+            "AI Programmer Internship Lead","BIOS Engineer Intern","Android Engineer II",
+        ])]
+        rows.append(post(20,"iOS Engineer Intern","Toronto, Canada"))
+        rows.append(dict(post(21,"Android Engineer"),internship=True))
+        _,matched=apply_board(self.db,"stripe",board(*rows),"2027-01-01")
+        self.assertEqual(set(matched),{1,2,3,4,5,21})
+        self.assertEqual([x["kind"] for x in matched.values()],
+                         ["intern","intern","intern","intern","grad","intern"])
+        self.assertEqual(matched[1]["areas"],["ai"])
+        for item in rows:
+            self.assertEqual(catalog.is_target("stripe",item),item["id"] in matched)
 
     def test_duplicate_is_idempotent(self):
         data=board(post(),post())

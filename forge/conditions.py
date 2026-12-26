@@ -113,6 +113,7 @@ REQUIREMENTS=[
     ("schedule",r"ability to work full-time for the duration of the internship(?=\.|$)"),
     ("schedule",r"available to relocate to [A-Za-z ]{2,40} for \d{1,2}-\d{1,2} months starting [A-Za-z]+ 20\d\d"),
     ("schedule",r"fellowships will begin [A-Za-z]{3,9} 20\d\d\."),
+    ("schedule",r"this internship has a flexible start date in 20\d\d(?=\.|$)"),
     ("schedule",r"must be able to start internship on [A-Za-z]{3,9} \d{1,2}, 20\d\d"),
     ("schedule",r"available for a (?:summer 2027 internship \(may/june start dates\) in San Francisco or New York"
                 r"|may or june 2027 start date|10 week internship between june and august)"),

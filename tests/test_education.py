@@ -16,6 +16,18 @@ class DegreeEvidenceTests(unittest.TestCase):
             self.assertEqual(set(piece),{"kind","source","quote"})
         return job
 
+    def test_parenthetical_degree_and_hidden_recruiting_tag(self):
+        phrase="Currently enrolled in an undergraduate (Bachelor's) or Master's degree program in CS or a related discipline"
+        for content in [phrase,phrase.replace("Bachelor's","Bachelor’s"),phrase.replace("Bachelor's","B.S.")]:
+            job=self.inspect(content+" Foundational programming skills in Python.")
+            self.assertEqual(job["degree"]["status"],"bachelor")
+            self.assertEqual(job["degree"]["evidence"][0]["quote"],content)
+            self.assertFalse(job["higher"])
+            self.assertIsNone(education.classify("AI Programmer Intern","Not "+content))
+        text="Pursuing a Bachelor’s or Master’s degree in Computer Science."
+        evidence=self.inspect(text+" #LI-XX2 Our company provides amenities.")["degree"]["evidence"]
+        self.assertEqual(evidence[0]["quote"],text)
+
     def test_explicit_mandatory_language_excludes_with_direct_evidence(self):
         for content in [
             "Required Skills and Experience: Currently pursuing a Ph.D. with published research.",

@@ -10,6 +10,39 @@ def parse(raw):
 
 
 class TechnicalEvidence(unittest.TestCase):
+    def test_bonus_after_a_baseline_does_not_downgrade_the_first_skill(self):
+        first="Foundational programming skills in Python"
+        second="with C++ experience considered a plus"
+        line=first+", "+second
+        for heading,kind in [("What we're looking for","qualification"),
+                             ("Minimum qualifications","required"),("Nice to have:","preferred")]:
+            with self.subTest(heading=heading):
+                rows=parse(heading+"\n"+line)
+                self.assertEqual([(row["kind"],row["skills"],row["quote"]) for row in rows],
+                                 [(kind,["Python"],first),("preferred",["C++"],second)])
+                self.assertEqual(rows[0]["heading"],heading)
+                if kind!="preferred":
+                    self.assertNotIn("heading",rows[1])
+        for text in ("Experience in Java and Python is a plus.",
+                     "No experience with Python, with C++ experience preferred.",
+                     "Knowledge of Java, with Python experience preferred or required by some teams.",
+                     "If you know Go, with Java experience a bonus.",
+                     "Experience in Python, with mentoring experience preferred."):
+            self.assertEqual(list(technical.clauses(text)),[text])
+
+    def test_preferred_mobile_experience_is_never_a_required_skill(self):
+        pid="00000000-0000-0000-0000-000000000022"
+        first="Proficiency in coding with Swift."
+        second="Prior internship or work experience on a native mobile application."
+        third="Experience with Kotlin."
+        row=post(pid,"iOS Engineer Intern",text=" ".join([first,second,third]))
+        row["sections"]=[("Qualifications",first),("Nice to have:",second+" "+third)]
+        job=catalog.extract("lv-matchgroup",row,row["content"])
+        self.assertEqual([(g["skills"],g["kind"]) for g in job["technical"]],
+                         [(["Swift"],"qualification"),(["Kotlin"],"preferred")])
+        self.assertEqual(job["technical"][1]["headingSource"],"list")
+        self.assertFalse(any(c["type"]=="experience" for c in job.get("conditions",[])))
+
     def test_tokens_respect_aliases_languages_and_boundaries(self):
         names=technical.terms("JavaScript, Go, PostgreSQL / Postgres, C++17, Node.js, React Native, K8s, C#.")
         self.assertEqual(names,["JavaScript","Go","PostgreSQL","C++","Node.js","React Native","Kubernetes","C#"])

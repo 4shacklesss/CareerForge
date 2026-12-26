@@ -53,6 +53,11 @@ SKILL = re.compile(r"\b(?:experience (?:with|in|using|developing|writing|buildin
                    r"knowledge|expertise|exposure|strong|comfortable|hands[- ]on|skills?)\b",re.I)
 OPTIONS = re.compile(r"\b(?:one (?:of|or more)|at least (?:one|1)|or|either|such as|"
                      r"for example|including|e\.g\.|etc\.)|[/|]",re.I)
+# A single bullet may contain a baseline and a separately qualified bonus.
+# Preserve the connector and the qualifier in the second verbatim passage.
+BONUS_TAIL = re.compile(
+    r",\s+(with [^,;!?]{1,72} (?:experience|skills?|knowledge|proficiency) "
+    r"(?:(?:is |being )?considered |(?:is |being ))?(?:a plus|a bonus|preferred|optional)\.?)$",re.I)
 
 
 def terms(text):
@@ -127,6 +132,23 @@ def lines(raw,sections):
             yield False,line
 
 
+def clauses(line):
+    for clause in BREAK.split(line):
+        if len(clause)>280:
+            continue
+        tail=BONUS_TAIL.search(clause)
+        if tail:
+            main=clause[:tail.start()]
+            if ((SKILL.search(main) or EXPLICIT.search(main)) and
+                    not (NEGATIVE.search(main) or BONUS.search(main)) and
+                    not re.search(r"\b(?:if|unless|except|without|not)\b",clause,re.I) and
+                    terms(main) and terms(tail[1])):
+                yield main
+                yield tail[1]
+                continue
+        yield clause
+
+
 def extract(raw, text,sections=None):
     """Only retain literal substrings of the normalized text used for change tracking."""
     if not raw or not text:
@@ -154,9 +176,7 @@ def extract(raw, text,sections=None):
                 label=""
         if new_list or section=="ignore":
             continue
-        for clause in BREAK.split(line):
-            if len(clause)>280:
-                continue
+        for clause in clauses(line):
             names=terms(clause)
             if not names or clause not in text:
                 continue

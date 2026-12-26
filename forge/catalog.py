@@ -25,7 +25,10 @@ BOARDS = {
 }
 CORE_ROLE = re.compile(r"software|back[ -]?end|full[ -]?stack|\bSWE\b|AI engineer|machine learning|application engineer|platform engineer|product engineer", re.I)
 DEPLOYED = re.compile(r"\bforward[ -]deployed (?:AI )?engineer(?:ing)?\b", re.I)
-ROLE = re.compile(CORE_ROLE.pattern+"|"+DEPLOYED.pattern, re.I)
+# Exact specialties found in screening reviews. Avoid matching unrelated
+# "program" events or a device name in a non-engineering job.
+SPECIALTY = re.compile(r"\b(?:AI Programmer|(?:iOS|Android) (?:Software )?Engineer(?:ing)?)\b", re.I)
+ROLE = re.compile("|".join(rule.pattern for rule in (CORE_ROLE, DEPLOYED, SPECIALTY)), re.I)
 BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
                             r"(?:(?:build|develop|implement)(?:ing)?|writ(?:e|ing)|ship(?:ping)?) (?:\w+ ){0,3}"
                             r"(?:software|code|APIs?|applications?))\b", re.I)

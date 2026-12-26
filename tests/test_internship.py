@@ -9,6 +9,15 @@ def schedule(text):
 
 
 class PlacementDatesTests(unittest.TestCase):
+    def test_flexible_start_year_has_no_deadline_or_graduation_inference(self):
+        line="This internship has a flexible start date in 2027"
+        job=catalog.extract("stripe",post(title="AI Programmer Intern",text=line),line+".")
+        self.assertEqual(job["conditions"],[dict(type="schedule",quote=line)])
+        self.assertEqual(job["window"],"unknown")
+        self.assertNotIn("deadline",job)
+        for text in ["Example "+line, "Unless "+line, line+" or 2028.", line+"?", line+" pending approval."]:
+            self.assertEqual(schedule(text),[])
+
     def test_true_alternatives_make_one_statement_without_a_year_guess(self):
         line="This internship will take place from May 24 - August 13 or June 14 - Sept 3 (based on your summer schedule)"
         result=schedule(line+" and you can choose.")

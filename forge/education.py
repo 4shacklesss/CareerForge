@@ -23,7 +23,8 @@ BA_CLAUSE = re.compile(
     r"(?:(?:currently |actively )?(?:pursuing|working towards?|enrolled in|completing|"
     r"pursuing or in possession of|possessing or pursuing|pursuing or recently completed)"
     r"\s+(?:an? )?|(?:an? )?)"+BACHELOR+
-    r"(?!\w)(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s*/\s*|\s+(?:and|or)\s+)(?:an? )?"
+    r"(?!\w)(?: \((?:bachelor['’]?s|b\.?s\.?|b\.?a\.?)\))?"
+    r"(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s*/\s*|\s+(?:and|or)\s+)(?:an? )?"
     r"(?:graduate|advanced|"+GRAD+r"(?: of science)?|[mb]\.?(?:s|a)\.?)){0,4}"
     r"(?: or higher)?\s+(?:degree|program|students?|candidates?|graduation year|in)\b",re.I)
 COLLEGE = re.compile(
@@ -60,7 +61,8 @@ def title_kind(title):
 def excerpt(text,match):
     """Retain the full anchor, short subject and any immediate alternative."""
     tail=text[match.end():match.end()+155]
-    stop=re.search(r"[!?;]|\.(?=\s+[A-Z]|$)|(?<=field)\s+(?=[A-Z])|(?<=study)\s+(?=[A-Z])|"
+    stop=re.search(r"[!?;]|\.(?=\s+(?:[A-Z]|#LI-)|$)|(?<=field)\s+(?=[A-Z])|(?<=study)\s+(?=[A-Z])|"
+                   r"(?<=discipline)\s+(?=Foundational |Strong |Experience |Proficiency )|"
                    r"\s+(?=[A-Z][a-z]+(?: [A-Z][a-z]+)?:\s+|Bonus Points |We understand |"
                    r"Internship experience |Prior internship |Strong programming |Good academic standing |"
                    r"Ability to demonstrate |Publications in |Proficiency in |Experience building |"
