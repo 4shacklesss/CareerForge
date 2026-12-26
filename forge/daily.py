@@ -1,6 +1,6 @@
 """Local scheduling, portable startup state and single-writer protection."""
 from contextlib import closing, contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import os
 import sqlite3
@@ -132,6 +132,8 @@ def repair_page(folder):
 
 def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory=True, **kwargs):
     """Guard both the database and HTML. Daily checks do not fetch before the chosen hour."""
+    if mode not in ("startup","offline","manual","daily") or hour not in range(24):
+        raise ValueError("unknown build mode or hour")
     local=folder/".local"
     local.mkdir(exist_ok=True)
     health.require_original(local)
@@ -143,17 +145,26 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
         page=folder/"CareerForge.html"
         marker=local/"pending-report"
         current=(now or datetime.now()).astimezone()
+        started_at=current.astimezone(timezone.utc).isoformat(timespec="seconds")
         retry=[]
+        opening=mode=="startup"
+        if opening:
+            mode="daily"
         if mode=="daily" and not due(db,current,hour):
             retry=recovery.ready(db,current,hour)
             if retry and not active_sources(db,boards,enabled).intersection(retry):
                 retry=[]
-            if not retry:
+            if retry:
+                mode="retry"
+            elif opening:
+                # Opening after an upgrade must include the current templates
+                # even if the previous release's HTML fingerprint is intact.
+                mode="offline"
+            else:
                 if marker.exists() or not health.intact(page):
                     publish(snapshot(db,enabled),page)
                     marker.unlink(missing_ok=True)
                 return 0
-            mode="retry"
         if mode in ("manual","daily","retry"):
             try:
                 health.checkpoint(db,local,current.date())
@@ -169,7 +180,7 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
             if targets:
                 marker.touch()
                 print(f"Rechecking {len(targets)} affected boards only...",flush=True)
-                errors=refresh(db,boards=targets,now=current.isoformat() if now else None,
+                errors=refresh(db,boards=targets,now=current.isoformat() if now else None,started_at=started_at,
                                trigger="retry",**kwargs)
         elif mode in ("manual","daily"):
             marker.touch()
@@ -188,7 +199,7 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
             tracked=[b for b in directory.tracked(db) if b not in manual] if enabled else []
             boards=[*boards,*personal,*tracked]
             print(f"Reading {len(boards)} public job boards...",flush=True)
-            errors=refresh(db,boards=boards,now=now.astimezone().isoformat() if now else None,
+            errors=refresh(db,boards=boards,now=current.isoformat() if now else None,started_at=started_at,
                            trigger=mode,prefetched=prefetched,**kwargs)
         data=snapshot(db,enabled)
         if warning:

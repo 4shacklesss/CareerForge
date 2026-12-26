@@ -47,6 +47,20 @@ class RetryTests(unittest.TestCase):
     def summary(self):
         return read_page(self.folder)["reports"][0]
 
+    def test_reopening_neither_bypasses_retry_delay_nor_loses_pending_board(self):
+        self.responses={"figma":TimeoutError("offline")}
+        self.assertEqual(self.run_at(0,mode="startup"),1)
+        self.assertCountEqual(self.calls,self.boards)
+        self.assertEqual(self.run_at(4,mode="startup"),0)
+        self.assertFalse(self.calls)
+        self.assertEqual(self.summary()["retry"]["pending"],["figma"])
+        self.responses={}
+        self.assertEqual(self.run_at(5,mode="startup"),0)
+        self.assertEqual(self.calls,["figma"])
+        self.assertEqual(self.summary()["retry"]["recovered"],["figma"])
+        self.run_at(6,mode="startup")
+        self.assertFalse(self.calls)
+
     def test_recover_only_transient_keep_full_denominator_and_one_notification(self):
         self.responses={"figma":TimeoutError("offline"),"twitch":fail(502)}
         self.assertEqual(self.run_at(0),1)

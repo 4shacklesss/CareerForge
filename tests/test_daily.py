@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from forge.catalog import connect, seed, snapshot
+from forge.catalog import connect, render, seed, snapshot
 from forge.daily import build, due, watch, initialize, exclusive, export_public
 from test_catalog import post,board
 
@@ -29,6 +29,62 @@ class DailyTests(unittest.TestCase):
 
     def run_at(self,t):
         return build(self.folder,"daily",now=t,boards=["gofundme"],loader=self.fetch,include_directory=False)
+
+    def startup(self,t):
+        return build(self.folder,"startup",now=t,boards=["gofundme"],loader=self.fetch,include_directory=False)
+
+    def test_startup_uses_current_code_and_late_open_returns_updated_page(self):
+        page=self.folder/"CareerForge.html"
+        self.assertEqual(self.startup(self.day-timedelta(seconds=1)),0)
+        self.assertTrue(page.is_file())
+        self.assertFalse(self.calls)
+        before=page.read_bytes()
+        self.startup(self.day+timedelta(hours=2))
+        self.assertNotEqual(page.read_bytes(),before)
+        self.assertIn("12288",page.read_text(encoding="utf8"))
+        with patch("forge.daily.render",wraps=render) as renderer:
+            self.startup(self.day+timedelta(hours=3))
+            renderer.assert_called_once()
+        self.run_at(self.day+timedelta(hours=4))
+        self.assertEqual(self.calls,["gofundme"])
+
+    def test_open_after_manual_scan_still_respects_the_daily_ledger(self):
+        build(self.folder,"manual",now=self.day-timedelta(minutes=1),boards=["gofundme"],
+              loader=self.fetch,include_directory=False)
+        self.startup(self.day)
+        self.startup(self.day+timedelta(minutes=1))
+        self.assertEqual(self.calls,["gofundme"]*2)
+
+    def test_watch_catches_up_once_after_suspended_ticks(self):
+        times=[self.day-timedelta(minutes=1),self.day+timedelta(hours=4),
+               self.day+timedelta(hours=4,minutes=1),self.day+timedelta(days=1,hours=1)]
+        def tick(seconds):
+            self.assertEqual(seconds,60)
+            if not times:
+                raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            watch(self.folder,sleep=tick,run=lambda *_:self.run_at(times.pop(0)))
+        self.assertEqual(self.calls,["gofundme"]*2)
+
+    def test_midnight_probe_keeps_original_day_and_real_finish(self):
+        start=self.day.replace(hour=23,minute=59,second=58)
+        finish=(start+timedelta(seconds=9)).astimezone().isoformat()
+        with patch("forge.daily.datetime") as localclock,patch("forge.catalog.clock",return_value=finish), \
+                patch("forge.daily.directory.discover",return_value={}):
+            localclock.now.return_value=start
+            build(self.folder,"startup",boards=["gofundme"],loader=self.fetch)
+        with closing(connect(self.folder/".local/jobs.sqlite")) as db:
+            day,began,finished=db.execute("SELECT day,started,finished FROM runs ORDER BY id DESC LIMIT 1").fetchone()
+            self.assertEqual(day,start.date().isoformat())
+            self.assertEqual(datetime.fromisoformat(began),start.astimezone())
+            self.assertEqual(finished,finish)
+            self.assertTrue(due(db,start+timedelta(days=1),8))
+
+    def test_invalid_modes_do_not_spawn_an_unscheduled_pass(self):
+        for mode,hour in (("retry",8),("startup",24),("manul",8)):
+            with self.assertRaises(ValueError):
+                build(self.folder,mode,hour=hour,boards=["gofundme"],loader=self.fetch)
+        self.assertFalse(self.calls)
 
     def test_clock_same_day_and_next_day_after_restart(self):
         self.run_at(self.day-timedelta(seconds=1))

@@ -1,12 +1,13 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-call "%~dp0Python.cmd" -m forge
-if errorlevel 1 (
+call "%~dp0Python.cmd" -m forge --startup --open-page
+if errorlevel 2 (
     echo Build interrupted. Run Check.cmd for local diagnostics.
     pause
     exit /b 2
 )
-if exist "CareerForge.html" start "" "%~dp0CareerForge.html"
 call "%~dp0Python.cmd" -m forge --watch
-if errorlevel 1 pause
+set "result=%errorlevel%"
+if %result% GEQ 1 pause
+exit /b %result%

@@ -230,7 +230,8 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
         db.execute("INSERT OR REPLACE INTO syncs VALUES(?,?,?,NULL)",(board,now,now))
 
 
-def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progress=None, prefetched=None):
+def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progress=None,
+            prefetched=None, *, started_at=None):
     """Commit per board, never hold a database lock while waiting for the network."""
     boards = list(dict.fromkeys(boards))
     sites=directory.registry(db)
@@ -240,7 +241,9 @@ def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progr
         return prefetched[board] if prefetched and board in prefetched else loader(board)
     if not boards or not set(boards).issubset(sites):
         raise ValueError("empty or unknown employer")
-    start = now or clock()
+    # A directory probe can cross midnight. Keep this scan on the day that
+    # accepted it, but use the real completion time for recovery deadlines.
+    start = now or started_at or clock()
     errors = {}
     with db:
         # Only reuse a successful commit from an interrupted daily run of this local day.
