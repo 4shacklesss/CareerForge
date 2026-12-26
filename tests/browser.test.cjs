@@ -42,6 +42,20 @@ test("multi-term search and direction compose",()=>{
   assert.equal(matches({search:"faSTAPI New York",area:"full"})[0].company,"Authentic");
   assert.equal(matches({kind:"grad",area:"backend",search:"verkada Go"})[0].id,5280545007);
 });
+
+test("graduation evidence, hard exclusions and sponsor statements stay independent",()=>{
+  const j={...jobs[0],window:"fallTerm",reviewed:null,visaQuote:null,noSponsorQuote:"No sponsorship here."};
+  assert.equal(Forge.fit(j,"fall")[0],0);
+  assert.equal(Forge.fit(j,"dec")[0],2);
+  assert.equal(Forge.fit({...j,window:"winter"},"dec")[0],2);
+  const limited={...j,key:"stripe:18",limit:"限 2028 届",dateQuote:"Must be graduating in 2028."};
+  assert.equal(Forge.filter([j,limited],blank,opt).length,1);
+  assert.equal(Forge.filter([j,limited],blank,{...opt,more:true}).length,2);
+  assert.equal(Forge.filter([j,limited],blank,{...opt,more:true,sponsor:true}).length,0);
+  const ui=mount(new Map(),false,{boards:{[j.board]:j.company},syncs:{},jobs:[j,limited]});
+  assert.ok(ui.detail.all().some(x=>x.textContent===j.noSponsorQuote));
+  assert.ok(ui.list.all().some(x=>x.textContent==="不提供担保"));
+});
 test("same company has independent applications, resume and date persist",()=>{
   const key=byId(5210813007).key;
   let s=Forge.update(blank,key,{status:"saved",resume:"backend-v2"},today);
@@ -101,7 +115,19 @@ test("packaged page: save, reload, apply manually, add note and restore into fre
   const storage=new Map();
   let page=mount(storage);
   const first=page.detail.all().find(x=>x.tag==="a");
-  assert.match(first.href,/^https:\/\/job-boards\.greenhouse\.io\/[a-z]+\/jobs\/\d+$/);
+  const catalog=JSON.parse(page.feed.textContent);
+  const visible=Forge.filter(catalog.jobs,blank,opt);
+  assert.equal(first.href,visible[0].url);
+  const hosts={Greenhouse:"job-boards.greenhouse.io",Lever:"jobs.lever.co",Ashby:"jobs.ashbyhq.com"};
+  for(const j of catalog.jobs){
+    const link=new URL(j.url);
+    assert.equal(link.protocol,"https:");
+    assert.equal(link.host,hosts[j.source]);
+    assert.equal(link.username+link.password+link.search+link.hash,"");
+    const parts=link.pathname.split("/");
+    assert.match(parts[1],/^[a-zA-Z0-9_.-]+$/);
+    assert.deepEqual(parts.slice(2),j.source==="Greenhouse"?["jobs",String(j.id)]:[String(j.id)]);
+  }
   assert.equal(storage.size,0);
   page.btn("detail","加入待投").click();
   page=mount(storage);

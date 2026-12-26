@@ -2,7 +2,7 @@
 const Forge = (() => {
   const tabs = {new: "发现", saved: "待投", applied: "已投", later: "暂缓"};
   const periods = ["year","spring","summer","fall","dec"];
-  const windows = {spring:["spring"],summer:["spring","summer"],fall:["fall","dec"],dec:["dec"]};
+  const windows = {spring:["spring"],summer:["spring","summer"],fall:["fall","dec"],fallTerm:["fall"],dec:["dec"]};
   const blank = () => ({version:1,grad:"year",records:{},visits:{},remember:true});
   const validKey = key=>/^[a-z0-9_.-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key);
   function visit(state,key,time=Date.now()){
@@ -24,6 +24,8 @@ const Forge = (() => {
     if (j.window === "year") return [0,"面向 2027 届"];
     if (j.window === "recent") return [0,"在读或近期毕业"];
     if (j.window === "student") return [1,"需核对在读时间"];
+    if (j.window === "winter") return [2,"需核对冬季学期"];
+    if (j.window === "fallTerm" && grad === "dec") return [2,"需核对秋季学期"];
     const valid = windows[j.window];
     if (!valid) return [3,"毕业要求待核"];
     if (grad === "year") return [2,"需核对毕业季"];

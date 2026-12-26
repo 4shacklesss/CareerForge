@@ -1,0 +1,79 @@
+"""Conservative evidence for the 2027 view. All quotes come from normalized JD text."""
+import re
+
+
+# Only these observed patterns affect graduation ordering. A recruiting year,
+# an internship date or a preferred qualification alone cannot exclude a role.
+START = r"(?:graduating|graduat(?:e|ion) date|graduate)"
+DATE_RULES = (
+    ("other", "限 2028 届", r"must be (?:planning on )?graduating in 2028(?=\.|$)"),
+    ("other", "需在 2026 年底前毕业",
+     r"(?:you need to|must) graduate (?:in|by) dec(?:ember)? 2026(?= and be able to start|\.|$)"),
+    ("year", "", r"must be (?:planning on )?graduating in 2027(?=\.|$)"),
+    ("spring", "", START+r" in (?:fall|december) 2026 or spring 2027"),
+    ("summer", "", r"graduating in summer (?:of )?2027 or earlier"),
+    ("fallTerm", "", START+r" in fall 2027 or spring 2028"),
+    ("fall", "", START+r" between (?:fall|september) 2027 (?:and|to|[-–]) (?:summer|july) 2028"),
+    ("dec", "", START+r" in december 2027 or spring 2028"),
+    ("dec", "", r"graduating (?:in )?december 2027 or later"),
+    ("student", "", r"(?:must graduate before summer|graduating by june) 2028"),
+    ("winter", "", r"graduation (?:date of|year:) winter 2027 or spring(?:/summer)? 2028"),
+    ("other", "要求 2028 年毕业", r"graduate date in early to mid 2028"),
+)
+DATES = [(window,limit,re.compile(r"\b"+pattern+r"\b",re.I)) for window,limit,pattern in DATE_RULES]
+EXPERIENCE = re.compile(r"\bthis role requires ([3-9])(?:[-–][4-9])? years of full-time,? "
+                        r"post-graduation work experience\b",re.I)
+SPONSOR = re.compile(r"\bwe do sponsor and take over sponsorship of employment visas for this role\.",re.I)
+NO_SPONSOR = re.compile(
+    r"\b(?:this (?:role|position) is not eligible for (?:immigration|visa) sponsorship"
+    r"|visa sponsorship is not available for (?:this (?:role|position)|our new grad positions)"
+    r"|we (?:do not|cannot) (?:provide|offer) (?:visa|immigration) sponsorship for this (?:role|position))"
+    r"(?=\.|$| Location:)",re.I)
+CAUTION = re.compile(r"\bthe company may not be able to employ candidates\b.{0,160}?"
+                     r"support future H-1B sponsorship at this time\b",re.I)
+AUTH = re.compile(r"\b(?:U\.S\. Person Required|F-1 students are eligible if they are using "
+                  r"Curricular Practical Training \(CPT\)\.)",re.I)
+
+
+def contextual(text, start):
+    """Do not elevate an exception, example, preference or negation to a hard rule."""
+    prefix=text[max(0,start-80):start].rsplit(".",1)[-1]
+    return bool(re.search(r"\b(?:no|not|never|except|unless|prefer(?:red)?|ideally|example|if)\b",prefix,re.I))
+
+
+def extract(text):
+    facts={}
+    matches={}
+    for window,limit,rule in DATES:
+        for match in rule.finditer(text):
+            if contextual(text,match.start()):
+                continue
+            tail=text[match.end():match.end()+30]
+            if re.match(r"\s*(?:,?\s*or\b|/|\?|,?\s*unless\b)",tail,re.I):
+                continue
+            matches.setdefault((window,limit),match.group())
+    if len(matches)==1:
+        (window,limit),quote=next(iter(matches.items()))
+        facts["dateQuote"]=quote
+        facts["window"]="unknown" if limit else window
+        if limit:
+            facts["ruleLimit"]=limit
+    elif matches:
+        facts["dateConflict"]=True
+    exp=EXPERIENCE.search(text)
+    if exp and not contextual(text,exp.start()):
+        facts["experienceQuote"]=exp.group()
+        facts.setdefault("ruleLimit",f"毕业后全职经验 ≥ {exp.group(1)} 年")
+    yes,no,maybe=SPONSOR.search(text),NO_SPONSOR.search(text),CAUTION.search(text)
+    if maybe:
+        facts["visaCaution"]=maybe.group()
+    if yes and no:
+        facts["visaConflict"]=[yes.group(),no.group()]
+    elif yes and not maybe and not contextual(text,yes.start()):
+        facts["visaQuote"]=yes.group()
+    elif no and not maybe and not contextual(text,no.start()):
+        facts["noSponsorQuote"]=no.group()
+    auth=AUTH.search(text)
+    if auth and not contextual(text,auth.start()):
+        facts["authQuote"]=auth.group()
+    return facts

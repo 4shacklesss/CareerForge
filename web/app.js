@@ -203,6 +203,8 @@
       if(segment) meta.append(el("span","status",Forge.tabs[Forge.info(state,j.key).status]));
       if(j.related?.length) meta.append(el("span","status","可能重复"));
       if(j.visaQuote&&!j.missing) meta.append(el("span","visa","明确担保"));
+      if(j.noSponsorQuote&&!j.missing) meta.append(el("span","visa restricted","不提供担保"));
+      if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
       $("list").append(b);
@@ -225,7 +227,7 @@
     const row=Forge.info(state,j.key);
     const top=el("div","line");
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
-               el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"关键词初筛"));
+               el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
     if(j.indexed) panel.append(el("p","notice","来自公司招聘页的公开搜索索引，尚未与本地同步结果核对。请先打开官网确认仍可申请。"));
     if(j.paused) panel.append(el("p","notice","该招聘板已暂停同步，以下为历史资料。"));
@@ -282,12 +284,17 @@
       defaults.textContent="使用默认简历 · "+profile.primary;
     };
     refreshProfile();
-    for(const q of [j.dateQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
+    for(const q of [j.dateQuote,j.experienceQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
     panel.append(evidence);
     const visa=el("section","section");
     visa.append(el("h3","","工作许可与签证担保"));
-    visa.append(el("p","",j.visaQuote?"该岗位明确提及提供签证担保，个人资格仍需另核。":"签证担保情况待核实。没有足够证据判断是否提供。"));
-    for(const q of [j.visaQuote,j.authQuote]) if(q) visa.append(el("blockquote","",q));
+    const visaText=j.visaConflict?"担保条款不一致，请核对官网。":
+      j.visaCaution?"公司提示部分签证类别可能受限，请核对适用范围。":
+      j.noSponsorQuote?"该岗位明确写明不提供签证担保。":
+      j.visaQuote?"该岗位明确提及提供签证担保，个人资格仍需另核。":"签证担保情况待核实。没有足够证据判断是否提供。";
+    visa.append(el("p","",visaText));
+    for(const q of [j.visaQuote,j.noSponsorQuote,j.visaCaution,j.authQuote,...(j.visaConflict||[])])
+      if(q) visa.append(el("blockquote","",q));
     visa.append(el("small","","OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
     panel.append(visa);
     if(row.status!=="applied") panel.append(recordForm);

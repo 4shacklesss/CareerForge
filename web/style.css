@@ -67,6 +67,7 @@ label,.place,.stamp,.source,small,footer,#runinfo,.listhead,.empty p,dialog p,#s
 .meta{color:var(--muted);font-size:13px;justify-content:space-between}
 .location{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .visa,.applied{white-space:nowrap;color:var(--green);font-weight:600;font-size:12px}
+.visa.restricted{color:#90501e}
 #detail{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin;padding:clamp(21px,2.3vw,35px);scroll-margin-top:12px;box-shadow:0 8px 34px #1c3d2f06;overflow-wrap:anywhere}
 #detail .monogram{width:39px;height:39px;font-size:17px}
 #detail .company{font-size:17px}

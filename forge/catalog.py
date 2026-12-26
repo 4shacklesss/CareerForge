@@ -10,7 +10,7 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import changes, watchlist
+from . import changes, eligibility, watchlist
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,11 +112,20 @@ def extract(board, p, text):
     higher = (None if UNDERGRAD.search(title) else ADVANCED.search(title)) or re.search(
         r"open to Masters or PhD students entering their final year of study",text,re.I)
     hint = higher or re.search(r"\b(?:graduat\w*|enrolled|returning to school)\b(?:\s+\S+){1,11}",text,re.I)
-    return dict(board=board,id=p["id"],title=title,location=location,kind=kind,
+    job=dict(board=board,id=p["id"],title=title,location=location,kind=kind,
                 areas=areas,skills=skills,window="unknown",
                 reason="标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",
                 check="请确认招聘年份、毕业窗口、工作地点与经验要求。",
                 quote=hint.group(0).strip() if hint else "", reviewed=None, higher=bool(higher))
+    facts=eligibility.extract(text)
+    job.update(facts)
+    if facts.get("dateQuote") and not higher:
+        job["quote"]=""
+        job["reason"]="已从岗位描述中提取毕业条件，请对照原文确认学期和时间范围。"
+    if facts.get("dateConflict"):
+        job["quote"]=""
+        job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
+    return job
 
 
 def apply_board(db, board, data, now, run=None, sites=SITES):
@@ -144,6 +153,8 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                 job["changed"] = (not text or any(clean(q).casefold() not in text.casefold()
                                     for q in [job.get(k) for k in ("quote","dateQuote","visaQuote","authQuote")] if q)
                                   or not clean(p["title"]).casefold().startswith(job["title"].casefold()))
+                if job.get("visaQuote") and (eligibility.NO_SPONSOR.search(text) or eligibility.CAUTION.search(text)):
+                    job["changed"]=True
                 if job["changed"]:
                     job["sourceTitle"] = clean(p["title"])[:180]
                     job["sourceLocation"] = clean((p.get("location") or {}).get("name") or "")[:180]
@@ -252,11 +263,13 @@ def snapshot(db):
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
+            for field in ("ruleLimit","experienceQuote","noSponsorQuote","visaCaution","visaConflict","dateConflict"):
+                record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],
                           reason="原文或职位标题有变化，已暂停使用旧判断。",
                           check="请重新查看公司招聘页。",quote="",dateQuote="",visaQuote="",authQuote="",higher=False)
-        record["limit"]=restriction(record["title"],record["location"])
+        record["limit"]=restriction(record["title"],record["location"]) or record.get("ruleLimit","")
         if custom.get(b) is False:
             record["paused"]=True
             record["limit"]="该来源已暂停"
