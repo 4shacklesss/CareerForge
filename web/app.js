@@ -310,9 +310,9 @@
       previous?"所选日期的历史记录。 ":"")+m;
     $("alljobs").hidden=!segment;
   }
-  function jump(target){
+  function jump(target,markVisit=true){
     if(!target) return;
-    remember(target);
+    if(markVisit)remember(target);
     clearFilters();
     selected=target.key;
     f.tab=Forge.info(state,target.key).status;
@@ -322,6 +322,55 @@
   }
   function remember(j){
     if(state.remember) persist(Forge.visit(state,j.key));
+  }
+  function linked(){
+    return Forge.linkedJob(globalThis.location?.hash,index);
+  }
+  function changeAddress(hash){
+    // File URLs cannot be rewritten in every browser. Do not navigate or
+    // reload the page if changing the local fragment is blocked.
+    try{
+      const address=location.href.split("#")[0]+hash;
+      history.replaceState(history.state,"",address);
+      return location.hash===hash;
+    }catch{return false;}
+  }
+  function labelAddress(action,j){
+    const active=!!j&&linked()===j;
+    action.textContent=active?"取消定位":"定位此岗";
+    action.setAttribute("aria-pressed",String(active));
+    action.title=active?"从地址移除编号，已保存的书签不变":"在本机地址中加入招聘板及岗位编号，方便保存书签";
+  }
+  function addressButton(j){
+    const hash=Forge.jobHash(j.key);
+    if(!hash)return null;
+    const action=btn("","jobAddress",()=>{
+      const clear=linked()===j;
+      if(!changeAddress(clear?"":hash)){
+        toast("浏览器无法更改本机地址，当前页面已保留。");
+        return;
+      }
+      labelAddress(action,j);
+      toast(clear?"已取消本机定位。":"地址已定位到此岗位。可用浏览器书签保存，链接仅限本机当前路径。");
+    });
+    labelAddress(action,j);
+    return action;
+  }
+  function openAddress(){
+    const job=linked();
+    const warning=$("unavailableJob");
+    if(warning.open&&job!==null)warning.close();
+    if(job===undefined)return false;
+    if(!job){
+      if(!warning.open)warning.showModal();
+      return false;
+    }
+    // Restoring a bookmark or reloading a page is not a new recorded visit.
+    jump(job,false);
+    const panel=$("detail");
+    panel.focus?.({preventScroll:true});
+    panel.scrollIntoView({block:"start"});
+    return true;
   }
   $("recent").onclick=()=>{
     $("remember").checked=state.remember;
@@ -758,6 +807,8 @@
   }
   function detail(j){
     const panel=$("detail");
+    const pinned=linked();
+    if(pinned&&pinned!==j&&!changeAddress(""))toast("浏览器未能清除上一个岗位的定位。");
     refreshProfile=()=>{};
     panel.replaceChildren();
     panel.hidden=!j;
@@ -767,7 +818,10 @@
     const top=el("div","line detailHeading");
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
-    panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
+    const place=el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id);
+    const link=addressButton(j);
+    if(link)place.append(link);
+    panel.append(top,el("h2","title",j.title),place);
     const pub=Forge.publication(j);
     const stamps=el("p","postDates");
     const published=el("span","",pub?.text||"发布日待核");
@@ -976,5 +1030,13 @@
   backupPanel({$,el,index,draw,today,download,get:()=>state,commit:replaceFromBackup,canWrite:()=>writable});
   sources();
   initReport();
-  draw();
+  $("dismissLink").onclick=()=>$("unavailableJob").close();
+  $("unavailableJob").onclose=()=>{if(linked()===null)changeAddress("");};
+  globalThis.addEventListener?.("hashchange",()=>{
+    if(!openAddress()){
+      const address=$("detail").querySelector?.(".jobAddress");
+      if(address)labelAddress(address,index.get(selected));
+    }
+  });
+  if(!openAddress())draw();
 })();

@@ -114,7 +114,7 @@
       <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="company">按公司轮看</option><option value="closing">临近截止优先</option><option value="evidence">我的经历优先</option><option value="published">最近发布优先</option><option value="time">最近发现优先</option></select>
     </span></div><div id="list"></div>
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份、经验受限及来源暂未列出的记录</label></section>
-    <aside id="detail" aria-label="岗位详情"></aside>
+    <aside id="detail" aria-label="岗位详情" tabindex="-1"></aside>
   </div>
   <footer>CareerForge <!--VERSION--> · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
 </main>
@@ -195,6 +195,11 @@
     </section>
   </div>
   <div class="line pfoot"><span id="pstatus" role="status" aria-live="polite"></span><button class="primary" id="saveProfile">保存资料</button></div>
+</dialog>
+<dialog id="unavailableJob" aria-labelledby="unavailableTitle">
+  <h2 id="unavailableTitle">没有找到链接中的岗位</h2>
+  <p>本机链接格式有误，或当前页面没有收录这个编号。请核对工作台版本和岗位编号，是否下架以招聘方为准。</p>
+  <button id="dismissLink">返回工作台</button>
 </dialog>
 <dialog id="history" aria-labelledby="historyTitle">
   <div class="line"><h2 id="historyTitle">最近看过</h2><button id="backHistory">关闭</button></div>

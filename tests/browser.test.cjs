@@ -429,7 +429,7 @@ test("a backup plan preserves current conflicts unless an exact key is selected"
 });
 
 // Run the shipped scripts, including the real import/export handlers, in a small offline DOM double.
-function mount(storage, denied=false, fixture=null, indexedDB=undefined){
+function mount(storage, denied=false, fixture=null, indexedDB=undefined,hash=""){
   class Element {
     constructor(tag){this.tag=tag;this.children=[];this.textContent="";this.attrs={};this.value="";}
     set value(v){this._value=v;if(v==="")this.files=[];}
@@ -452,12 +452,48 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   const document={body:new Element("body"),getElementById:id=>ids[id],createElement:tag=>new Element(tag)};
   const localStorage={getItem(k){if(denied)throw Error("blocked");return storage.get(k)??null;},setItem(k,v){storage.set(k,v);}};
   class TestURL extends URL{static createObjectURL(b){ids.blob=b;return "blob:test";}}
-  const ctx=vm.createContext({document,localStorage,confirm:()=>true,setTimeout(){},clearTimeout(){},
+  const location=new URL("file:///test/CareerForge.html"+hash);
+  const history={replaceState(state,title,href){location.href=href;}};
+  ids.testLocation=location;
+  const ctx=vm.createContext({document,localStorage,location,history,confirm:()=>true,setTimeout(){},clearTimeout(){},
     matchMedia:()=>({matches:false}),Blob,URL:TestURL,indexedDB,structuredClone,atob,btoa});
   for (const s of scripts) vm.runInContext(s,ctx);
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("local links only accept a complete key present in this catalog",()=>{
+  const one={key:"xgh-example:1234",title:"Similar title"};
+  const two={key:"ash-example:003b10a5-9393-4000-8044-100100100101",title:one.title};
+  const index=new Map([one,two].map(j=>[j.key,j]));
+  for(const job of [one,two]){
+    assert.equal(Forge.linkedJob(Forge.jobHash(job.key),index),job);
+    assert.equal(Forge.linkedJob("#job="+encodeURIComponent(job.key),index),job);
+  }
+  for(const fragment of ["","1234",one.title,"other:1234","%ZZ","%253A","../../folder",
+                        one.key+"&from=profile","file:///test/example","javascript:example()","x".repeat(512)])
+    assert.equal(Forge.linkedJob("#job="+fragment,index),null);
+  assert.equal(Forge.linkedJob("#history",index),undefined);
+  for(const key of ["foo","<bad>:1","sample:0","invalid key:1",123])assert.equal(Forge.jobHash(key),"");
+});
+test("opening a local bookmark keeps saved status, existing notes and visit history intact",()=>{
+  const sample=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
+  const entry=Forge.update(blank,sample.key,{status:"applied",note:"A private draft"},today);
+  const before=JSON.stringify(entry),storage=new Map([["careerforge:v1",before]]);
+  const fixture={jobs:[sample],syncs:{},boards:{[sample.board]:sample.company}};
+  const open=hash=>mount(storage,false,fixture,undefined,hash);
+  const page=open(Forge.jobHash(sample.key));
+  assert.equal(page.detail.all().find(n=>n.tag==="a").href,sample.url);
+  assert.equal(page.detail.all().find(n=>n.tag==="textarea").value,"A private draft");
+  assert.ok(page.btn("detail","改回待投"));
+  page.btn("detail","取消定位").click();
+  assert.equal(page.testLocation.hash,"");
+  page.btn("detail","定位此岗").click();
+  assert.equal(page.testLocation.hash,Forge.jobHash(sample.key));
+  assert.ok(!page.testLocation.href.includes("draft"));
+  const missing=open("#job=other:123");
+  assert.equal(missing.unavailableJob.open,true);
+  assert.equal(storage.get("careerforge:v1"),before);
+});
 test("temporary pins survive filtering, never replace a fourth role and clear without editing the notebook",()=>{
   const first=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
   const roles=Array.from({length:13},(_,n)=>({...first,company:"Example",board:"demo",id:1001+n,

@@ -7,6 +7,20 @@ const Forge = (() => {
                    fall:["fall","dec"],fallTerm:["fall"],dec:["dec"]};
   const blank = () => ({version:1,grad:"year",records:{},visits:{},remember:true});
   const validKey = key=>/^[a-z0-9_.-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key);
+  // Only the verified board and its posting ID travel in a local bookmark.
+  // Other fragments belong to the document. An invalid job fragment must
+  // never become a search query, application URL, or a different posting.
+  function jobHash(key){
+    return typeof key==="string"&&validKey(key)?"#job="+key:"";
+  }
+  function linkedJob(hash,index){
+    if(typeof hash!=="string"||!hash.startsWith("#job="))return undefined;
+    if(hash.length>220)return null;
+    try{
+      const key=decodeURIComponent(hash.slice(5));
+      return validKey(key)&&index.has(key)?index.get(key):null;
+    }catch{return null;}
+  }
   function visit(state,key,time=Date.now()){
     if(!state.remember||!validKey(key))return state;
     return {...state,visits:{...state.visits,[key]:time}};
@@ -341,6 +355,7 @@ const Forge = (() => {
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
-          read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
+          read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo,
+          jobHash,linkedJob};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

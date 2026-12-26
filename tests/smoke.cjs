@@ -121,6 +121,49 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyLocalLinks(browser){
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  try{
+    const page=await context.newPage(),outbound=[],failures=[];
+    page.setDefaultTimeout(5000);
+    page.on("pageerror",e=>failures.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    const el=id=>page.locator("#"+id);
+    await page.goto(url);
+    const jobs=await page.evaluate(()=>JSON.parse(document.querySelector("#feed").textContent).jobs);
+    const cases=["Greenhouse","Lever","Ashby"].map(source=>jobs.find(j=>j.source===source&&!j.limit&&!j.higher&&!j.missing));
+    cases.push(jobs.find(j=>j.higher||j.limit));
+    const open=async job=>{
+      await page.goto(url+"#job="+encodeURIComponent(job.key));
+      await page.waitForFunction(link=>document.querySelector("#detail a.primary")?.href===link,job.url);
+      assert.equal(await el("detail").locator(".jobAddress").getAttribute("aria-pressed"),"true");
+      const top=(await el("detail").boundingBox()).y;
+      assert.ok(top>=0&&top<100,"mobile job link must reach its own detail");
+      await layout(page,390);
+    };
+    for(const job of cases)await open(job);
+    assert.equal(await el("more").isChecked(),true);
+    await el("detail").locator(".jobAddress").click();
+    assert.equal(page.url(),url);
+    await el("detail").locator(".jobAddress").click();
+    assert.equal(page.url(),url+"#job="+cases.at(-1).key);
+    await page.reload();
+    assert.equal(await el("detail").locator("a.primary").getAttribute("href"),cases.at(-1).url);
+    await page.goto(url+"#job=not-present:123");
+    await el("unavailableJob").waitFor({state:"visible"});
+    await el("dismissLink").click();
+    await page.waitForURL(url);
+    assert.equal(await page.evaluate(()=>localStorage.getItem("careerforge:v1")),null);
+    await open(cases[0]);
+    await el("list").locator(".card[aria-pressed=false]").first().click();
+    assert.equal(page.url(),url);
+    assert.ok(await page.evaluate(()=>localStorage.getItem("careerforge:v1")));
+    assert.deepEqual(outbound,[]);
+    assert.deepEqual(failures,[]);
+    console.log(JSON.stringify({localLinks:cases.length,missingLink:true,automaticWrites:0}));
+  }finally{await context.close();}
+}
+
 async function verifyPostingDays(browser){
   const context=await browser.newContext({viewport:{width:1440,height:960},timezoneId:"America/Los_Angeles"});
   const errors=[],outbound=[];
@@ -839,6 +882,7 @@ async function run(){
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
     await verifyPostingDays(browser);
+    await verifyLocalLinks(browser);
     await verifyJobAreas(browser);
     await verifyJobComparison(browser);
     await verifyBoardFields(browser);
