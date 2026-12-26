@@ -37,13 +37,34 @@ def validate_database(db, *,allow_empty=False):
             except ValueError as exc:
                 raise IntegrityError("岗位字段、原文依据或日期损坏。保留原数据库和上一次页面，暂停写入。") from exc
         invalid=db.execute("""SELECT 1 FROM runs r LEFT JOIN checks c ON c.run=r.id
-            WHERE r.finished IS NOT NULL GROUP BY r.id HAVING count(c.board)<>r.expected LIMIT 1""").fetchone()
+            GROUP BY r.id HAVING typeof(r.expected)<>'integer' OR r.expected<0
+            OR count(c.board)>r.expected OR (r.finished IS NOT NULL AND count(c.board)<>r.expected)
+            LIMIT 1""").fetchone()
         if invalid:
             raise ValueError("invalid batch count")
         orphan=db.execute("""SELECT 1 FROM checks c LEFT JOIN runs r ON c.run=r.id
                              WHERE r.id IS NULL LIMIT 1""").fetchone()
         if orphan:
             raise ValueError("unlinked board check")
+        # SQLite's INTEGER affinity still permits text. The report reader needs
+        # non-negative integers even for partial batches and failed requests.
+        malformed=db.execute("""SELECT 1 FROM checks WHERE
+            typeof(seen)<>'integer' OR seen<0 OR typeof(matches)<>'integer' OR matches<0
+            OR typeof(duplicates)<>'integer' OR duplicates<0 LIMIT 1""").fetchone()
+        if malformed:
+            raise ValueError("invalid board counters")
+        # Validate every retry, including days no longer shown in the summary
+        # and passes superseded by a later manual run. An interrupted retry
+        # can be resumed, but its parent must already have finished.
+        detached=db.execute("""SELECT 1 FROM runs r LEFT JOIN runs a ON a.id=(
+                SELECT max(prev.id) FROM runs prev
+                WHERE prev.day=r.day AND prev.id<r.id AND prev.trigger<>'retry')
+            WHERE r.trigger='retry' AND (a.id IS NULL OR a.finished IS NULL OR EXISTS (
+                SELECT 1 FROM checks c LEFT JOIN checks original
+                ON original.run=a.id AND original.board=c.board
+                WHERE c.run=r.id AND original.run IS NULL)) LIMIT 1""").fetchone()
+        if detached:
+            raise ValueError("retry detached from original run")
         for table in ("events","observations"):
             missing=db.execute(f"""SELECT 1 FROM {table} e LEFT JOIN listings l
                 ON e.board=l.board AND e.post=CAST(l.post AS TEXT) WHERE l.post IS NULL LIMIT 1""").fetchone()
@@ -106,7 +127,8 @@ def checkpoint(db,local,day):
     return target
 
 
-def latest_checkpoint(local):
+def checked_checkpoint(local):
+    """Only recommend a database from which the current reader can build a snapshot."""
     folder=local/"checkpoints"
     if folder.is_symlink() or not folder.is_dir():
         return None
@@ -116,11 +138,18 @@ def latest_checkpoint(local):
         try:
             date.fromisoformat(path.stem)
             with readonly(path) as db:
+                db.execute("BEGIN")
                 validate_database(db)
-            return path
-        except (ValueError,OSError,sqlite3.Error,IntegrityError):
+                return path,catalog.snapshot(db)
+        except (ValueError,TypeError,AttributeError,KeyError,IndexError,OverflowError,
+                OSError,sqlite3.Error,IntegrityError):
             continue
     return None
+
+
+def latest_checkpoint(local):
+    chosen=checked_checkpoint(local)
+    return chosen[0] if chosen else None
 
 
 def fingerprint(path):
@@ -184,6 +213,7 @@ def diagnose(folder):
     page=folder/"CareerForge.html"
     messages=[]
     code=0
+    live_keys=None
     if not path.is_file() or path.is_symlink():
         messages.append("本地岗位库不存在或路径异常。首次使用请先离线构建。")
         code=2
@@ -193,6 +223,7 @@ def diagnose(folder):
                 db.execute("BEGIN")
                 validate_database(db)
                 data=catalog.snapshot(db,not (folder/"Discovery.off").exists())
+                live_keys={job["key"] for job in data["jobs"]}
                 messages.append(f"岗位库正常，共 {len(data['jobs'])} 条记录。")
                 if matches_source(page,data) and not (local/"pending-report").exists():
                     messages.append("页面内容与本机代码、岗位库一致。")
@@ -211,7 +242,7 @@ def diagnose(folder):
         except IntegrityError as exc:
             messages.append(str(exc))
             code=2
-        except (sqlite3.Error,OSError,ValueError,TypeError,AttributeError,KeyError):
+        except (sqlite3.Error,OSError,ValueError,TypeError,AttributeError,KeyError,IndexError,OverflowError):
             messages.append("岗位库未通过检查或被占用。保留原文件，先退出其他写入进程再检查。")
             code=2
     if reader.bundle()=="null":
@@ -222,9 +253,14 @@ def diagnose(folder):
     except (OSError,TypeError,ValueError):
         messages.append("公开候选目录不可用，已有招聘板仍可检查。")
         code=max(code,1)
-    saved=latest_checkpoint(local)
+    saved=checked_checkpoint(local)
     if saved:
-        messages.append("最近可用的同步前副本位于 .local/checkpoints/"+saved.name+"。")
+        file,snapshot=saved
+        saved_keys={job["key"] for job in snapshot["jobs"]}
+        messages.append(f"已只读验证同步前副本 .local/checkpoints/{file.name}，共 {len(saved_keys)} 条记录。")
+        if live_keys is not None:
+            messages.append(f"当前有 {len(live_keys-saved_keys)} 个岗位编号未包含在此副本中。"
+                            "相同编号的内容和状态也可能有变化。")
     elif code==2:
         messages.append("未找到已验证的同步前副本。")
     return code,messages

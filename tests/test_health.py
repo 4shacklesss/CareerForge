@@ -53,6 +53,78 @@ class HealthTests(unittest.TestCase):
             self.assertEqual(before,{f:f.read_bytes() for f in self.local.rglob("*") if f.is_file()})
             self.assertFalse(self.calls)
 
+    def test_doctor_skips_a_retry_only_copy_and_reports_missing_keys_read_only(self):
+        self.seed_checkpoint_fixture()
+        self.build()
+        self.build("manual")
+        previous=health.latest_checkpoint(self.local)
+        damaged=previous.with_name("2027-01-18.sqlite")
+        with health.readonly(self.db) as live, closing(sqlite3.connect(damaged)) as broken:
+            live.backup(broken)
+            with broken:
+                broken.execute("UPDATE runs SET trigger='retry'")
+            with self.assertRaises(health.IntegrityError):
+                health.validate_database(broken)
+        files=(self.db,previous,damaged,self.page)
+        before=[sha256(f.read_bytes()).digest() for f in files]
+        self.assertEqual(health.latest_checkpoint(self.local),previous)
+        status,messages=health.diagnose(self.folder)
+        self.assertEqual(status,0)
+        self.assertIn(previous.name," ".join(messages))
+        self.assertNotIn(damaged.name," ".join(messages))
+        self.assertIn("1 个岗位编号"," ".join(messages))
+        self.assertEqual(before,[sha256(f.read_bytes()).digest() for f in files])
+
+    def test_retries_must_belong_to_their_finished_parent_even_after_another_run(self):
+        self.seed_checkpoint_fixture()
+        self.build("manual")
+        with closing(sqlite3.connect(self.db)) as db:
+            rid=db.execute("""INSERT INTO runs(day,started,finished,expected,trigger)
+                SELECT day,started,NULL,1,'retry' FROM runs ORDER BY id DESC LIMIT 1""").lastrowid
+            self.assertTrue(health.validate_database(db))
+            db.execute("UPDATE runs SET finished=NULL WHERE id<?",(rid,))
+            with self.assertRaises(health.IntegrityError):
+                health.validate_database(db)
+            db.execute("UPDATE runs SET finished=started WHERE id<?",(rid,))
+            db.execute("""INSERT INTO checks(run,board,seen,matches,duplicates,error)
+                        VALUES(?,'figma',1,1,0,NULL)""",(rid,))
+            with self.assertRaises(health.IntegrityError):
+                health.validate_database(db)
+            db.execute("""INSERT INTO runs(day,started,finished,expected,trigger)
+                SELECT day,started,NULL,1,'manual' FROM runs WHERE id=?""",(rid,))
+            with self.assertRaises(health.IntegrityError):
+                health.validate_database(db)
+
+    def test_invalid_sqlite_counts_do_not_reach_the_report_reader(self):
+        self.seed_checkpoint_fixture()
+        self.build("manual")
+        with closing(sqlite3.connect(self.db)) as db:
+            for field,value in (("seen","bad"),("matches",-1),("duplicates",1.5),("expected","bad")):
+                with self.subTest(field=field):
+                    table="runs" if field=="expected" else "checks"
+                    db.execute(f"UPDATE {table} SET {field}=?",(value,))
+                    with self.assertRaises(health.IntegrityError):
+                        health.validate_database(db)
+                    db.rollback()
+                    self.assertTrue(health.validate_database(db))
+
+    def test_checkpoint_must_also_be_readable_by_the_current_snapshot_reader(self):
+        self.seed_checkpoint_fixture()
+        self.build("manual")
+        previous=health.latest_checkpoint(self.local)
+        newer=previous.with_name("2027-01-18.sqlite")
+        with health.readonly(self.db) as live, closing(sqlite3.connect(newer)) as copy:
+            live.backup(copy)
+            self.assertTrue(health.validate_database(copy))
+        self.assertEqual(health.latest_checkpoint(self.local),newer)
+        original=catalog.snapshot
+        def reader(db):
+            if db.execute("SELECT 1 FROM runs").fetchone():
+                raise ValueError("incompatible report")
+            return original(db)
+        with patch("forge.catalog.snapshot",side_effect=reader):
+            self.assertEqual(health.latest_checkpoint(self.local),previous)
+
     def test_a_truncated_page_recovers_before_the_hour_with_no_requests(self):
         self.build()
         good=self.page.read_text(encoding="utf8")
