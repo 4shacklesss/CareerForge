@@ -111,7 +111,9 @@ def extract(board, p, text):
     ] if re.search(regex,title,re.I)]
     higher = (None if UNDERGRAD.search(title) else ADVANCED.search(title)) or re.search(
         r"open to Masters or PhD students entering their final year of study",text,re.I)
-    hint = higher or re.search(r"\b(?:graduat\w*|enrolled|returning to school)\b(?:\s+\S+){1,11}",text,re.I)
+    # Preserve alternatives and preference labels. Starting at "graduate" can
+    # accidentally omit "undergraduate or" and reverse the apparent meaning.
+    hint = higher or eligibility.EDUCATION.search(text)
     job=dict(board=board,id=p["id"],title=title,location=location,kind=kind,
                 areas=areas,skills=skills,window="unknown",
                 reason="标题和地点符合初筛。技能来自描述中的关键词，具体要求待核对。",

@@ -33,6 +33,14 @@ CAUTION = re.compile(r"\bthe company may not be able to employ candidates\b.{0,1
                      r"support future H-1B sponsorship at this time\b",re.I)
 AUTH = re.compile(r"\b(?:U\.S\. Person Required|F-1 students are eligible if they are using "
                   r"Curricular Practical Training \(CPT\)\.)",re.I)
+EDUCATION = re.compile(
+    r"\b(?:undergraduate\s*(?:or|/)\s*graduate (?:degree|candidates)"
+    r"|students entering their final year before graduating"
+    r"|currently enrolled in a degree or education program working toward a bachelor[’']s"
+    r"|must be a recent graduate \(within the last \d+ months\)"
+    r"|students and recent graduates of the Grandes Écoles"
+    r"|we prefer: currently pursuing a graduate degree \(master[’']s or PhD\)"
+    r"|desirable candidates students enrolled in a PhD program)",re.I)
 
 
 def contextual(text, start):

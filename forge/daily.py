@@ -46,7 +46,7 @@ def export_public(db, target):
     if watchlist.status(db):
         raise ValueError("refusing to publish a personal watchlist")
     data={k:db.execute("SELECT * FROM "+k+" ORDER BY rowid").fetchall() for k in TABLES}
-    target.write_text(json.dumps(data,ensure_ascii=False,indent=1)+"\n",encoding="utf8")
+    target.write_text(json.dumps(data,ensure_ascii=False,indent=1)+"\n",encoding="utf8",newline="\n")
 
 
 @contextmanager

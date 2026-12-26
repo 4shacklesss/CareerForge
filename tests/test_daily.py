@@ -118,6 +118,7 @@ class DailyTests(unittest.TestCase):
         self.addCleanup(db.close)
         path=self.folder/"starter.json"
         export_public(db,path)
+        self.assertNotIn(b"\r",path.read_bytes())
         other=connect(":memory:")
         self.addCleanup(other.close)
         initialize(other,path)

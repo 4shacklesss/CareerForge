@@ -58,6 +58,16 @@ class EligibilityTests(unittest.TestCase):
         self.assertNotIn("ruleLimit",mixed)
         self.assertNotIn("window",mixed)
 
+    def test_education_snippets_keep_alternatives_and_preferences(self):
+        for text in ["undergraduate or graduate degree", "undergraduate/graduate degree",
+                     "We prefer: Currently pursuing a graduate degree (Master's or PhD)",
+                     "DESIRABLE CANDIDATES Students enrolled in a PhD program"]:
+            job=extract("stripe",post(),text+" in engineering.")
+            self.assertEqual(job["quote"],text)
+            self.assertFalse(job["higher"])
+            self.assertNotIn("ruleLimit",job)
+        self.assertEqual(extract("stripe",post(),"Remove dates of graduation from your CV.")["quote"],"")
+
     def test_negative_and_conditional_sponsorship_are_separate(self):
         self.assertEqual(facts(YES)["visaQuote"],YES)
         self.assertIn("noSponsorQuote",facts(NO))
