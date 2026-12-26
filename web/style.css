@@ -517,3 +517,148 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   .backupCards section,#restoreReview{padding:11px}
   #backup .tools button{padding-inline:9px;white-space:normal}
 }
+
+/* Temporary job comparison */
+#compareOpen{position:relative}
+#compareCount{position:absolute;right:-5px;top:-6px;min-width:18px;padding:1px 4px;line-height:16px;
+  background:var(--green);color:white;box-shadow:0 0 0 2px white;border-radius:14px;font-weight:700}
+.detailHeading{flex-wrap:wrap;gap:8px}
+.detailHeading .source{margin-left:auto}
+.comparePin{display:inline-flex;align-items:center;padding:6px 10px;font-size:13px;color:var(--green)}
+.comparePin[aria-pressed=true],.compareMark{background:var(--soft);color:var(--green);border-color:#b2d3be}
+.compareMark{border-radius:5px;font-weight:600;padding:2px 6px;font-size:12px}
+.compareQuick{width:100%;color:var(--green);padding:9px 12px;border:1px solid #bfd9c7;
+  border-radius:10px;background:#f1f8ed;font-size:13px;margin-top:10px;text-align:left;white-space:normal}
+.compareQuick::after{content:"→";float:right}
+#comparePanel{width:min(1110px,96vw);max-height:91vh;max-height:91dvh;padding:0;
+  border:none;box-shadow:0 20px 75px #0c271c2b;overflow:hidden}
+#comparePanel[open]{display:flex;flex-direction:column}
+#comparePanel::backdrop{background:#102d2694}
+.compareTop,#compareActions,.compareFind,.comparePages,.cmpBrand,.comparePicked,.compareCandidate{
+  display:flex;align-items:center;gap:12px}
+.compareTop{justify-content:space-between;padding:22px 26px 17px;gap:10px}
+.compareTop h2{font-size:24px;line-height:1.25;letter-spacing:-.45px;margin:0 0 4px}
+#compareHint{line-height:1.5;display:block;font-size:13px}
+.compareTop,#compareActions,#compareNotice{flex:none}
+#compareActions{flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 25px;gap:9px 18px}
+#compareActions .check{margin:0;white-space:nowrap}
+#compareActions button,.comparePages button{font-size:13px;padding:7px 10px}
+#comparePick{border-color:#b5d2c3;color:var(--green)}
+#compareClear{margin-left:auto}
+#compareNotice{margin:0;padding:11px 26px;background:#fff4dc;color:#784308}
+#comparePicker{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--paper);
+  padding:16px 25px 12px;border-top:1px solid var(--line)}
+#compareChosen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.comparePicked{max-width:100%;min-width:0;padding:6px 9px;background:#e7f3e4;border-color:#c3dcc5;
+  border-radius:10px;font-size:13px;color:var(--green);gap:7px}
+.comparePicked span:not(.removeMark){overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.comparePicked .removeMark{font-size:18px}
+.compareFind{flex:none;gap:9px}
+.compareFind input,.compareFind select{min-width:0;padding:11px 13px;background:white}
+.compareFind input{flex:1}
+#compareList{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;
+  margin-top:11px;padding:2px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px}
+.compareCandidate{justify-content:space-between;min-width:0;text-align:left;white-space:normal;
+  background:white;padding:13px 16px;gap:12px}
+.compareCandidateText{min-width:0;overflow-wrap:anywhere}
+.compareCandidateText strong{display:block;font-size:15px}
+.compareCandidateText small{font-weight:400;margin-right:9px;line-height:1.5}
+.candidateAdd{color:var(--green);font-size:13px;white-space:nowrap}
+.candidateHint,.candidateAlert{display:inline-block;color:#266047;font-size:12px}
+.candidateAlert{color:#865119}
+.comparePages{justify-content:center;padding-top:12px;flex:none;flex-wrap:wrap}
+#comparePage{font-size:13px;color:var(--muted)}
+.comparePages button:disabled{opacity:.55;cursor:default}
+#compareSheet{min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line);
+  scrollbar-width:thin;scroll-padding-top:165px;scrollbar-color:#afc3b8 transparent}
+.compareTable{width:100%;border-spacing:0;table-layout:fixed;font-size:14px;line-height:1.55}
+.compareTable th,.compareTable td{vertical-align:top;text-align:left;overflow-wrap:anywhere;
+  padding:13px 18px;border-right:1px solid #e7ece7;border-bottom:1px solid var(--line)}
+.compareTable tr>:last-child{border-right:none}
+.compareTable tbody th,.cmpCorner{width:122px;padding-left:25px;font-size:13px;font-weight:550}
+.compareTable tbody th{background:#f6f8f4;color:#4d665b}
+.compareTable thead th{position:sticky;top:0;z-index:1;background:#153f34;color:white;
+  border-color:#ffffff28;padding-block:14px}
+.compareTable thead .cmpCorner{vertical-align:middle;color:#d5e7dc}
+.cmpBrand{gap:8px;font-size:15px;line-height:1.35}
+.cmpBrand b,.comparePicked b{display:inline-grid;place-items:center;border-radius:6px;background:var(--lime);
+  font-size:13px;color:#173d33;width:24px;height:24px;flex:none;font-weight:750}
+.cmpBrand span{min-width:0;flex:1}
+.cmpRemove,.cmpTitle{background:transparent;border:0;color:white;padding:0}
+.cmpRemove{font-size:21px;border-radius:9px;color:#d3e8dd;min-width:30px;min-height:30px}
+.cmpTitle{margin-top:7px;text-align:left;white-space:normal;font-size:14px;line-height:1.45;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cmpTitle:hover,.cmpRemove:hover{background:#ffffff1c}
+.cmpTitle:hover{text-decoration:underline}
+.cmpId,.cmpHeading .cmpWarn{display:block;margin-top:6px;color:#c4d9ce;font-weight:400}
+.cmpHeading .cmpWarn{color:#ffdd9e}
+.cmpHeading button:focus-visible{outline-color:var(--lime)}
+.cmpValue{white-space:pre-line}
+td.cmpWarn{background:#fff9ee;color:#784309}
+.cmpProof{margin-top:6px;font-size:12px;color:var(--muted)}
+.cmpProof summary{cursor:pointer;color:#30614c;font-weight:550}
+.cmpProof blockquote{white-space:pre-line;margin:7px 0 0;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.compareEmpty,.cmpEnd{line-height:1.65;margin:0;padding:15px 25px}
+.compareEmpty{text-align:center;padding-block:32px}
+.cmpEnd{background:var(--paper);font-size:12px}
+@media(max-width:1170px){#compareOpen span{display:none}}
+@media(max-width:1080px){
+  .compareTable th,.compareTable td{padding:11px 13px}
+  .compareTable thead .cmpCorner{width:100px}
+}
+@media(max-width:720px){
+  #comparePanel{width:calc(100vw - 16px);max-width:none;border-radius:15px;max-height:94dvh}
+  .compareTop{padding:14px 14px 12px}.compareTop h2{font-size:19px}
+  #compareHint{font-size:12px}
+  #compareClose{padding:8px 10px;align-self:start}
+  #compareActions{padding:8px 12px;gap:6px 10px}
+  #compareActions button,.comparePages button{font-size:12px;padding:8px}
+  #compareActions .check{font-size:12px;gap:4px}
+  #compareNotice{padding:9px 12px}
+  #comparePairs{display:flex;margin:0;flex:1 0 100%;background:#eef2ed;border-radius:9px;padding:3px;order:3}
+  #comparePairs button{flex:1;border:none;background:none;padding:6px!important;color:var(--muted)}
+  #comparePairs [aria-pressed=true]{background:white;box-shadow:0 2px 4px #1b3b301c;color:var(--green)}
+  #comparePicker{padding:10px}
+  .compareFind input,.compareFind select{font-size:13px;padding:9px 6px}
+  .compareCandidate{padding:10px;gap:8px}
+  .compareCandidateText strong{font-size:14px}
+  .candidateAdd,.compareCandidateText small,.candidateAlert,.candidateHint,#comparePage{font-size:12px}
+  #compareSheet{scroll-padding-top:185px}
+  .compareTable,.compareTable thead,.compareTable tbody{display:block;width:100%}
+  .compareTable thead{position:sticky;top:0;z-index:1}
+  .compareTable tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .compareTable .cmpCorner{display:none}
+  .compareTable thead th{position:static;padding:10px}
+  .compareTable tbody th{grid-column:1/-1;width:100%;padding:7px 11px;font-size:12px}
+  .compareTable td{padding:10px 11px;font-size:13px}
+  .cmpBrand{font-size:13px;gap:5px}
+  .cmpBrand b{width:21px;height:21px;font-size:12px}
+  .cmpTitle{font-size:13px;-webkit-line-clamp:3;margin-top:4px}
+  .cmpId{font-size:11px}
+  .cmpRemove{min-width:26px}
+  .cmpProof blockquote{font-size:12px;padding:5px 6px}
+  .cmpEnd{padding:12px}
+}
+@media(max-width:580px){
+  .detailHeading .source{order:4;flex-basis:100%}
+  .detailHeading .back{margin-left:auto}
+}
+@media(max-width:365px){
+  .brand{font-size:16px;gap:4px}
+  .brand svg{width:25px;height:25px}
+  .utilities{gap:4px}
+  .utilities button{padding-inline:6px;font-size:12px}
+  #compareActions{gap:5px}
+  .comparePages{gap:7px}
+}
+/* In short landscape windows let the whole dialogue scroll. A sticky row
+   here would cover evidence or hide the picker when a keyboard opens. */
+@media(max-height:570px){
+  #comparePanel[open]{display:block;overflow:auto;overscroll-behavior:contain}
+  #compareSheet,#comparePicker,#compareList{overflow:visible}
+  .compareTable thead,.compareTable thead th{position:static}
+  .compareTop{padding-block:10px}
+  #compareActions{padding-block:6px}
+  .compareTop h2{font-size:18px}
+  #compareHint{font-size:12px}
+}

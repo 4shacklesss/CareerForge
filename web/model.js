@@ -44,6 +44,9 @@ const Forge = (() => {
     if (j.limit) return [5,j.limit];
     if (j.higher) return [5,"研究生岗位"];
     if (j.degree?.status==="conflict") return [3,"学历条件待核"];
+    return graduation(j,grad);
+  }
+  function graduation(j,grad){
     if (j.window === "year") return [0,"面向 2027 届"];
     if (j.window === "recent") return [0,"在读或近期毕业"];
     if (j.window === "student") return [1,"需核对在读时间"];
@@ -164,6 +167,16 @@ const Forge = (() => {
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
   }
+  function searchJob(j,terms){
+    if(!terms.length)return true;
+    const content = [j.company,j.title,j.location,j.id,j.source,...j.skills].join(" ").toLowerCase();
+    return terms.every(t=>{
+      const name=matcher.canonical(t);
+      if(!name)return content.includes(t);
+      return j.skills.some(s=>(matcher.canonical(s)||s)===name)||
+             matcher.terms(j.title).includes(name)||j.company.toLowerCase()===t;
+    });
+  }
   function filter(jobs,state,f,match=()=>({rank:4,entries:[],overlap:[]}),now=Date.now()){
     const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
@@ -178,14 +191,7 @@ const Forge = (() => {
       if (f.matchMode==="entry" && !match(j).entries.length) return false;
       if (f.matchMode==="skills" && !match(j).overlap.length) return false;
       if (f.matchMode==="resume" && !match(j).versions?.length) return false;
-      if (!terms.length)return true;
-      const content = [j.company,j.title,j.location,j.id,j.source,...j.skills].join(" ").toLowerCase();
-      return terms.every(t=>{
-        const name=matcher.canonical(t);
-        if(!name)return content.includes(t);
-        return j.skills.some(s=>(matcher.canonical(s)||s)===name)||
-               matcher.terms(j.title).includes(name)||j.company.toLowerCase()===t;
-      });
+      return searchJob(j,terms);
     });
     const dates=f.order==="closing"?new Map(matches.map(j=>[j,deadline(j,now)])):null;
     matches.sort((a,b) => {
@@ -280,6 +286,6 @@ const Forge = (() => {
     }
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
+  return {blank,info,fit,graduation,filter,searchJob,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

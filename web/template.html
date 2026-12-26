@@ -14,6 +14,9 @@
   <nav id="nav" aria-label="求职视图"></nav>
   <div class="utilities">
     <button id="personal" class="primary">我的资料</button>
+    <button id="compareOpen" aria-label="岗位对比" title="岗位对比" aria-haspopup="dialog" aria-controls="comparePanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="14" y="4" width="7.5" height="16" rx="1.5"/><path d="M3 9h6.5M14.5 9H21"/></svg><span>岗位对比</span><small id="compareCount" hidden></small>
+    </button>
     <button id="recent" aria-label="最近看过" title="最近看过">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><span>最近看过</span>
     </button>
@@ -102,6 +105,34 @@
   <footer>CareerForge <!--VERSION--> · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
 </main>
 <datalist id="versions"></datalist>
+<dialog id="comparePanel" aria-labelledby="compareTitle">
+  <div class="compareTop">
+    <div><h2 id="compareTitle">岗位对比</h2><small id="compareHint">最多 3 个岗位，仅保留在当前页面。</small></div>
+    <button id="compareClose">关闭</button>
+  </div>
+  <div id="compareActions">
+    <button id="comparePick">选择岗位</button>
+    <label class="check" id="compareDiffLabel"><input type="checkbox" id="compareDiff">只看差异</label>
+    <div id="comparePairs" role="group" aria-label="选择要查看的两个岗位" hidden></div>
+    <button id="compareClear" class="quiet">清空对比</button>
+  </div>
+  <p id="compareNotice" role="status" hidden></p>
+  <section id="comparePicker" aria-label="选择对比岗位" hidden>
+    <div id="compareChosen"></div>
+    <div class="compareFind">
+      <input id="compareSearch" type="search" placeholder="公司、岗位、城市或编号" aria-label="查找对比岗位" autocomplete="off">
+      <select id="compareSource" aria-label="对比候选范围">
+        <option value="shown">当前列表</option><option value="saved">待投清单</option>
+        <option value="recent">最近看过</option><option value="all">全部含受限</option>
+      </select>
+    </div>
+    <div id="compareList"></div>
+    <div class="comparePages">
+      <button id="comparePrior">上一页</button><span id="comparePage" aria-live="polite"></span><button id="compareNext">下一页</button>
+    </div>
+  </section>
+  <div id="compareSheet" tabindex="0" role="region" aria-label="各岗位条件与原文" hidden></div>
+</dialog>
 <dialog id="profile" aria-labelledby="profileTitle">
   <div class="line"><h2 id="profileTitle">我的资料</h2><button id="closeProfile">关闭</button></div>
   <p class="privateHint">仅存于当前浏览器。资料和简历不会随岗位同步上传。换路径或清理浏览器前请备份。</p>
@@ -233,6 +264,7 @@
 <script>/*REVIEW*/</script>
 <script>/*EDITOR*/</script>
 <script>/*BACKUP*/</script>
+<script>/*COMPARE*/</script>
 <script>/*VIEW*/</script>
 </body>
 </html>

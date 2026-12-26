@@ -365,6 +365,7 @@ def document(data):
            .replace("/*READER*/",read("reader.js").replace("/*PDFJS*/null",reader.bundle()))
            .replace("/*REVIEW*/",read("review.js"))
            .replace("/*EDITOR*/",read("editor.js")).replace("/*BACKUP*/",read("backup.js"))
+           .replace("/*COMPARE*/",read("compare.js"))
            .replace("/*VIEW*/",read("app.js"))
            .replace("<!--CATALOG-->",encoded))
     return doc

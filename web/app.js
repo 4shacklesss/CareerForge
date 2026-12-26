@@ -375,6 +375,7 @@
     $("extras").hidden=f.tab!=="new"||!!segment;
     const now=Date.now();
     const filtered=Forge.filter(jobs,state,f,compare,now);
+    jobComparison.reset(filtered);
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
     const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
@@ -397,7 +398,7 @@
       b.setAttribute("aria-pressed",String(selected===j.key));
       const head=el("span","line"); head.append(company(j),pill(j));
       const meta=el("span","meta");
-      meta.append(el("span","location",j.location));
+      meta.append(el("span","location",j.location),jobComparison.badge(j));
       if(segment) meta.append(el("span","status",Forge.tabs[Forge.info(state,j.key).status]));
       if(j.related?.length) meta.append(el("span","status","可能重复"));
       if(j.visaQuote&&!j.missing) meta.append(el("span","visa","明确担保"));
@@ -703,7 +704,7 @@
     if(!j) return;
     panel.scrollTop=0;
     const row=Forge.info(state,j.key);
-    const top=el("div","line");
+    const top=el("div","line detailHeading");
     top.append(company(j),btn("返回列表","back",()=>$("list").scrollIntoView({block:"start"})),
                el("span","source",j.indexed?"公开索引 · "+j.reviewed:j.changed?"需重新核对":j.reviewed?"原文核对于 "+j.reviewed:"规则初筛 · "+date(j.last)));
     panel.append(top,el("h2","title",j.title),el("p","place",j.location+"　·　"+(j.source||"Greenhouse")+"　·　#"+j.id));
@@ -740,7 +741,7 @@
         if(key!=="applied"&&matchMedia("(max-width: 850px)").matches) $("list").scrollIntoView({block:"start"});
       }));
     }
-    panel.append(action);
+    panel.append(action,jobComparison.attach(top,j));
     submissions(panel,j);
     showTerms(panel,j);
     if(j.related?.length){
@@ -891,6 +892,8 @@
       line.append(el("strong","",title),el("span","",status+verifiedInfo)); $("sources").append(line);
     }
   }
+  const jobComparison=JobComparison.create({$,el,btn,jobs,index,get:()=>state,match:compare,wage,ruleName,
+    offices:officeNames,syncs,drops:reports[0]?.drops,date,jump,toast});
   showDirectory();
   $("findSource").oninput=sources;
   $("filtersToggle").onclick=()=>{

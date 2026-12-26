@@ -121,6 +121,126 @@ async function shot(page,name){
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
+async function verifyJobComparison(browser){
+  const context=await browser.newContext({viewport:{width:1440,height:960}});
+  const errors=[],outbound=[];
+  try{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>errors.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    await page.goto(url);
+    const el=id=>page.locator("#"+id);
+    const jobs=JSON.parse(await el("feed").textContent()).jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.paused&&!j.changed);
+    const take=(id,fallback)=>jobs.find(j=>String(j.id)===id)||jobs.find(fallback);
+    const one=take("8417735",j=>j.degree&&j.dateQuote)||jobs[0];
+    const two=take("8257205",j=>j!==one&&j.company!==one.company);
+    const three=take("3fba1c39-c5cb-47d7-9ad2-1cec4d7e9d0c",j=>j!==one&&j!==two&&String(j.id).length>12);
+    assert.equal(new Set([one,two,three]).size,3);
+    const pin=el("detail").locator(".comparePin"),head=el("compareSheet").locator(".cmpHeading");
+    const pick=async job=>{
+      await el("compareSource").selectOption("all");
+      await el("compareSearch").fill(String(job.id));
+      const listed=el("compareList").locator(".compareCandidate");
+      assert.equal(await listed.count(),1);
+      await listed.click();
+    };
+    const check=async width=>{
+      await page.setViewportSize({width,height:width>850?960:844});
+      const expected=width>720?3:2;
+      await page.waitForFunction(n=>document.querySelectorAll("#compareSheet .cmpHeading").length===n,expected);
+      await layout(page,width);
+      await checkPanel();
+    };
+    async function checkPanel(){
+      const problems=await page.evaluate(()=>{
+        const panel=document.getElementById("comparePanel"),r=panel.getBoundingClientRect();
+        const sheet=document.getElementById("compareSheet"),head=sheet.querySelector("thead");
+        const problems=[panel,...panel.querySelectorAll("#compareList, #compareSheet, .compareTable, .compareCandidate, .compareFind, .cmpHeading, td")]
+          .filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth>0).map(e=>[e.className||e.id,e.scrollWidth-e.clientWidth]);
+        if(r.top<0||r.bottom>innerHeight+1||r.left<0||r.right>innerWidth+1)problems.push(["panel",r.toJSON()]);
+        if(!sheet.hidden&&head&&sheet.clientHeight-head.clientHeight<110)problems.push(["too little content",sheet.clientHeight]);
+        return problems;
+      });
+      assert.deepEqual(problems,[],"comparison overflow at "+page.viewportSize().width+" "+JSON.stringify(problems));
+    }
+    await el("compareOpen").click();
+    await checkPanel();
+    await shot(page,"compare-pick");
+    await el("compareNext").click();
+    assert.match(await el("comparePage").textContent(),/2 \//);
+    await el("comparePrior").click();
+    await page.setViewportSize({width:568,height:320});
+    await checkPanel();
+    await el("compareNext").click();
+    assert.ok(await el("compareSearch").evaluate(node=>node.getBoundingClientRect().bottom<innerHeight));
+    await page.setViewportSize({width:1440,height:960});
+    await page.keyboard.press("Escape");
+    assert.equal(await el("comparePanel").isVisible(),false);
+    await el("search").fill(String(one.id));
+    const before=await page.evaluate(()=>localStorage.getItem("careerforge:v1"));
+    await pin.click();
+    assert.equal(await pin.getAttribute("aria-pressed"),"true");
+    await el("detail").locator(".compareQuick").click();
+    await pick(two);
+    assert.equal(await head.count(),2);
+    await shot(page,"compare-two");
+    await el("comparePick").click();
+    await el("compareSource").selectOption("all");
+    for(const width of [390,320,720,850,1440]){
+      await page.setViewportSize({width,height:width>850?960:844});
+      await checkPanel();
+      if(width===390)await shot(page,"compare-pick-mobile");
+    }
+    await pick(three);
+    await check(1440);
+    assert.deepEqual(await head.locator(".cmpTitle").allTextContents(),[one.title,two.title,three.title]);
+    await shot(page,"compare-desktop");
+    const rows=el("compareSheet").locator("tbody tr"),total=await rows.count();
+    await el("compareDiff").check();
+    assert.ok(await rows.count()<total&&await rows.count()>0);
+    await el("compareDiff").uncheck();
+    const proof=el("compareSheet").locator(".cmpProof").first();
+    await proof.locator("summary").click();
+    assert.ok(await proof.locator("blockquote").first().isVisible());
+    await shot(page,"compare-proof");
+    for(const width of [1200,1081,1024,940,850,768,721,720,620,390,360,320]){
+      await check(width);
+      if(width===390)await shot(page,"compare-mobile");
+    }
+    const pairs=el("comparePairs").locator("button");
+    assert.equal(await pairs.count(),3);
+    await pairs.last().click();
+    assert.deepEqual(await head.locator(".cmpTitle").allTextContents(),[two.title,three.title]);
+    await el("compareSheet").evaluate(node=>{node.scrollTop=node.scrollHeight;});
+    assert.ok(await head.first().evaluate(node=>node.getBoundingClientRect().top>=0));
+    await shot(page,"compare-small");
+    await page.setViewportSize({width:640,height:360});
+    await checkPanel();
+    await el("compareSheet").locator("tbody tr").last().scrollIntoViewIfNeeded();
+    assert.ok(await el("compareSheet").locator("tbody tr").last().evaluate(node=>node.getBoundingClientRect().top<innerHeight));
+    await check(320);
+    assert.equal(await page.evaluate(()=>localStorage.getItem("careerforge:v1")),before);
+    await head.last().locator(".cmpTitle").click();
+    assert.equal(await el("comparePanel").isVisible(),false);
+    assert.ok((await el("detail").locator(".place").innerText()).includes("#"+three.id));
+    assert.ok(await el("detail").evaluate(node=>node.getBoundingClientRect().top<innerHeight));
+    await el("compareOpen").click();
+    await head.first().locator(".cmpRemove").click();
+    assert.equal(await el("compareCount").textContent(),"2");
+    await page.reload();
+    assert.equal(await el("compareCount").isVisible(),false);
+    await el("compareOpen").click();
+    await el("compareSource").selectOption("recent");
+    assert.equal(await el("compareList").locator(".compareCandidate").count(),1);
+    await el("compareList").locator(".compareCandidate").click();
+    await el("compareClear").click();
+    assert.equal(await el("compareCount").isVisible(),false);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(outbound,[]);
+    console.log(JSON.stringify({compareConditions:total,compareWidths:13,shortComparisonWindows:2,offlineComparison:true}));
+  }finally{await context.close();}
+}
 async function verifyBoardFields(browser){
   const raw=readFileSync(new URL(url),"utf8").match(/<script[^>]*id="feed"[^>]*>([\s\S]*?)<\/script>/)[1];
   const rows=JSON.parse(raw).jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.paused&&!j.changed);
@@ -593,6 +713,7 @@ async function run(){
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
+    await verifyJobComparison(browser);
     await verifyBoardFields(browser);
     await verifyEducation(browser);
     await verifySnapshotClock(browser);

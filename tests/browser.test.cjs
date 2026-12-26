@@ -5,12 +5,76 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const Forge=require("../web/model.js");
+const JobComparison=require("../web/compare.js");
 const {jobs}=require("../data/public.json");
 const byId=id=>jobs.find(j=>j.id===id);
 const blank=Forge.blank();
 const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
+
+test("differences use source evidence while omitting personal text, dated activity and stale conditions",()=>{
+  const base={...jobs[0],board:"example",key:"example:1",id:1,source:"Greenhouse",limit:"",higher:false,
+    window:"year",company:"Example",title:"Engineer",last:"2026-12-22",missing:null,changed:false,
+    dateQuote:"Graduate in 2027",skills:["Go"],technical:[{kind:"required",quote:"Knowledge of Go",skills:["Go"]}],
+    degree:{status:"bachelor",evidence:[{kind:"bachelor",quote:"Bachelor in CS"}]},
+    conditions:[{type:"schedule",quote:"Summer 2027"}],workplace:{mode:"onsite",
+      evidence:[{source:"field",quote:"OnSite"}]},
+    deadline:{kind:"ongoing",evidence:[{quote:"On a rolling basis"}]},
+    pay:[{low:"47",high:"47",unit:"hour",quote:"US $47 per hour"}]};
+  const other={...base,key:"example:2",id:2};
+  const context={state:blank,match:()=>({active:true,overlap:["Go"],versions:[{name:"private-file.pdf"}]}),
+    offices:{onsite:"现场办公"},ruleName:()=>"rule",wage:r=>r.low+" "+r.unit,date:v=>v};
+  const full=JobComparison.table([base,other],context,false);
+  const cell=(report,label,n=0)=>report.rows.find(row=>row.label===label).values[n];
+  assert.equal(full.same,full.rows.length);
+  assert.equal(cell(full,"薪资").value,"47 hour");
+  assert.equal(cell(full,"我的技术交集").value,"Go");
+  const special={...other,limit:"三年全职经验",deadline:{kind:"time",when:"2027-01-01T08:00:00Z"}};
+  const resume=JobComparison.table([base,special],{...context,match:j=>({versions:j===base?[]:[
+    {label:"private-filename",found:[{skill:"Go",quote:"private-excerpt"}]},
+    {label:"second-draft",found:[{skill:"Go"},{skill:"Python"}]}]})},false);
+  assert.equal(cell(resume,"初筛限制",1).value,"三年全职经验");
+  assert.equal(cell(resume,"毕业窗口",1).value,"面向 2027 届");
+  assert.match(cell(resume,"申请截止",1).value,/本机 UTC/);
+  assert.equal(cell(resume,"简历提及",1).value,"Go、Python");
+  assert.doesNotMatch(JSON.stringify(resume),/private-|second-draft/);
+  assert.ok(!full.rows.some(row=>["初筛限制","简历提及"].includes(row.label)));
+  assert.deepEqual(cell(full,"办公方式").proof,["招聘板 · OnSite"]);
+  assert.deepEqual(JobComparison.table([base,other],context,true).rows,[]);
+  const extra={...other,degree:{...other.degree,evidence:[{kind:"bachelor",quote:"Bachelor in EE"}]}};
+  const only=JobComparison.table([base,extra],context,true);
+  assert.deepEqual(only.rows.map(x=>x.label),["学历与在读"]);
+  assert.equal(only.rows[0].values[0].value,only.rows[0].values[1].value);
+  const state=Forge.visit(Forge.update(blank,other.key,
+    {status:"applied",note:"private-note",resume:"private-version"},today),other.key,1234567890);
+  const report=JobComparison.table([base,other],{...context,state},false);
+  assert.equal(cell(report,"我的进度",1).value,"已投");
+  assert.doesNotMatch(JSON.stringify(report),/private-|1234567890|2026-12-23/);
+  for(const field of ["missing","paused","changed","withdrawn"]){
+    const old=JobComparison.table([base,{...other,[field]:true}],context,false);
+    assert.ok(old.columns[1].reason);
+    assert.ok(old.rows.slice(2,-1).every(row=>row.values[1].value==="查看历史详情"&&!row.values[1].proof.length));
+  }
+  const sparse=JobComparison.table([{...base,deadline:null,pay:[],technical:[],workplace:null,conditions:[]}],context,false);
+  for(const key of ["薪资","办公方式","申请截止"])assert.equal(cell(sparse,key).value,"待核实");
+});
+
+test("comparison picker uses main search rules, stable keys, saved status and real visit order",()=>{
+  const base={...jobs[0],title:"Backend Engineer",company:"Example",board:"demo",key:"demo:1",id:1,skills:["JavaScript"]};
+  const two={...base,id:2,key:"demo:2",skills:["Java"]},three={...two,id:3,key:"demo:3"};
+  const all=[base,two,three];
+  const state=Forge.visit(Forge.visit(Forge.update(blank,three.key,{status:"saved"},today),base.key,1),two.key,2);
+  const pick=(source,query="",pins=[])=>JobComparison.candidates(all,pins,state,source,query,[base,two],two.key);
+  assert.deepEqual(pick("shown"),[two,base]);
+  assert.deepEqual(pick("saved"),[three]);
+  assert.deepEqual(pick("recent"),[two,base]);
+  assert.deepEqual(pick("all","  exAMPle   Java "),[two,three]);
+  assert.deepEqual(pick("all","example js"),[base]);
+  assert.deepEqual(pick("all","2"),[two]);
+  assert.deepEqual(pick("all","",[two.key]),[base,three]);
+  assert.deepEqual(pick("shown","",[base.key,two.key]),[]);
+});
 
 test("posted salary fields agree numerically without hiding an inconsistent original",()=>{
   const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
@@ -303,6 +367,64 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined){
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+test("temporary pins survive filtering, never replace a fourth role and clear without editing the notebook",()=>{
+  const first=jobs.find(j=>!j.higher&&!j.limit&&!j.missing);
+  const roles=Array.from({length:13},(_,n)=>({...first,company:"Example",board:"demo",id:1001+n,
+    key:"demo:"+(1001+n),location:"City "+n,title:"Same Engineer"}));
+  const data={jobs:roles,boards:{demo:"Example"},syncs:{}};
+  const saved=Forge.visit(Forge.update(blank,roles[12].key,{status:"saved",note:"private note"},today),roles[10].key);
+  const storage=new Map([["careerforge:v1",JSON.stringify(saved)]]);
+  const ui=mount(storage,false,data);
+  const nodes=(root,css)=>root.all().filter(x=>x.className===css);
+  const pin=()=>nodes(ui.detail,"comparePin")[0];
+  const search=s=>{ui.search.value=s;ui.search.oninput();};
+  const candidates=()=>nodes(ui.compareList,"compareCandidate");
+  const headers=()=>nodes(ui.compareSheet,"cmpHeading");
+  const select=s=>{ui.compareSource.value=s;ui.compareSource.onchange();};
+  const filter=s=>{ui.compareSearch.value=s;ui.compareSearch.oninput();};
+  const note=ui.detail.all().find(el=>el.tag==="textarea");
+  note.value="still here";note.oninput();
+  const previous=[...storage];
+  pin().click();
+  assert.equal(pin().attrs["aria-pressed"],"true");
+  assert.equal(ui.compareCount.textContent,"1");
+  assert.equal(nodes(ui.list,"compareMark").filter(x=>!x.hidden).length,1);
+  nodes(ui.detail,"compareQuick")[0].click();
+  assert.equal(ui.comparePanel.open,true);
+  assert.equal(candidates().length,7);
+  ui.compareNext.click();assert.equal(candidates().length,4);
+  ui.comparePrior.click();assert.equal(candidates().length,7);
+  filter("no results");assert.equal(candidates().length,0);
+  filter("");select("saved");assert.equal(candidates().length,1);
+  candidates()[0].click();
+  assert.equal(headers().length,2);
+  const count=ui.compareSheet.all().filter(x=>x.tag==="tr").length;
+  ui.compareDiff.checked=true;ui.compareDiff.onchange();
+  assert.ok(ui.compareSheet.all().filter(x=>x.tag==="tr").length<count);
+  assert.ok(ui.compareSheet.all().some(x=>x.textContent==="待投"));
+  assert.ok(ui.compareSheet.all().every(x=>!String(x.textContent).includes("private note")));
+  ui.comparePick.click();select("recent");filter("1011");
+  candidates()[0].click();assert.equal(headers().length,3);
+  ui.compareClose.click();
+  assert.equal(ui.detail.all().find(el=>el.tag==="textarea"),note);
+  assert.equal(note.value,"still here");
+  search("1008");pin().click();
+  assert.match(ui.compareNotice.textContent,/已选 3/);
+  assert.equal(headers().length,3);
+  assert.equal(pin().attrs["aria-pressed"],"false");
+  nodes(ui.compareSheet,"cmpRemove")[1].click();
+  assert.equal(headers().length,2);
+  ui.compareClose.click();
+  pin().click();
+  assert.equal(ui.compareCount.textContent,"3");
+  assert.equal(pin().attrs["aria-pressed"],"true");
+  ui.compareOpen.click();
+  assert.equal(mount(storage,false,data).compareCount.hidden,true);
+  ui.compareClear.click();
+  assert.equal(ui.comparePanel.open,false);
+  assert.equal(ui.compareCount.hidden,true);
+  assert.deepEqual([...storage],previous);
+});
 test("independent official fields retain source, original units, conflicting text and heading origin",()=>{
   const base=jobs.find(j=>!j.limit&&!j.higher&&!j.missing);
   const role={...base,source:"Lever",workplace:{mode:"conflict",evidence:[
