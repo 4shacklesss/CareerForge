@@ -165,7 +165,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
     saved={pid:records.parse(payload) for pid,payload,_,_ in rows}
     missing={pid:since for pid,_,since,_ in rows}
     hashes={pid:d for pid,_,_,d in rows}
-    matched=0
+    retained={}
     with db:
         for pid, p in posts.items():
             previous = saved.get(pid)
@@ -206,7 +206,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                                sourceLocation=clean((p.get("location") or {}).get("name") or "")[:180])
                 if not job:
                     continue
-            matched+=1
+            retained[pid]=job
             if job.get("changed"):
                 # Old provider fields and the evidence derived from them must
                 # be invalidated together, even when extraction no longer matches.
@@ -236,17 +236,21 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                     ON CONFLICT(board,post) DO UPDATE SET payload=excluded.payload,
                     last_seen=excluded.last_seen,missing_since=NULL""",
                            (board,pid,payload,now,now))
-        if changes.check(db,run,board,len(posts),matched,len(data["jobs"])-len(posts)):
+        if changes.check(db,run,board,len(posts),len(retained),len(data["jobs"])-len(posts)):
             for pid in saved.keys()-posts.keys():
                 changes.absent(db,board,pid,now,missing[pid])
         db.execute("INSERT OR REPLACE INTO syncs VALUES(?,?,?,NULL)",(board,now,now))
+    # Expose the same validated response to an optional one-off local review.
+    # Callers do not need a second network request or a cache of entire feeds.
+    return posts,retained
 
 
 def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progress=None,
-            prefetched=None, *, started_at=None):
+            prefetched=None, *, started_at=None, review=None):
     """Commit per board, never hold a database lock while waiting for the network."""
     boards = list(dict.fromkeys(boards))
     sites=directory.registry(db)
+    private=set(watchlist.status(db)) if review is not None else set()
     if loader is None:
         loader=partial(fetch,sites=sites)
     def load(board):
@@ -288,8 +292,9 @@ def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progr
         while pending:
             future=next(as_completed(pending))
             board=pending.pop(future)
+            batch=None
             try:
-                apply_board(db,board,future.result(),start,run=run,sites=sites)
+                batch=apply_board(db,board,future.result(),start,run=run,sites=sites)
             except (OSError,HTTPException,ValueError,TypeError,AttributeError,KeyError,RuntimeError) as exc:
                 error=f"HTTP {exc.code}" if isinstance(exc,HTTPError) else type(exc).__name__
                 errors[board]=error
@@ -298,6 +303,9 @@ def refresh(db, boards=EMPLOYERS, loader=None, now=None, trigger="manual", progr
                         ON CONFLICT(board) DO UPDATE SET checked=excluded.checked,error=excluded.error""",
                                (board,start,error))
                     changes.check(db,run,board,error=error)
+            if review is not None and board not in private:
+                review(board,sites[board],batch)
+            del batch
             if progress:
                 progress(board,errors.get(board))
             submit()

@@ -39,9 +39,13 @@ def main():
     mode.add_argument("--repair-page",action="store_true",help="regenerate a stale page offline from verified local data")
     cli.add_argument("--hour",type=int,default=8,choices=range(24),metavar="0-23")
     cli.add_argument("--open-page",action="store_true",help="open the completed startup, refresh or repair page")
+    cli.add_argument("--review-screening",action="store_true",
+                     help="review the same public responses during a single --daily or --refresh run")
     args=cli.parse_args()
     if args.open_page and not (args.startup or args.refresh or args.repair_page):
         cli.error("--open-page requires --startup, --refresh or --repair-page")
+    if args.review_screening and not (args.daily or args.refresh):
+        cli.error("--review-screening requires --daily or --refresh")
     try:
         if args.check_public:
             data=check_public(ROOT/"data/starter.json")
@@ -72,7 +76,13 @@ def main():
             checked+=1
             if not args.startup or err or checked==1 or checked%10==0:
                 print(checked,key,err or "OK",flush=True)
-        result=build(ROOT,action,args.hour,progress=progress)
+        options={}
+        if args.review_screening:
+            from .screening import Review
+            options["review"]=Review()
+        result=build(ROOT,action,args.hour,progress=progress,**options)
+        if args.review_screening:
+            options["review"].publish(ROOT/".local")
         if args.open_page and result in (0,1):
             open_page()
         return result
