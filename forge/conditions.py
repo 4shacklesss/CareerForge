@@ -5,7 +5,7 @@ never imply the applicant's legal status, eligibility or willingness to relocate
 """
 import re
 
-from . import compensation, submission
+from . import compensation, internship, submission
 
 
 FIELDS=("workplace","pay","conditions","submission")
@@ -96,6 +96,22 @@ REQUIREMENTS=[
     ("education",r"this should be your final internship before graduating\."),
     ("education",r"candidates can participate in the fellowship during Grandes Écoles[’'] gap year, "
                  r"as a 3rd year internship, or within 12-months of graduation\."),
+    ("education",r"co-ops are only available to students enrolled in a co-op program(?=\.|$)"),
+    ("education",r"currently enrolled as a 2nd or 3rd year student at a leading Grande École, or recently graduated"),
+    ("education",r"cannot be enrolled in university classes during the internship period"),
+    ("education",r"applicants must be a recent graduate \(within the last \d{1,2} months\)"),
+    ("education",r"(?:university )?students entering their final year before graduating with a computer science or related major"),
+    ("schedule",r"summer \d{1,2}-week co-op, or summer \d{1,2}-week internship(?=\.|$)"),
+    ("schedule",r"this paid, (?:ten|\d{1,2})-week internship is planned for early [A-Za-z]+ through early "
+                r"[A-Za-z]+ 20\d\d, with a schedule of up to \d{1,2} hours per week(?=\.|$)"),
+    ("schedule",r"as a summer intern, you[’']ll join our \d{1,2}-\d{1,2} week program"),
+    ("schedule",r"interns \(\d{1,2} or \d{1,2}(?:-week co-ops| weeks)\)"),
+    ("schedule",r"with a (?:\d{1,2}/\d{1,2}, ){1,4}\d{1,2}/\d{1,2} or \d{1,2}/\d{1,2} start date(?=\.|$)"),
+    ("schedule",r"able to commit to a full-time, \d{1,2}-week internship beginning in [A-Za-z]+/[A-Za-z]+ 20\d\d"),
+    ("schedule",r"(?:this is a |during our )?\d{1,2}-week (?:software engineer )?internship"
+                r"(?: during summer 20\d\d)?(?=\.|$|, interns)"),
+    ("schedule",r"ability to work full-time for the duration of the internship(?=\.|$)"),
+    ("schedule",r"available to relocate to [A-Za-z ]{2,40} for \d{1,2}-\d{1,2} months starting [A-Za-z]+ 20\d\d"),
     ("schedule",r"fellowships will begin [A-Za-z]{3,9} 20\d\d\."),
     ("schedule",r"must be able to start internship on [A-Za-z]{3,9} \d{1,2}, 20\d\d"),
     ("schedule",r"available for a (?:summer 2027 internship \(may/june start dates\) in San Francisco or New York"
@@ -106,21 +122,29 @@ REQUIREMENTS=[(kind,re.compile(r"\b"+pattern,re.I)) for kind,pattern in REQUIREM
 
 
 def conditions(text):
-    results=[]
+    results=internship.periods(text)
     for kind,rule in REQUIREMENTS:
         for match in rule.finditer(text):
             before=text[max(0,match.start()-50):match.start()]
             after=text[match.end():match.end()+50]
-            if (HEDGE.search(before) or VARIANT.search(after) or
-                    re.search(r"\b(?:no|without|prefer(?:red)?|optional|not require|not required)"
-                              r"[: ]*(?:an? )?$",before,re.I)
+            negative=re.search(r"\b(?:no|without|prefer(?:red)?|optional|not require|not required)"
+                               r"[: ]*(?:an? )?$",before,re.I)
+            # List headings often collapse into the preceding bullet when
+            # HTML is flattened. A separate "Must" can start a new clause.
+            if match.group().startswith("Must ") and re.search(r"\b(?:is|are) not required\s+$",before,re.I):
+                negative=None
+            if (HEDGE.search(before) or VARIANT.search(after) or negative
                     or re.match(r"\s*(?:(?:is|are) )?(?:not (?:required|needed)|optional|preferred)\b",after,re.I)):
                 continue
             quote=match.group()
             if any(quote.casefold() in result["quote"].casefold() for result in results):
                 continue
             results=[row for row in results if row["quote"].casefold() not in quote.casefold()]
-            results.append(dict(type=kind,quote=quote))
+            row=dict(type=kind,quote=quote)
+            month=internship.start_month(quote) if kind=="schedule" else None
+            if month:
+                row["startMonth"]=month
+            results.append(row)
             if len(results)>=8:
                 return results
     return results
