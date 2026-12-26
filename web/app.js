@@ -105,7 +105,7 @@
     baseline:"公司首次接入时发现的岗位，可能早于这份日报发布。",
     related:"同公司、同标题、同地点的不同编号，包含可能的重发。请比较原文再决定。"
   };
-  let daily=reports[0], segment="";
+  let daily=reports[0], segment="", focusKey="", expandedReport=false;
   const index=new Map(jobs.map(j=>[j.key,j]));
   const localTime=stamp=>new Date(stamp).toLocaleTimeString("zh-CN",{hourCycle:"h23",hour:"2-digit",minute:"2-digit"});
   function retryText(report){
@@ -159,6 +159,7 @@
   }
   function initReport(){
     if (!daily) return;
+    expandedReport=!daily.end||!!daily.failed||!!Object.keys(daily.drops||{}).length;
     for(const item of reports){
       const opt=el("option","",item.day+(item.day===today()?" · 今天":""));
       opt.value=item.day;
@@ -166,11 +167,66 @@
     }
     $("day").onchange=()=>{
       daily=reports.find(item=>item.day===$("day").value)||reports[0];
-      selected=""; clearFilters(); draw();
+      expandedReport=true; selected=""; clearFilters(); draw();
     };
     $("alljobs").onclick=()=>setTab("new");
+    $("reportToggle").onclick=()=>{expandedReport=!expandedReport;drawReport();};
     $("healthButton").onclick=health;
     $("closeHealth").onclick=()=>$("healthPanel").close();
+  }
+  function selectSegment(key,groups){
+    const next=key===segment?"":key;
+    selected="";clearFilters();
+    segment=next;
+    f.keys=segment?groups[segment]:null;
+    if(segment)expandedReport=true;
+    draw();
+  }
+  function renderFocus(groups){
+    const bar=$("focusRow"),shortcut=$("focusJob"),quick=$("quickChanges");
+    bar.hidden=daily!==reports[0]||!!segment;
+    if(bar.hidden)return;
+    const options=Forge.focus(jobs,state,daily,syncs);
+    const slot=Math.max(0,options.findIndex(item=>item.job.key===focusKey));
+    const current=options[slot];
+    shortcut.hidden=!current;
+    $("focusNav").hidden=options.length<2;
+    bar.setAttribute("data-focus",String(!!current));
+    if(current){
+      const {job,category,saved,reason,due}=current;
+      const causes={closing:"七天内截止",savedChange:"待投有更新",new:"新增发现",returned:"重新出现"};
+      $("focusCause").textContent=causes[category];
+      $("focusInfo").textContent=category==="closing"?due.day+due.clock+
+        (due.clock?" · 本机时间":" · 时刻待核"):daily.day+" · "+(saved?"待投":"发现");
+      $("focusRole").textContent=job.company+" · "+job.title;
+      $("focusCaption").textContent=(saved?"待投 · ":"")+reason+"　/　"+job.location;
+      shortcut.onclick=()=>{
+        jump(job);
+        $("detail").scrollIntoView({block:"start"});
+      };
+      $("focusCount").textContent=(slot+1)+" / "+options.length;
+      const move=step=>{focusKey=options[(slot+step+options.length)%options.length].job.key;renderFocus(groups);};
+      $("priorFocus").onclick=()=>move(-1);
+      $("nextFocus").onclick=()=>move(1);
+    }
+    quick.replaceChildren();
+    function metric(label,n,click){
+      if(!n||quick.children.length>=3)return;
+      const card=btn("","quickAction",click);
+      card.append(el("span","",label),el("strong","",n));
+      quick.append(card);
+    }
+    for(const key of ["new","updated","returned","baseline"]){
+      metric(labels[key],groups[key].size,()=>selectSegment(key,groups));
+    }
+    const catalog=Forge.filter(jobs,state,{tab:"new",search:"",order:"fit"});
+    metric("明确担保",catalog.filter(j=>j.visaQuote&&!j.changed&&!j.missing).length,()=>{
+      clearFilters();f.sponsor=$("sponsor").checked=true;selected="";draw();
+    });
+    metric("公司轮看",new Set(catalog.map(j=>j.company.toLowerCase().trim())).size,()=>{
+      clearFilters();f.order=$("order").value="company";selected="";draw();
+    });
+    bar.hidden=!current&&!quick.children.length;
   }
   function drawReport(){
     $("brief").hidden=f.tab!=="new"||!daily;
@@ -179,19 +235,18 @@
     const previous=daily.day!==today();
     const drops=Object.entries(daily.drops||{});
     const status=!daily.end?"同步中断":daily.failed?"部分失败":drops.length?"数量异常":"已完成";
+    renderFocus(groups);
+    $("reportDetails").hidden=!expandedReport;
+    $("reportToggle").setAttribute("aria-expanded",String(expandedReport));
+    $("reportToggle").textContent=expandedReport?"收起变化":groups.new.size?
+      "新增 "+groups.new.size+" · 查看变化":"全部变化";
     $("syncinfo").textContent=status+" · 成功 "+daily.success+"/"+daily.expected+
       " 个招聘板 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 个失败":"");
     $("retryStatus").textContent=retryText(daily);
     $("retryStatus").hidden=!$("retryStatus").textContent;
     $("changes").replaceChildren();
     for(const [key,label] of Object.entries(labels)){
-      const tile=btn("","metric",()=>{
-        const next=key===segment?"":key;
-        selected=""; clearFilters();
-        segment=next;
-        f.keys=segment?groups[segment]:null;
-        draw();
-      });
+      const tile=btn("","metric",()=>selectSegment(key,groups));
       tile.append(el("span","metriclabel",label),el("strong","",groups[key].size));
       tile.setAttribute("aria-pressed",String(segment===key));
       if(!groups[key].size) tile.className+=" zero";
@@ -204,7 +259,7 @@
       drops.map(([b,v])=>(boards[b]||b)+"（"+v.before+" → "+v.now+"）").join("、")+"。 ":"";
     $("explain").textContent=warning+(!daily.end?"本轮仅统计已提交的公司，其余来源可能尚无数据。 ":
       previous?"所选日期的历史记录。 ":"")+m;
-    $("alljobs").textContent=segment?"清除筛选":"全部岗位";
+    $("alljobs").hidden=!segment;
   }
   function jump(target){
     if(!target) return;
@@ -250,6 +305,24 @@
   function setTab(key,focus=""){
     f.tab=key; selected=focus; clearFilters(); draw();
   }
+  function activeFilters(){
+    const panel=$("activeFilters");
+    panel.replaceChildren();
+    const chip=(name,remove)=>{
+      const action=btn(name+" ×","clearOne",()=>{remove();selected="";draw();});
+      action.setAttribute("aria-label","取消筛选 "+name);
+      panel.append(action);
+    };
+    if(segment)chip(labels[segment],()=>{segment="";f.keys=null;});
+    if(f.kind)chip(kinds[f.kind],()=>{f.kind="";});
+    if(f.sponsor)chip("明确担保",()=>{f.sponsor=$("sponsor").checked=false;});
+    for(const id of ["area","platform","matchMode",...extraFilters]){
+      if(f[id])chip($(id).selectedOptions?.[0]?.textContent||f[id],()=>{f[id]=$(id).value="";});
+    }
+    if(f.more)chip("含受限岗位",()=>{f.more=$("more").checked=false;});
+    panel.hidden=!panel.children.length;
+    if(!panel.hidden)panel.append(btn("清除筛选","quiet",()=>{clearFilters();selected="";draw();}));
+  }
   function drawNav(){
     $("nav").replaceChildren();
     $("heading").textContent={new:"岗位发现",saved:"待投清单",applied:"投递记录",later:"暂缓考虑"}[f.tab];
@@ -266,7 +339,7 @@
     }
   }
   function draw(){
-    drawNav(); drawReport();
+    drawNav(); drawReport(); activeFilters();
     const n=extraFilters.filter(id=>f[id]).length;
     $("filtersToggle").textContent="更多筛选"+(n?" · "+n:"");
     $("filtersToggle").setAttribute("data-active",String(!!n));
@@ -660,7 +733,7 @@
     const found=discovery.enabled===false?0:[...automated].filter(k=>syncs[k]?.success).length;
     const active=Object.keys(custom).filter(k=>custom[k]);
     const passed=active.filter(k=>syncs[k]?.success).length;
-    $("runinfo").textContent=base+" 家内置公司"+(found?" + "+found+" 个自动发现":"")+(passed?" + "+passed+" 个自选招聘板":"")+"　·　"+jobs.length+" 条记录　·　最近数据 "+date(dates.at(-1))+(failed?"　·　"+failed+" 个来源失败":"");
+    $("runinfo").textContent=base+" 家内置公司"+(found?" + "+found+" 个自动发现":"")+(passed?" + "+passed+" 个自选招聘板":"")+" · "+jobs.length+" 条记录 · 最近数据 "+date(dates.at(-1))+(failed?" · "+failed+" 个来源失败":"");
     $("watchState").textContent=watchInfo.warning||("自选招聘板 · 已通过 "+passed+" 个，待验证 "+(active.length-passed)+" 个，已暂停 "+(Object.keys(custom).length-active.length)+" 个。"+
       (watchInfo.duplicates?"已跳过重复链接 "+watchInfo.duplicates+" 条。":"")+(watchInfo.rejected?"未识别 "+watchInfo.rejected+" 行，请核对 Watch.txt。":""));
     $("sources").replaceChildren();
@@ -683,6 +756,7 @@
   $("filtersToggle").onclick=()=>{
     $("filtersPanel").hidden=!$("filtersPanel").hidden;
     $("filtersToggle").setAttribute("aria-expanded",String(!$("filtersPanel").hidden));
+    $("basicOptions").setAttribute("data-open",String(!$("filtersPanel").hidden));
   };
   $("resetConditions").onclick=()=>{resetConditions();selected="";draw();};
   for(const id of ["search","area","order","sponsor","more","platform","matchMode",...extraFilters]){

@@ -12,26 +12,55 @@
 <header><div class="bound bar">
   <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><path d="M10 29V12h21M10 21h14" stroke="#d8f699" stroke-width="4"/><path d="M28 23v9m-4.5-4.5h9" stroke="#fff" stroke-width="2.5"/></svg>CareerForge</div>
   <nav id="nav" aria-label="求职视图"></nav>
-  <div class="utilities"><button id="personal" class="primary">我的资料</button><button id="recent">最近看过</button><button id="settings" class="quiet">数据与备份</button></div>
+  <div class="utilities">
+    <button id="personal" class="primary">我的资料</button>
+    <button id="recent" aria-label="最近看过" title="最近看过">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><span>最近看过</span>
+    </button>
+    <button id="settings" class="quiet" aria-label="数据与备份" title="数据与备份">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><span>数据与备份</span>
+    </button>
+  </div>
 </div></header>
 <main class="bound">
   <div class="heading"><div><div class="kicker">美国　/　2027 届　/　软件工程</div><h1 id="heading">岗位发现</h1><div id="runinfo"></div></div>
-  <label>预计毕业时间<select id="grad"><option value="year">2027 年 · 月份待定</option><option value="spring">2027 年春季</option><option value="summer">2027 年夏季</option><option value="fall">2027 年秋季（12 月前）</option><option value="dec">2027 年 12 月</option></select></label>
+  <label><span>预计毕业时间</span><select id="grad" aria-label="预计毕业时间"><option value="year">2027 年 · 月份待定</option><option value="spring">2027 年春季</option><option value="summer">2027 年夏季</option><option value="fall">2027 年秋季（12 月前）</option><option value="dec">2027 年 12 月</option></select></label>
   </div>
   <p id="memory" role="alert" hidden></p>
   <section id="brief" aria-label="求职日报" hidden>
-    <div class="briefhead"><h2>求职日报</h2><select id="day" aria-label="选择日报日期"></select><span id="syncinfo"></span><button id="healthButton">同步详情</button><button id="alljobs">全部岗位</button></div>
+    <div id="focusRow" hidden>
+      <button id="focusJob" hidden>
+        <span class="focusLine"><span id="focusCause"></span><span id="focusInfo"></span></span>
+        <strong id="focusRole"></strong><span id="focusCaption"></span>
+      </button>
+      <div id="focusNav" role="group" aria-label="轮看需核对的岗位" hidden>
+        <button id="priorFocus" aria-label="上一条重点岗位">‹</button>
+        <span id="focusCount"></span>
+        <button id="nextFocus" aria-label="下一条重点岗位">›</button>
+      </div>
+      <div id="quickChanges" role="group" aria-label="日报摘要"></div>
+    </div>
+    <div class="briefhead">
+      <h2>求职日报</h2><select id="day" aria-label="选择日报日期"></select>
+      <span id="syncinfo"></span><button id="healthButton">同步详情</button>
+      <button id="reportToggle" aria-controls="reportDetails" aria-expanded="false">全部变化</button>
+      <button id="alljobs" hidden>清除筛选</button>
+    </div>
     <div id="retryStatus" hidden></div>
-    <div id="changes" aria-label="按岗位变化查看"></div>
-    <div id="explain" aria-live="polite"></div>
+    <div id="reportDetails" hidden>
+      <div id="changes" aria-label="按岗位变化查看"></div>
+      <div id="explain" aria-live="polite"></div>
+    </div>
   </section>
   <div class="controls">
     <div id="kinds" role="group" aria-label="招聘类型"></div>
     <input id="search" type="search" aria-label="搜索岗位" placeholder="搜索公司、技术或城市">
-    <select id="area" aria-label="岗位方向"><option value="">全部方向</option><option value="backend">后端</option><option value="full">全栈</option><option value="ai">AI 应用</option><option value="data">数据 / ML</option></select>
-    <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
-    <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
-    <button id="filtersToggle" aria-controls="filtersPanel" aria-expanded="false">更多筛选</button>
+    <div id="basicOptions" data-open="false">
+      <select id="area" aria-label="岗位方向"><option value="">全部方向</option><option value="backend">后端</option><option value="full">全栈</option><option value="ai">AI 应用</option><option value="data">数据 / ML</option></select>
+      <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
+      <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
+    </div>
+    <button id="filtersToggle" aria-controls="basicOptions filtersPanel" aria-expanded="false">更多筛选</button>
   </div>
   <div id="filtersPanel" role="group" aria-label="更多筛选" hidden>
     <label>办公方式<select id="workMode">
@@ -57,6 +86,7 @@
     <button id="resetConditions" class="quiet">重置附加筛选</button>
     <small>仅按最近可用的岗位原文筛选。标签、例外和适用条件请在详情里核对。</small>
   </div>
+  <div id="activeFilters" role="group" aria-label="当前筛选" hidden></div>
   <div class="split">
     <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span>
     <span class="listTools">

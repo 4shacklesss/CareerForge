@@ -180,6 +180,30 @@ const Forge = (() => {
       related:new Set(jobs.filter(j=>j.related?.length&&!j.missing).map(j=>j.key))
     };
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline};
+  // The overview is a shortcut, not an application status or an eligibility
+  // score. Do not surface unavailable sources or roles the user put aside.
+  function focus(jobs,state,report,syncs={},now=Date.now()){
+    const groups=changes(report,jobs),options=[];
+    for(const job of jobs){
+      const status=info(state,job.key).status;
+      if(!["new","saved"].includes(status)||job.paused||syncs[job.board]?.error||report?.drops?.[job.board])continue;
+      const [rank,reason]=fit(job,state.grad);
+      if(rank>=4)continue;
+      const due=deadline(job,now);
+      if(due?.status==="elapsed")continue;
+      const saved=status==="saved";
+      let category="";
+      if(due?.soon)category="closing";
+      else if(groups.updated.has(job.key)&&saved)category="savedChange";
+      else if(groups.new.has(job.key)&&!saved)category="new";
+      else if(groups.returned.has(job.key))category="returned";
+      if(category)options.push({job,category,saved,rank,reason,due});
+    }
+    const order={closing:0,savedChange:1,new:2,returned:3};
+    options.sort((a,b)=>order[a.category]-order[b.category]||closingOrder(a.due,b.due)||
+      Number(b.saved)-Number(a.saved)||a.rank-b.rank||b.job.first.localeCompare(a.job.first));
+    return options;
+  }
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

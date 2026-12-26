@@ -143,6 +143,36 @@ async function verifyTimezones(browser){
   }
   console.log(JSON.stringify(results));
 }
+async function verifyOverview(page){
+  const el=id=>page.locator("#"+id);
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:844});
+    await layout(page,width);
+    if(width===390){
+      const top=await el("list").locator(".card").first().boundingBox();
+      assert.ok(top.y<700,"List is below the mobile fold");
+      await shot(page,"overview-mobile");
+    }
+    await el("filtersToggle").click();
+    await el("sponsor").check();
+    await el("filtersToggle").click();
+    assert.ok(await el("sponsor").isHidden());
+    await el("activeFilters").getByRole("button",{name:"取消筛选 明确担保"}).click();
+    assert.ok(await el("activeFilters").isHidden());
+    await el("reportToggle").click();
+    await layout(page,width);
+    await el("reportToggle").click();
+    if(await el("focusJob").isVisible()){
+      const name=await el("focusRole").innerText();
+      await el("focusJob").click();
+      assert.ok(name.includes(await el("detail").locator(".title").innerText()));
+      assert.equal(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem("careerforge:v1")).records).length),0);
+    }
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await layout(page,width);
+  }
+  await page.setViewportSize({width:1440,height:960});
+}
 async function verifyConditions(page){
   const el=id=>page.locator("#"+id),cards=page.locator("#list .card");
   const initial=await cards.count();
@@ -239,6 +269,7 @@ async function run(){
     assert.ok(initial>0);
     await shot(page,"desktop");
     await layout(page,1440);
+    await verifyOverview(page);
     console.log(JSON.stringify(await verifyConditions(page)));
     await el("healthButton").click();
     assert.match(await el("healthSummary").innerText(),/已检查 \d+ \/ \d+ 个招聘板/);

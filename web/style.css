@@ -205,15 +205,15 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   .heading label{margin-top:10px}
 }
 .utilities{display:flex;gap:7px}
+.utilities button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.utilities svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
 #trail{margin-top:16px}
 .visit{display:grid;gap:4px;text-align:left;white-space:normal;width:100%;margin-top:8px;overflow-wrap:anywhere}
 .visit:disabled{background:var(--paper);cursor:default}
 @media(max-width:1020px){
   .bar{flex-wrap:wrap;padding-block:12px;gap:8px}
   nav{order:3;flex:1 0 100%;justify-content:space-between}nav button{flex:1}
-}
-@media(max-width:580px){
-  .utilities{flex:1 0 100%;order:4}.utilities button{flex:1;font-size:13px;padding:7px 4px}
 }
 #profile{width:min(720px,94vw);max-height:91dvh;padding:24px 26px 18px}
 #profile[open]{display:flex;flex-direction:column}
@@ -333,3 +333,118 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 .closingProof.near{background:#fff4dc;color:#784308;border-color:#dd993b}
 .closingProof blockquote{margin:8px 0;background:#fff}
 .closingProof small{display:block;margin-top:7px}
+
+/* One current opportunity above the report. Keep historical metrics and
+   personal shortcuts separate even when the selected report is expanded. */
+#brief{padding:14px 19px;border-radius:17px}
+#focusRow{display:flex;gap:18px;align-items:center;border-bottom:1px solid #ffffff25;padding:0 0 13px;margin-bottom:12px}
+#focusJob{display:grid;text-align:left;gap:5px;flex:1;min-width:0;padding:3px 32px 3px 0;
+  position:relative;background:transparent;border:0;color:#fff;white-space:normal}
+#focusJob::after{content:"→";position:absolute;right:5px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--lime)}
+#focusJob:hover #focusRole{text-decoration:underline;text-underline-offset:4px}
+#focusJob:focus-visible,#brief button:focus-visible,#day:focus-visible{outline-color:var(--lime)}
+.focusLine,#focusNav,#quickChanges,#basicOptions,#activeFilters{display:flex;align-items:center;gap:10px}
+.focusLine{font-size:12px;line-height:1.5;flex-wrap:wrap;row-gap:4px;color:#d5e9df}
+#focusCause{padding:2px 8px;border-radius:6px;color:#0f4233;background:var(--lime);font-weight:700}
+#focusInfo{font-variant-numeric:tabular-nums}
+#focusRole{font-size:clamp(17px,1.45vw,22px);line-height:1.35;overflow-wrap:anywhere}
+#focusCaption{font-size:13px;font-weight:400;color:#c1dbd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#focusNav{gap:6px;flex:none;font-size:12px;font-variant-numeric:tabular-nums}
+#focusNav button{padding:4px;width:32px;height:32px;color:white;background:#ffffff09;border-color:#ffffff38;font-size:20px;line-height:1}
+#quickChanges{gap:8px;flex:none;align-self:stretch}
+#focusRow[data-focus=false] #quickChanges{flex:1}
+.quickAction{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
+  flex:1;min-width:clamp(96px,8.5vw,120px);padding:10px 16px;background:#ffffff0d;color:white;
+  border:1px solid #ffffff14;border-radius:12px;text-align:left;font-size:13px;font-weight:500}
+.quickAction:hover,#focusNav button:hover,#reportToggle:hover{background:#ffffff1d;border-color:#ffffff59}
+.quickAction span{color:#d5e9df}
+.quickAction strong{font-size:26px;color:var(--lime);line-height:1.25;font-variant-numeric:tabular-nums}
+.briefhead{gap:10px}
+.briefhead h2{font-size:15px}
+#syncinfo{flex:1;min-width:190px}
+#day,#reportToggle,#alljobs,#healthButton{margin:0;font-size:12px;color:white;background:transparent;
+  border:1px solid #ffffff42;border-radius:8px;padding:6px 9px}
+#day{background-color:#255446}
+#reportToggle::after{content:" ＋"}
+#reportToggle[aria-expanded=true]::after{content:" −"}
+#activeFilters{gap:6px;flex-wrap:wrap;margin:10px 0 -6px}
+#activeFilters button{font-size:12px;padding:5px 10px}
+.clearOne{background:#e4efe5;color:#195641;border-color:#c7dec9;border-radius:20px}
+.clearOne:hover{border-color:#7aab91}
+@media(max-width:1080px){
+  .utilities button{padding-inline:10px}
+  .quickAction{min-width:86px;padding:9px 11px}
+  #focusRow{gap:12px}
+}
+@media(max-width:850px){
+  #focusRow{flex-wrap:wrap}
+  #focusRow[data-focus=true] #quickChanges{width:100%}
+  .quickAction{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:7px 12px}
+  .quickAction strong{font-size:18px}
+  #syncinfo{order:4;flex:auto}
+  #day{margin-right:auto}
+  #kinds{order:1;flex:1 0 100%}
+  #kinds button{flex:1}
+  #search{order:2;flex:1 1 120px;min-width:0}
+  #filtersToggle{order:3;flex:none}
+  #basicOptions{order:4;flex:1 0 100%;gap:8px;flex-wrap:wrap}
+  #basicOptions[data-open=false]{display:none}
+  #basicOptions select{flex:1;min-width:96px;max-width:none}
+  #basicOptions .check{margin:4px}
+}
+@media(max-width:640px){
+  .bar{gap:8px;padding-block:9px;min-height:0}
+  .utilities{gap:5px}
+  .utilities button{padding:7px 9px;min-height:35px;font-size:13px}
+  .utilities button span{display:none}
+  .brand{font-size:19px;gap:6px}
+  .brand svg{width:30px;height:30px}
+  nav{gap:2px}
+  nav button{padding:8px 3px;font-size:13px}
+  nav .count{margin-left:5px}
+  .heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px;
+    margin:13px 0 12px}
+  .heading>div{display:contents}
+  .kicker,.heading label span{display:none}
+  h1{font-size:24px;letter-spacing:-.7px;line-height:1.4;margin:0}
+  .heading label{grid-column:2;grid-row:1;display:block;margin:0;min-width:0}
+  #grad{font-size:12px;max-width:168px;padding:7px}
+  #runinfo{grid-column:1/-1;font-size:12px;word-break:keep-all;text-wrap:balance}
+  #brief{padding:12px 13px;margin-bottom:10px}
+  #focusRow{margin-bottom:10px;padding-bottom:9px;gap:5px}
+  #focusRow[data-focus=true] #quickChanges{display:none}
+  #focusNav{gap:3px;flex-direction:column}
+  #focusNav button{width:34px;height:30px}
+  #focusJob{padding:0 12px 0 0;gap:5px}
+  #focusJob::after{font-size:16px;right:0}
+  #focusRole{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px}
+  #focusCaption,.focusLine{font-size:12px;gap:6px}
+  #focusCause{padding:1px 5px}
+  .briefhead{gap:6px}
+  .briefhead h2{font-size:13px}
+  #day,#reportToggle,#alljobs,#healthButton{padding:5px;font-size:12px}
+  #syncinfo{font-size:12px;margin-top:2px}
+  #quickChanges{gap:5px}
+  .quickAction{font-size:11px;flex-wrap:wrap;padding:6px;gap:3px}
+  #reportToggle::after,#reportToggle[aria-expanded=true]::after{content:""}
+  .controls{padding:9px;gap:8px}
+  #kinds button{padding-block:6px}
+  #filtersToggle,#search{font-size:13px;padding:9px 10px}
+  .split{margin-top:10px}
+  .listhead{margin-bottom:6px;row-gap:1px}
+  #summary,#order,#matchMode{font-size:12px}
+  .listTools{gap:4px}
+  #activeFilters{margin-bottom:0}
+}
+@media(max-width:390px){
+  .bound{padding-inline:12px}
+  #grad{max-width:154px}
+  #brief{padding:11px}
+  .briefhead h2{display:none}
+  .briefhead{gap:5px}
+  #focusCaption{font-size:11px}
+  #focusInfo{font-size:11px}
+  .utilities button{padding-inline:7px}
+  .metric{padding-inline:4px}
+  .metriclabel{white-space:normal}
+}

@@ -12,6 +12,28 @@ const today="2026-12-23";
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("overview promotes current deadlines and changed saved jobs without guessing eligibility",()=>{
+  const now=Date.parse("2026-12-26T18:00Z");
+  const sample=(id,fields={})=>({...jobs[0],board:"b"+id,id,key:"b"+id+":"+id,window:"year",
+    first:today,limit:"",changed:false,higher:false,missing:null,...fields});
+  const due={kind:"time",when:"2027-01-01T08:00:00Z"};
+  const roles=[sample(1),sample(2,{deadline:due}),sample(3),sample(4),sample(5),
+    sample(6,{window:"spring"}),sample(7,{deadline:due}),sample(8,{deadline:due}),
+    sample(9,{deadline:{kind:"date",when:"2026-11-11"}}),sample(10,{deadline:due}),
+    sample(11,{deadline:due}),sample(12,{changed:true}),sample(13,{missing:today}),sample(14,{paused:true})];
+  let state={...blank,grad:"fall"};
+  for(const [n,status] of [[1,"saved"],[7,"applied"],[8,"later"]])
+    state=Forge.update(state,roles[n-1].key,{status},today);
+  const report={events:{new:[3,6,9,12,13,14].map(n=>roles[n-1].key),baseline:[roles[4].key],
+    updated:[roles[0].key],returned:[roles[3].key]},drops:{b11:{}}};
+  const picks=Forge.focus(roles,state,report,{b10:{error:"TimeoutError"}},now);
+  assert.deepEqual(picks.map(p=>[p.job.id,p.category]),[
+    [2,"closing"],[1,"savedChange"],[3,"new"],[4,"returned"]]);
+  assert.equal(picks[1].saved,true);
+  assert.equal(Forge.info(state,roles[6].key).status,"applied");
+  assert.deepEqual(Forge.focus([],state,null,{},now),[]);
+});
+
 test("closing dates preserve precision, instant boundaries, stale and rolling cases",()=>{
   const end="2027-01-01T03:00:00-05:00",stamp=Date.parse(end),week=7*86400000;
   const job={deadline:{kind:"time",when:end}};
@@ -261,6 +283,39 @@ test("denied storage and concurrent edit preserve user control",()=>{
   page.btn("detail","加入待投").click();
   assert.equal(page.memory.hidden,false);
   assert.equal(storage.get("careerforge:v1"),"newer");
+});
+
+test("overview shortcuts rotate, preserve application state and clear individual filters",()=>{
+  const data=JSON.parse(mount(new Map()).feed.textContent);
+  const live=Forge.filter(data.jobs,blank,opt).slice(0,3).map((row,i)=>({...row,company:"Demo "+i,
+    first:today,window:"year",deadline:null,visaQuote:"Example"}));
+  const reports=[{day:today,end:today,success:1,expected:1,seen:3,failed:0,duplicates:0,
+    events:{new:live.map(j=>j.key)}}];
+  const store=new Map(),ui=mount(store,false,{...data,jobs:live,reports,syncs:{}});
+  assert.equal(ui.focusRow.hidden,false);
+  assert.equal(ui.focusCount.textContent,"1 / 3");
+  assert.equal(ui.reportDetails.hidden,true);
+  ui.nextFocus.click();
+  assert.match(ui.focusRole.textContent,/Demo 1/);
+  ui.focusJob.click();
+  assert.equal(ui.detail.all().find(x=>x.tag==="a").href,live[1].url);
+  assert.deepEqual(Forge.read(store.get("careerforge:v1")).records,{});
+  ui.priorFocus.click();
+  assert.match(ui.focusRole.textContent,/Demo 0/);
+  ui.reportToggle.click();
+  assert.equal(ui.reportDetails.hidden,false);
+  ui.quickChanges.children[0].click();
+  assert.equal(ui.focusRow.hidden,true);
+  assert.equal(ui.activeFilters.hidden,false);
+  ui.alljobs.click();
+  assert.equal(ui.focusRow.hidden,false);
+  ui.area.value="backend";ui.area.oninput();
+  ui.workMode.value="hybrid";ui.workMode.oninput();
+  ui.activeFilters.children[0].click();
+  assert.equal(ui.area.value,"");
+  assert.equal(ui.workMode.value,"hybrid");
+  ui.activeFilters.children.at(-1).click();
+  assert.equal(ui.activeFilters.hidden,true);
 });
 
 test("daily dashboard and UUID backups retain the right company and role",()=>{
