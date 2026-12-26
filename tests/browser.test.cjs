@@ -76,6 +76,8 @@ function mount(storage, denied=false, fixture=null){
     setAttribute(k,v){this.attrs[k]=v;}
     click(){this.onclick?.();}
     remove(){}
+    showModal(){this.open=true;}
+    close(){this.open=false;}
     scrollIntoView(){}
     all(){return [this,...this.children.flatMap(c=>c.all())];}
   }
@@ -160,4 +162,38 @@ test("returning and suspected duplicate filters preserve historical status",()=>
   assert.equal(Forge.fit(row,"year")[0],7);
   assert.equal(Forge.filter([row,other],blank,opt).length,1);
   assert.equal(Forge.filter([row,other],blank,{...opt,keys:sets.withdrawn})[0].id,row.id);
+});
+
+test("only explicit views count, revisits deduplicate, pausing survives reload and old imports",async()=>{
+  const storage=new Map();
+  let page=mount(storage);
+  page.recent.click();
+  assert.equal(page.trail.children[0].tag,"p");
+  page.backHistory.click();
+  page.list.children[1].click();
+  const target=page.detail.all().find(x=>x.tag==="a");
+  target.click();
+  page.btn("detail","加入待投").click();
+  page=mount(storage);
+  page.recent.click();
+  assert.equal(page.trail.children.length,1);
+  page.remember.checked=false;page.remember.onchange();
+  page.trail.children[0].click();
+  assert.equal(page.detail.all().find(x=>x.tag==="a").href,target.href);
+  page.btn("nav","发现").click();
+  page.list.children[0].click();
+  page.restore.files=[new Blob([JSON.stringify({version:1,grad:"spring",records:{}})])];
+  await page.restore.onchange();
+  const state=Forge.read(storage.get("careerforge:v1"));
+  assert.equal(state.remember,false);
+  assert.equal(Object.keys(state.visits).length,1);
+  assert.equal(state.grad,"spring");
+});
+test("history merge keeps the latest view, rejects malformed keys and timestamps",()=>{
+  const k=jobs[0].key;
+  const data=Forge.merge(Forge.visit(blank,k,19),Forge.visit(blank,k,8));
+  assert.equal(data.visits[k],19);
+  assert.deepEqual(data.records,{});
+  for(const visits of [null,{constructor:1},{[k]:-7},{[k]:"1"},{[k]:9e15}])
+    assert.throws(()=>Forge.read(JSON.stringify({...blank,visits})));
 });

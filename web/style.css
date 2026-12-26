@@ -171,3 +171,14 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   #syncinfo{font-size:12px}
   .heading label{margin-top:10px}
 }
+.utilities{display:flex;gap:7px}
+#trail{margin-top:16px}
+.visit{display:grid;gap:4px;text-align:left;white-space:normal;width:100%;margin-top:8px;overflow-wrap:anywhere}
+.visit:disabled{background:var(--paper);cursor:default}
+@media(max-width:1020px){
+  .bar{flex-wrap:wrap;padding-block:12px;gap:8px}
+  nav{order:3;flex:1 0 100%;justify-content:space-between}nav button{flex:1}
+}
+@media(max-width:580px){
+  .utilities{flex:1 0 100%;order:4}.utilities button{flex:1;font-size:13px;padding:7px 4px}
+}

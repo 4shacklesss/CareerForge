@@ -3,7 +3,17 @@ const Forge = (() => {
   const tabs = {new: "发现", saved: "待投", applied: "已投", later: "暂缓"};
   const periods = ["year","spring","summer","fall","dec"];
   const windows = {spring:["spring"],summer:["spring","summer"],fall:["fall","dec"],dec:["dec"]};
-  const blank = () => ({version:1,grad:"year",records:{}});
+  const blank = () => ({version:1,grad:"year",records:{},visits:{},remember:true});
+  const validKey = key=>/^[a-z0-9_-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key);
+  function visit(state,key,time=Date.now()){
+    if(!state.remember||!validKey(key))return state;
+    return {...state,visits:{...state.visits,[key]:time}};
+  }
+  function merge(current,backup){
+    const visits={...current.visits};
+    for(const [key,time] of Object.entries(backup.visits)) visits[key]=Math.max(visits[key]||0,time);
+    return {...current,grad:backup.grad,records:{...current.records,...backup.records},visits};
+  }
   const info = (state, key) => state.records[key] || {status:"new",date:"",resume:"",note:""};
   function fit(j, grad) {
     if (j.withdrawn) return [7,"来源已下架"];
@@ -51,8 +61,16 @@ const Forge = (() => {
       throw new Error("备份格式或版本不兼容");
     const out=blank();
     out.grad=raw.grad;
+    if("remember" in raw && typeof raw.remember!=="boolean") throw new Error("浏览偏好无效");
+    out.remember=raw.remember??true;
+    if("visits" in raw && !obj(raw.visits)) throw new Error("浏览记录无效");
+    for(const [key,time] of Object.entries(raw.visits||{})){
+      if(!validKey(key)||!Number.isSafeInteger(time)||time<=0||time>8640000000000000)
+        throw new Error("浏览记录无效");
+      out.visits[key]=time;
+    }
     for (const [key,r] of Object.entries(raw.records)) {
-      if (!/^[a-z0-9_-]{1,50}:(?:[1-9]\d{0,15}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key) || !obj(r) ||
+      if (!validKey(key) || !obj(r) ||
           typeof r.status!=="string" || !Object.hasOwn(tabs,r.status) || typeof r.date!=="string" ||
           (r.status==="applied" ? (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
            !Number.isFinite(Date.parse(r.date)) || new Date(r.date).toISOString().slice(0,10)!==r.date) : r.date!=="") ||
@@ -71,6 +89,6 @@ const Forge = (() => {
       related:new Set(jobs.filter(j=>j.related?.length&&!j.missing).map(j=>j.key))
     };
   }
-  return {blank,info,fit,filter,read,update,tabs,changes};
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

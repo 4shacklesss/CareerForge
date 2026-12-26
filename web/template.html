@@ -12,7 +12,7 @@
 <header><div class="bound bar">
   <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><path d="M10 29V12h21M10 21h14" stroke="#d8f699" stroke-width="4"/><path d="M28 23v9m-4.5-4.5h9" stroke="#fff" stroke-width="2.5"/></svg>CareerForge</div>
   <nav id="nav" aria-label="求职视图"></nav>
-  <button id="settings" class="quiet">数据与备份</button>
+  <div class="utilities"><button id="recent">最近看过</button><button id="settings" class="quiet">数据与备份</button></div>
 </div></header>
 <main class="bound">
   <div class="heading"><div><div class="kicker">美国　/　2027 届　/　软件工程</div><h1 id="heading">岗位发现</h1><div id="runinfo"></div></div>
@@ -36,11 +36,17 @@
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份受限及来源暂未列出的记录</label></section>
     <aside id="detail" aria-label="岗位详情"></aside>
   </div>
-  <footer>CareerForge 0.2 · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
+  <footer>CareerForge 0.3 · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
 </main>
+<dialog id="history" aria-labelledby="historyTitle">
+  <div class="line"><h2 id="historyTitle">最近看过</h2><button id="backHistory">关闭</button></div>
+  <p>只记住在这里主动打开的岗位和点击的官网入口。再次查看会更新顺序，投递状态由你决定。</p>
+  <label class="check"><input type="checkbox" id="remember">在此浏览器记录后续浏览</label>
+  <div id="trail"></div>
+</dialog>
 <dialog id="backup">
   <div class="line"><h2>数据与备份</h2><button id="close" aria-label="关闭">关闭</button></div>
-  <p>标记、简历版本和备注保存在当前浏览器中。换目录、浏览器或设备前请导出，备份文件包含你的求职记录。</p>
+  <p>导出包含毕业设置、浏览记录、标记、简历版本名和备注。换目录、浏览器或设备前请导出并妥善保管这份明文备份。</p>
   <div class="tools"><button id="export">导出记录</button><button id="import">导入记录</button><input type="file" id="restore" accept=".json" hidden></div>
   <p id="result" role="status"></p>
   <h3>公开岗位来源</h3><p>下方显示各招聘平台最近一次检查的结果。运行 Start.cmd 并保持窗口开启，每天本地时间 08:00 自动同步。Refresh.cmd 可随时手动刷新。更新后请重新载入页面。</p>

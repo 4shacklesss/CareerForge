@@ -114,6 +114,7 @@
   }
   function jump(target){
     if(!target) return;
+    remember(target);
     clearFilters();
     selected=target.key;
     f.tab=Forge.info(state,target.key).status;
@@ -121,6 +122,27 @@
     draw();
     $("list").querySelector?.('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
   }
+  function remember(j){
+    if(state.remember) persist(Forge.visit(state,j.key));
+  }
+  $("recent").onclick=()=>{
+    $("remember").checked=state.remember;
+    const trail=$("trail");
+    trail.replaceChildren();
+    const entries=Object.entries(state.visits).sort((a,b)=>b[1]-a[1]);
+    if(!entries.length) trail.append(el("p","","还没有浏览记录。点击列表中的岗位，以后就能从这里找回。"));
+    for(const [key,time] of entries){
+      const j=index.get(key);
+      const item=btn("","visit",()=>{$("history").close();jump(j);});
+      item.disabled=!j;
+      item.append(el("strong","",j?j.company+" · "+j.title:key+" · 不在当前快照"),
+        el("small","",new Date(time).toLocaleString("zh-CN",{hour12:false})+"　·　"+Forge.tabs[Forge.info(state,key).status]+(j?"　·　#"+j.id:"")));
+      trail.append(item);
+    }
+    $("history").showModal();
+  };
+  $("backHistory").onclick=()=>$("history").close();
+  $("remember").onchange=()=>persist({...state,remember:$("remember").checked});
   function clearFilters(){
     segment=""; f.keys=null; f.platform=$("platform").value="";
     f.kind=""; f.search=$("search").value=""; f.area=$("area").value="";
@@ -156,6 +178,7 @@
     if(!selected||filtered[0]===chosen) $("list").scrollTop=0;
     for(const j of filtered){
       const b=btn("","card",()=>{
+        remember(j);
         selected=j.key;
         for(const row of $("list").children) row.setAttribute("aria-pressed",String(row===b));
         detail(j);
@@ -197,6 +220,7 @@
     const action=el("div","actions");
     const a=el("a","primary","查看官网 ↗");
     a.href=j.url; a.target="_blank"; a.rel="noopener noreferrer";
+    a.onclick=()=>remember(j);
     action.append(a);
     const choices=row.status==="applied" ? [["saved","改回待投"]] :
        [[row.status==="saved"?"new":"saved",row.status==="saved"?"移回发现":"加入待投"],
@@ -313,8 +337,8 @@
       const data=Forge.read(await file.text());
       const keys=Object.keys(data.records);
       const overlap=keys.filter(k=>Object.hasOwn(state.records,k)).length;
-      if(!confirm("合并 "+keys.length+" 条记录，并恢复毕业设置。将用备份覆盖其中 "+overlap+" 条同编号记录。继续吗？")) return;
-      persist({...data,records:{...state.records,...data.records}});
+      if(!confirm("合并 "+keys.length+" 条求职记录和 "+Object.keys(data.visits).length+" 条浏览记录，并恢复毕业设置。将用备份覆盖其中 "+overlap+" 条同编号记录。继续吗？")) return;
+      persist(Forge.merge(state,data));
       const absent=keys.filter(k=>!jobs.some(j=>j.key===k)).length;
       $("result").textContent="已合并。"+(absent?absent+" 条对应岗位不在当前快照中，记录已保留。":"")+(writable?"":"当前仅在本页有效。");
       draw();
