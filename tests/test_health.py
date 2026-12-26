@@ -28,6 +28,13 @@ class HealthTests(unittest.TestCase):
         self.calls.append(board_key)
         return board(post(20270117))
 
+    def seed_checkpoint_fixture(self):
+        # These tests simulate a single Greenhouse source. An exported starter
+        # can already include tracked Ashby/Lever boards with different ID types.
+        self.local.mkdir()
+        with closing(catalog.connect(self.db)) as db:
+            catalog.seed(db)
+
     def build(self,mode="offline",offset=0):
         return daily.build(self.folder,mode,now=self.now+timedelta(minutes=offset),
                            boards=["stripe"],loader=self.fetch,include_directory=True)
@@ -126,10 +133,11 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(health.diagnose(self.folder)[0],2)
 
     def test_daily_checkpoint_precedes_writes_and_never_replaces_an_older_day(self):
+        self.seed_checkpoint_fixture()
         self.build()
         self.assertIsNone(health.latest_checkpoint(self.local))
         with patch.object(daily.directory,"pool",return_value={}):
-            self.build("daily")
+            self.assertEqual(self.build("daily"),0)
         saved=health.latest_checkpoint(self.local)
         self.assertEqual(saved.name,"2027-01-17.sqlite")
         initial=sha256(saved.read_bytes()).digest()
@@ -147,12 +155,42 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(health.latest_checkpoint(self.local).name,"2027-01-18.sqlite")
 
     def test_checkpoint_failure_does_not_delete_existing_healthy_data(self):
+        self.seed_checkpoint_fixture()
         self.build()
         with patch("forge.health.checkpoint",side_effect=PermissionError()),redirect_stdout(io.StringIO()) as out:
-            self.build("manual")
+            self.assertEqual(self.build("manual"),0)
         self.assertIn("checkpoint unavailable",out.getvalue())
         self.assertTrue(health.intact(self.page))
         self.assertEqual(self.calls,["stripe"])
+
+    def test_manual_run_uses_every_tracked_source_restored_from_the_public_starter(self):
+        self.build()
+        with health.readonly(self.db) as db:
+            tracked=daily.directory.tracked(db)
+            # Each fake board below has one valid row. Restored large boards
+            # must raise a volume warning without being counted as failures.
+            expected_drops=set()
+            for key in ["stripe",*tracked]:
+                prior=db.execute("SELECT seen FROM checks WHERE board=? AND error IS NULL "
+                                 "ORDER BY run DESC LIMIT 1",(key,)).fetchone()
+                if prior and prior[0]>=20:
+                    expected_drops.add(key)
+        calls=[]
+        def load(key):
+            calls.append(key)
+            provider=tracked[key][0] if key in tracked else "gh"
+            pid=20307001 if provider=="gh" else "109feb75-0b59-43c5-b829-b754c466eb92"
+            return board(post(pid))
+        result=daily.build(self.folder,"manual",now=self.now,boards=["stripe"],loader=load)
+        self.assertEqual(result,0)
+        self.assertCountEqual(calls,["stripe",*tracked])
+        with health.readonly(self.db) as db:
+            latest=catalog.snapshot(db)["reports"][0]
+            self.assertEqual(latest["expected"],len(calls))
+            self.assertEqual(latest["success"],len(calls))
+            self.assertEqual(latest["failed"],0)
+            self.assertEqual(set(latest["drops"]),expected_drops)
+        self.assertEqual(health.diagnose(self.folder)[0],1 if expected_drops else 0)
 
     def test_a_missing_or_tampered_reader_is_an_offline_warning(self):
         self.build()
@@ -162,7 +200,8 @@ class HealthTests(unittest.TestCase):
             self.assertTrue(any("PDF" in line for line in items))
 
     def test_finished_batches_cannot_claim_more_checks_than_exist(self):
-        self.build("manual")
+        self.seed_checkpoint_fixture()
+        self.assertEqual(self.build("manual"),0)
         with closing(sqlite3.connect(self.db)) as db,db:
             db.execute("UPDATE runs SET expected=expected+1 WHERE finished IS NOT NULL")
         self.assertEqual(health.diagnose(self.folder)[0],2)
