@@ -88,10 +88,17 @@ def get_json(url):
         return json.loads(body)
 
 
+class EmptyBoard(ValueError):
+    """A well-formed, empty list is insufficient evidence of removals."""
+
+
 def validate(data, provider="gh"):
     """A feed must be complete before it is allowed to change listing states."""
     jobs = data.get("jobs") if isinstance(data,dict) else None
-    total = data.get("meta",{}).get("total") if jobs else None
+    meta = data.get("meta") if isinstance(data,dict) else None
+    total = meta.get("total") if isinstance(meta,dict) else None
+    if jobs==[] and type(total) is int and total==0:
+        raise EmptyBoard("no public listings")
     if not isinstance(jobs,list) or not jobs or type(total) is not int or total!=len(jobs):
         raise ValueError("incomplete board")
     seen = {}

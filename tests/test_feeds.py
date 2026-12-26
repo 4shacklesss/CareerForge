@@ -1,6 +1,6 @@
 import unittest
 from urllib.error import HTTPError
-from forge.feeds import SITES, download, get_json, job_url, registry, fetch, NoRedirect
+from forge.feeds import SITES, download, get_json, job_url, registry, fetch, NoRedirect, EmptyBoard
 
 
 def uid(n):
@@ -21,6 +21,17 @@ def ash(n=1,listed=True):
 
 
 class FeedTests(unittest.TestCase):
+    def test_no_public_postings_is_distinct_from_missing_or_damaged_data(self):
+        for key,payload in [("lv-palantir",[]),("ash-linear",{"jobs":[ash(1,False)]}),
+                            ("stripe",{"jobs":[],"meta":{"total":0}})]:
+            with self.subTest(key=key),self.assertRaises(EmptyBoard):
+                download(key,lambda _:payload)
+        for payload in [{},{"jobs":[]},{"jobs":[],"meta":{"total":4}},
+                        {"jobs":[],"meta":{"total":False}},{"jobs":None,"meta":{"total":0}}]:
+            with self.assertRaises(ValueError) as err:
+                download("stripe",lambda _:payload)
+            self.assertNotIsInstance(err.exception,EmptyBoard)
+
     def test_ashby_excludes_hidden_and_collects_secondary_locations(self):
         page=download("ash-linear",lambda _:{"jobs":[ash(1,False),ash(2)]})
         self.assertEqual(page["meta"]["total"],1)

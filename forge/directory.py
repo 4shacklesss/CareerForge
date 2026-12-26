@@ -85,7 +85,8 @@ def validate_row(row):
             or board in feeds.SITES or (p,slug.lower()) in watchlist.KNOWN or
             not valid_name(name) or day!=date.fromisoformat(day).isoformat() or
             result not in {"checking","tracked","empty","error","duplicate"} or
-            note not in {"","network","invalid","limit"} or
+            note not in {"","network","invalid","limit","unlisted"} or
+            (note=="unlisted" and (result!="error" or seen!=0 or matches!=0)) or
             type(seen) is not int or type(matches) is not int or not 0<=matches<=seen or
             (result=="tracked" and matches==0)):
         raise ValueError("invalid recorded directory check")
@@ -137,9 +138,12 @@ def select(db,items,today):
         else:
             stamp,status=prior[b]
             wait={"checking":1,"error":14,"empty":45}.get(status)
-            if wait and today>=stamp+timedelta(days=wait):
-                repeat.append((stamp,b))
-    return (fresh+[b for _,b in sorted(repeat)])[:left]
+            if wait and today>=(due:=stamp+timedelta(days=wait)):
+                repeat.append((due,b))
+    # A long directory can otherwise postpone every recheck until all fresh
+    # slugs are exhausted. Prioritize one due board, keeping the same cap.
+    overdue=[b for _,b in sorted(repeat)]
+    return (overdue[:1]+fresh+overdue[1:])[:left]
 
 
 def read_board(board,sites):
@@ -193,6 +197,7 @@ def discover(db,today,items,qualifies,loader=None,progress=None):
         except (OSError,HTTPException,ValueError,TypeError,AttributeError,KeyError,RuntimeError) as exc:
             name,result,seen,matches=s,"error",0,0
             note=("limit" if isinstance(exc,HTTPError) and exc.code==429 else
+                  "unlisted" if isinstance(exc,feeds.EmptyBoard) else
                   "network" if isinstance(exc,(OSError,HTTPException)) else "invalid")
         row=(board,p,s,name,today.isoformat(),result,seen,matches,note)
         validate_row(row)

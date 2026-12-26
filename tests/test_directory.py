@@ -91,6 +91,48 @@ class DirectoryTests(unittest.TestCase):
             self.assertCountEqual(directory.select(self.db,group,self.day+timedelta(days=days)),
                                   [candidate(s) for s in slugs])
 
+    def test_due_rechecks_remain_reachable_with_a_large_fresh_pool(self):
+        self.trial()
+        entries=dict(self.items)
+        entries.update(candidates(*(f"More{i}" for i in range(1000))))
+        early=directory.select(self.db,entries,self.day+timedelta(days=13))
+        self.assertNotIn(candidate("BadFeed"),early)
+        for n in [14,45]:
+            due=directory.select(self.db,entries,self.day+timedelta(days=n))
+            self.assertEqual(due,[candidate(x) for x in ["BadFeed","NextBoard","ExtraBoard"]])
+        with self.db:
+            self.db.execute("UPDATE directory_checks SET day=? WHERE board=?",
+                            ((self.day+timedelta(days=34)).isoformat(),candidate("BadFeed")))
+        later=directory.select(self.db,entries,self.day+timedelta(days=48))
+        self.assertEqual(later[0],candidate("OtherRoles"))
+        self.assertEqual(len(later),3)
+
+    def test_empty_feed_is_not_an_empty_match_or_proof_of_a_delisting(self):
+        items=candidates("ZeroPostings","Malformed","OtherRoles")
+        def load(key):
+            if key==candidate("ZeroPostings"):return board()
+            if key==candidate("Malformed"):return {"jobs":[]}
+            return self.load(key)
+        self.assertFalse(self.trial(items,load))
+        info={r["slug"]:(r["result"],r["note"]) for r in directory.summary(self.db)["recent"]}
+        self.assertEqual(info,{"ZeroPostings":("error","unlisted"),"Malformed":("error","invalid"),
+                               "OtherRoles":("empty","")})
+        self.assertFalse(directory.tracked(self.db))
+        when=self.now.isoformat()
+        catalog.refresh(self.db,["stripe"],lambda _:board(post(7)),now=when)
+        later=(self.now+timedelta(days=1)).isoformat()
+        errors=catalog.refresh(self.db,["stripe"],lambda _:board(),now=later)
+        self.assertEqual(errors,{"stripe":"EmptyBoard"})
+        snapshot=catalog.snapshot(self.db)
+        job=snapshot["jobs"][0]
+        self.assertEqual(job["last"],when)
+        self.assertIsNone(job["missing"])
+        self.assertFalse(snapshot["reports"][0]["events"])
+        target=self.folder/"empty.json"
+        with patch.object(directory,"pool",return_value=items):
+            daily.export_public(self.db,target)
+            self.assertEqual(daily.check_public(target),snapshot)
+
     def test_active_and_paused_personal_boards_take_priority_with_a_shared_limit(self):
         path=self.folder/"Watch.txt"
         links=["https://job-boards.greenhouse.io/"+n for n in

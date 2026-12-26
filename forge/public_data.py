@@ -28,7 +28,7 @@ PRIVATE=re.compile(
     r"(?:password|api[_ -]?key|access[_ -]?token|client[_ -]?secret|authorization)\s*[:=]\s*\S{6,}",
     re.I)
 ERRORS=recovery.TRANSIENT|frozenset("""
-    ValueError TypeError KeyError AttributeError RuntimeError JSONDecodeError UnicodeDecodeError
+    ValueError EmptyBoard TypeError KeyError AttributeError RuntimeError JSONDecodeError UnicodeDecodeError
     UnicodeError InvalidURL BadStatusLine HTTPException LineTooLong UnknownProtocol HTTPError
     UnsupportedOperation SSLError SSLCertVerificationError PermissionError FileNotFoundError
     OverflowError RecursionError EOFError
