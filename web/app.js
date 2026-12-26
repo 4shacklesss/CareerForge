@@ -139,7 +139,7 @@
     const plan=daily.retry||{errors:{},pending:[],recovered:[]};
     const target=$("healthRows");
     target.replaceChildren();
-    $("healthSummary").textContent=daily.day+" · "+(daily.end?localTime(daily.end)+" 更新":"同步未完成")+
+    $("healthSummary").textContent=daily.day+" · "+(daily.end?Forge.reportStamp(daily).label+" 更新":"同步未完成")+
       "。已检查 "+daily.checked+" / "+daily.expected+" 个招聘板，成功 "+daily.success+
       " 个。计入 "+daily.seen.toLocaleString("en-US")+" 条原始职位。每个来源只计最近一次结果。";
     const row=(key,title,message,ok=false)=>{
@@ -180,6 +180,27 @@
     $("reportToggle").onclick=()=>{expandedReport=!expandedReport;drawReport();};
     $("healthButton").onclick=health;
     $("closeHealth").onclick=()=>$("healthPanel").close();
+    document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)refreshClock();});
+    function tick(){
+      if(!document.hidden)refreshClock();
+      setTimeout(tick,60000);
+    }
+    setTimeout(tick,60000);
+  }
+  function refreshClock(){
+    const stamp=Forge.reportStamp(daily);
+    const hint=daily===reports[0]?stamp.notice:"";
+    const retry=retryText(daily);
+    for(const [id,text] of [["snapshotHint",hint],["retryStatus",retry]]){
+      const node=$(id);
+      if(node.textContent!==text)node.textContent=text;
+      node.hidden=!text;
+    }
+    const day=today();
+    for(const item of $("day").children){
+      const label=item.value+(item.value===day?" · 今天":"");
+      if(item.textContent!==label)item.textContent=label;
+    }
   }
   function selectSegment(key,groups){
     const next=key===segment?"":key;
@@ -241,7 +262,7 @@
     const groups=Forge.changes(daily,jobs);
     const previous=daily.day!==today();
     const drops=Object.entries(daily.drops||{});
-    const status=!daily.end?"同步中断":daily.failed?"部分失败":drops.length?"数量异常":"已完成";
+    const status=!daily.end?"同步中断":Forge.reportStamp(daily).label+(daily.failed?" · 部分失败":drops.length?" · 数量异常":"");
     renderFocus(groups);
     $("reportDetails").hidden=!expandedReport;
     $("reportToggle").setAttribute("aria-expanded",String(expandedReport));
@@ -249,8 +270,7 @@
       "新增 "+groups.new.size+" · 查看变化":"全部变化";
     $("syncinfo").textContent=status+" · 成功 "+daily.success+"/"+daily.expected+
       " 个招聘板 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 个失败":"");
-    $("retryStatus").textContent=retryText(daily);
-    $("retryStatus").hidden=!$("retryStatus").textContent;
+    refreshClock();
     $("changes").replaceChildren();
     for(const [key,label] of Object.entries(labels)){
       const tile=btn("","metric",()=>selectSegment(key,groups));
@@ -785,7 +805,7 @@
     };
   }
   function sources(){
-    const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort();
+    const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b));
     const paused=key=>custom[key]===false||(automated.has(key)&&discovery.enabled===false);
     const failed=Object.keys(syncs).filter(k=>syncs[k].error&&!paused(k)).length;
     const base=Object.keys(boards).length-Object.keys(custom).length-automated.size;

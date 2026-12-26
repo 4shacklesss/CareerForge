@@ -930,6 +930,32 @@ test("watchlist distinguishes candidates and paused boards from verified sources
   const state=Forge.visit(Forge.blank(),"xgh-demo.co:777",999);
   assert.equal(Forge.read(JSON.stringify(state)).visits["xgh-demo.co:777"],999);
 });
+test("snapshot time distinguishes manual, daily and retry checks without inferring the scheduler ran",()=>{
+  const time=(h,m=0,day=3)=>new Date(2027,0,day,h,m);
+  const report={day:"2027-01-03",trigger:"manual",end:time(4,27).toISOString()};
+  const stamp=(at,patch={})=>Forge.reportStamp({...report,...patch},at.getTime());
+  assert.deepEqual(stamp(time(7,59)),{label:"手动 04:27",notice:""});
+  assert.match(stamp(time(8)).notice,/若已完成定时检查/);
+  assert.deepEqual(stamp(time(8),{trigger:"daily"}),{label:"定时 04:27",notice:""});
+  assert.equal(stamp(time(9),{end:time(8,2).toISOString()}).notice,"");
+  assert.equal(stamp(time(9),{trigger:"daily",retry:{passes:1}}).label,"补查 04:27");
+  assert.match(stamp(time(0,5,4)).notice,/尚未载入今天/);
+  assert.deepEqual(stamp(time(0,5,4),{end:time(0,2,4).toISOString()}),{label:"手动 2027-01-04 00:02",notice:""});
+  assert.equal(stamp(time(9),{end:null}).notice,"");
+});
+test("only the latest loaded report asks for a new snapshot and history keeps its own timestamp",()=>{
+  const report={day:"2020-01-03",trigger:"daily",end:new Date(2020,0,3,8,2).toISOString(),
+    success:1,failed:0,checked:1,expected:1,seen:3,duplicates:0,events:{}};
+  const old={...report,day:"2020-01-02",trigger:"manual",end:new Date(2020,0,2,7,23).toISOString()};
+  const page=mount(new Map(),false,{boards:{a:"Acme"},syncs:{},jobs:[],reports:[report,old]});
+  assert.match(page.syncinfo.textContent,/定时 08:02/);
+  assert.equal(page.snapshotHint.hidden,false);
+  page.day.value=old.day;page.day.onchange();
+  assert.match(page.syncinfo.textContent,/手动 07:23/);
+  assert.equal(page.snapshotHint.hidden,true);
+  page.healthButton.click();
+  assert.match(page.healthSummary.textContent,/2020-01-02 · 手动 07:23/);
+});
 test("daily health details distinguish recovery, rate limits and incomplete updates",()=>{
   const d=new Date().toLocaleDateString("sv-SE");
   const period=new Date().toISOString();

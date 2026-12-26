@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const {pathToFileURL} = require("node:url");
 const {chromium} = require("playwright-core");
-const {mkdirSync} = require("node:fs");
+const {mkdirSync,readFileSync} = require("node:fs");
 const {pdf,docx,sample}=require("./documents.cjs");
 
 async function verifyExtraction(page){
@@ -120,6 +120,38 @@ async function shot(page,name){
   if(!screenshots)return;
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
+}
+async function verifySnapshotClock(browser){
+  const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:390,height:844}});
+  const failures=[],outbound=[];
+  try{
+    const page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>failures.push(e.message));
+    await context.route(/^https?:/,r=>{outbound.push(r.request().url());return r.abort();});
+    const raw=readFileSync(new URL(url),"utf8").match(/<script[^>]*id="feed"[^>]*>([\s\S]*?)<\/script>/)[1];
+    const latest=JSON.parse(raw).reports[0];
+    const end=new Date(latest.end);
+    await page.clock.install({time:end});
+    await page.goto(url);
+    const loads=[];
+    page.on("load",()=>loads.push("reload"));
+    const el=id=>page.locator("#"+id);
+    assert.equal(await el("snapshotHint").isVisible(),false);
+    await el("personal").click();
+    await el("pskills").fill("Unsaved test draft");
+    if(latest.trigger==="manual"&&await page.evaluate(()=>new Date().getHours()<8)){
+      await page.clock.fastForward(await page.evaluate(()=>new Date().setHours(8,2,0,0)-Date.now()));
+      assert.match(await el("snapshotHint").textContent(),/早于 08:00/);
+    }
+    await page.clock.fastForward(48*3600*1000);
+    assert.match(await el("snapshotHint").textContent(),/尚未载入今天/);
+    assert.doesNotMatch(await el("day").textContent(),/今天/);
+    assert.equal(await el("pskills").inputValue(),"Unsaved test draft");
+    assert.deepEqual(loads,[]);
+    assert.deepEqual(failures,[]);
+    assert.deepEqual(outbound,[]);
+  }finally{await context.close();}
 }
 async function verifyTransfer(browser){
   const context=await browser.newContext({viewport:{width:1080,height:900},acceptDownloads:true});
@@ -449,6 +481,7 @@ async function run(){
     const versions=await verifyResumeWorkflow(page);
     await verifyBoardRecords(browser);
     await verifyTransfer(browser);
+    await verifySnapshotClock(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);
     assert.deepEqual(outbound,[]);

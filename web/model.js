@@ -69,6 +69,21 @@ const Forge = (() => {
   }
   const two=n=>String(n).padStart(2,"0");
   const calendar=d=>d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
+  function reportStamp(report,now=Date.now()){
+    const current=new Date(now),today=calendar(current);
+    const kind=report?.retry?.passes?"补查":report?.trigger==="daily"?"定时":
+      report?.trigger==="manual"?"手动":"检查";
+    const end=new Date(report?.end);
+    if(!report?.end||!Number.isFinite(end.getTime()))return {label:kind,notice:""};
+    const day=calendar(end);
+    const label=kind+" "+(day===report.day?"":day+" ")+two(end.getHours())+":"+two(end.getMinutes());
+    // The local HTML cannot know whether a background run succeeded. Only
+    // describe the loaded snapshot. Never reload over drafts or volatile data.
+    const notice=day<today?"本页尚未载入今天的检查结果。检查结束后请刷新页面。":
+      day===today&&current.getHours()>=8&&end.getHours()<8&&report.trigger==="manual"?
+        "本页显示早于 08:00 的手动检查。若已完成定时检查，请刷新页面。":"";
+    return {label,notice};
+  }
   function deadline(job,now=Date.now()){
     const info=job.deadline;
     if(!info||job.changed||job.missing||job.paused||job.withdrawn)return null;
@@ -236,6 +251,6 @@ const Forge = (() => {
     }
     return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.key.localeCompare(b.key));
   }
-  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan};
+  return {blank,info,fit,filter,read,update,tabs,changes,visit,merge,deadline,focus,boardHistory,importPlan,reportStamp};
 })();
 if (typeof module!=="undefined") module.exports=Forge;
