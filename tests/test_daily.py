@@ -1,9 +1,10 @@
 from datetime import datetime,timedelta
+from contextlib import closing
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from forge.catalog import connect, snapshot
+from forge.catalog import connect, seed, snapshot
 from forge.daily import build, due, watch, initialize, exclusive, export_public
 from test_catalog import post,board
 
@@ -13,6 +14,12 @@ class DailyTests(unittest.TestCase):
         root=tempfile.TemporaryDirectory()
         self.addCleanup(root.cleanup)
         self.folder=Path(root.name)
+        # An older real snapshot can make a one-job clock fixture look like a
+        # volume collapse. Test clean scheduling independently of live volumes.
+        local=self.folder/".local"
+        local.mkdir()
+        with closing(connect(local/"jobs.sqlite")) as db:
+            seed(db)
         self.day=datetime(2026,12,29,8)
         self.calls=[]
 

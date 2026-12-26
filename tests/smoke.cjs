@@ -156,6 +156,9 @@ async function run(){
     assert.ok(initial>0);
     await shot(page,"desktop");
     await layout(page,1440);
+    await el("healthButton").click();
+    assert.match(await el("healthSummary").innerText(),/已检查 \d+ \/ \d+ 个招聘板/);
+    await el("closeHealth").click();
     await el("sponsor").check();
     const positive=await cards.count();
     assert.ok(positive>0&&positive<initial);

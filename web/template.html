@@ -20,7 +20,8 @@
   </div>
   <p id="memory" role="alert" hidden></p>
   <section id="brief" aria-label="求职日报" hidden>
-    <div class="briefhead"><h2>求职日报</h2><select id="day" aria-label="选择日报日期"></select><span id="syncinfo"></span><button id="alljobs">全部岗位</button></div>
+    <div class="briefhead"><h2>求职日报</h2><select id="day" aria-label="选择日报日期"></select><span id="syncinfo"></span><button id="healthButton">同步详情</button><button id="alljobs">全部岗位</button></div>
+    <div id="retryStatus" hidden></div>
     <div id="changes" aria-label="按岗位变化查看"></div>
     <div id="explain" aria-live="polite"></div>
   </section>
@@ -97,6 +98,12 @@
   <p>只记住在这里主动打开的岗位和点击的官网入口。再次查看会更新顺序，投递状态由你决定。</p>
   <label class="check"><input type="checkbox" id="remember">在此浏览器记录后续浏览</label>
   <div id="trail"></div>
+</dialog>
+<dialog id="healthPanel" aria-labelledby="healthTitle">
+  <div class="line"><h2 id="healthTitle">同步详情</h2><button id="closeHealth">关闭</button></div>
+  <p id="healthSummary"></p>
+  <div id="healthRows"></div>
+  <p id="healthFoot"></p>
 </dialog>
 <dialog id="backup">
   <div class="line"><h2>数据与备份</h2><button id="close" aria-label="关闭">关闭</button></div>

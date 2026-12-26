@@ -103,6 +103,56 @@
   };
   let daily=reports[0], segment="";
   const index=new Map(jobs.map(j=>[j.key,j]));
+  const localTime=stamp=>new Date(stamp).toLocaleTimeString("zh-CN",{hourCycle:"h23",hour:"2-digit",minute:"2-digit"});
+  function retryText(report){
+    const plan=report.retry;
+    if(!plan)return "";
+    const words=[];
+    if(plan.passes)words.push("已补查 "+plan.passes+" 轮，恢复 "+plan.recovered.length+" 个来源");
+    if(plan.due&&report.day===today()){
+      const deferred=new Date(plan.due).getTime()<=Date.now();
+      words.push(plan.pending.length+" 个来源"+(deferred?"已到补查时间，请核对最新日报":
+        "最早 "+localTime(plan.due)+" 补查")+"，需保持本机检查程序运行");
+    }
+    return words.join("。");
+  }
+  function reason(error){
+    if(error==="HTTP 429")return "接口限流，本轮停止请求。";
+    if(["HTTP 401","HTTP 403","HTTP 404","HTTP 410"].includes(error))
+      return "公开接口不可用。请核对招聘板地址和官网。";
+    if(["ValueError","KeyError","TypeError","AttributeError","JSONDecodeError","UnicodeDecodeError"].includes(error))
+      return "响应不完整或格式异常，暂时保留历史数据。";
+    return "本次读取没有成功，若持续出现请检查网络及该公司招聘页面。";
+  }
+  function health(){
+    const plan=daily.retry||{errors:{},pending:[],recovered:[]};
+    const target=$("healthRows");
+    target.replaceChildren();
+    $("healthSummary").textContent=daily.day+" · "+(daily.end?localTime(daily.end)+" 更新":"同步未完成")+
+      "。已检查 "+daily.checked+" / "+daily.expected+" 个招聘板，成功 "+daily.success+
+      " 个。计入 "+daily.seen.toLocaleString("en-US")+" 条原始职位。每个来源只计最近一次结果。";
+    const row=(key,title,message,ok=false)=>{
+      const line=el("div","healthRow"+(ok?" restored":""));
+      const head=el("div","line");
+      head.append(el("strong","",boards[key]||key),el("span","",title));
+      line.append(head,el("p","",message));
+      target.append(line);
+    };
+    const when=key=>plan.pending.includes(key)&&plan.due&&daily.day===today()?
+      " 本次最早补查时间 "+localTime(plan.due)+"。":"";
+    for(const [key,error] of Object.entries(plan.errors))
+      row(key,"未更新 · "+error,reason(error)+when(key));
+    for(const [key,drop] of Object.entries(daily.drops||{}))
+      row(key,"返回数量骤降",drop.before+" 条降至 "+drop.now+" 条。未出现的岗位不会据此判定下架。"+when(key));
+    for(const key of plan.recovered)
+      row(key,"补查已恢复","已合并最新结果，原失败记录保留在本机。",true);
+    if(!daily.end)target.append(el("p","notice","本次未完成。重启本地检查程序后，仍在当天的定时批次可以继续检查。"));
+    if(!target.children.length)target.append(el("p","healthOK","本次检查没有记录失败或数量异常。"));
+    const note=retryText(daily);
+    $("healthFoot").textContent=(note?note+"。":"")+
+      "这是一份本地快照。Start.cmd 运行期间才会定时补查，刷新页面查看新结果。手动全量刷新会取代之前的补查计划。";
+    $("healthPanel").showModal();
+  }
   function initReport(){
     if (!daily) return;
     for(const item of reports){
@@ -115,6 +165,8 @@
       selected=""; clearFilters(); draw();
     };
     $("alljobs").onclick=()=>setTab("new");
+    $("healthButton").onclick=health;
+    $("closeHealth").onclick=()=>$("healthPanel").close();
   }
   function drawReport(){
     $("brief").hidden=f.tab!=="new"||!daily;
@@ -125,6 +177,8 @@
     const status=!daily.end?"同步中断":daily.failed?"部分失败":drops.length?"数量异常":"已完成";
     $("syncinfo").textContent=status+" · 成功 "+daily.success+"/"+daily.expected+
       " 个招聘板 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 个失败":"");
+    $("retryStatus").textContent=retryText(daily);
+    $("retryStatus").hidden=!$("retryStatus").textContent;
     $("changes").replaceChildren();
     for(const [key,label] of Object.entries(labels)){
       const tile=btn("","metric",()=>{

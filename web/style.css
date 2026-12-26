@@ -144,6 +144,18 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 #alljobs{margin-left:auto;background:transparent}
 #alljobs:hover{background:#316255}
 #syncinfo{color:#d0e8db;font-size:13px;line-height:1.4}
+#healthButton{color:white;font-size:12px;border-color:#ffffff42;background:transparent;padding:6px 9px}
+#healthButton:hover{background:#ffffff16}
+#retryStatus{margin-top:7px;font-size:13px;color:#f7e3a2}
+#healthPanel{max-height:88dvh}
+#healthRows{max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+.healthRow{border-top:1px solid var(--line);padding:11px 4px;overflow-wrap:anywhere;font-size:14px}
+.healthRow .line{flex-wrap:wrap}
+.healthRow span{font-size:12px;color:#88551c}
+.healthRow.restored span{color:var(--green)}
+.healthRow p{margin:3px 0 0}
+.healthOK{background:var(--soft);padding:13px;border-radius:10px}
+#healthFoot{margin-bottom:0}
 #changes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:13px -6px 10px}
 .metric{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-width:0;background:#ffffff0a;color:white;border:1px solid transparent;padding:9px 13px 8px;border-radius:11px}
 .metriclabel{font-size:12px;font-weight:400;color:#dcf2e7;line-height:1.4}

@@ -598,6 +598,22 @@ test("watchlist distinguishes candidates and paused boards from verified sources
   const state=Forge.visit(Forge.blank(),"xgh-demo.co:777",999);
   assert.equal(Forge.read(JSON.stringify(state)).visits["xgh-demo.co:777"],999);
 });
+test("daily health details distinguish recovery, rate limits and incomplete updates",()=>{
+  const d=new Date().toLocaleDateString("sv-SE");
+  const period=new Date().toISOString();
+  const report={day:d,success:2,failed:2,checked:4,expected:4,seen:122,duplicates:0,start:period,end:period,
+    drops:{c:{before:110,now:16}},retry:{passes:1,limit:2,recovered:["a"],pending:["b"],due:period,
+      errors:{b:"TimeoutError",d:"HTTP 429"}}};
+  const page=mount(new Map(),false,{boards:{a:"Restored",b:"Deferred",c:"Partial",d:"Limited"},syncs:{},jobs:[],reports:[report]});
+  assert.match(page.retryStatus.textContent,/已补查 1 轮，恢复 1 个来源/);
+  page.healthButton.click();
+  assert.equal(page.healthPanel.open,true);
+  assert.match(page.healthSummary.textContent,/已检查 4 \/ 4 个招聘板，成功 2 个/);
+  const text=page.healthRows.all().map(n=>n.textContent).join(" ");
+  for(const value of ["接口限流","补查已恢复","最早补查时间","110 条降至 16 条"])assert.ok(text.includes(value));
+  page.closeHealth.click();
+  assert.equal(page.healthPanel.open,false);
+});
 test("directory probes, adopted boards and built-ins have separate counts and filters",()=>{
   const found=sampleJD({discovered:true,board:"xgh-discovered",key:"xgh-discovered:12345",id:12345,
     company:"Campus",source:"Greenhouse",url:"https://job-boards.greenhouse.io/discovered/jobs/12345"});

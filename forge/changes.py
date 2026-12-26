@@ -5,6 +5,8 @@ import hashlib
 import json
 import re
 
+from . import recovery
+
 
 def install(db):
     db.executescript("""
@@ -115,19 +117,9 @@ def reports(db):
     items=[]
     days=db.execute("SELECT DISTINCT day FROM runs ORDER BY day DESC LIMIT 14").fetchall()
     for (day,) in days:
-        runs=db.execute("""SELECT id,started,finished,expected,trigger FROM runs
-                           WHERE day=? ORDER BY id DESC""",(day,)).fetchall()
-        rid,start,end,expected,trigger=runs[0]
-        stats=db.execute("""SELECT count(*),coalesce(sum(seen),0),coalesce(sum(matches),0),
-                          coalesce(sum(duplicates),0),count(error) FROM checks WHERE run=?""",(rid,)).fetchone()
-        checked,total,matched,dupes,failed=stats
-        drops={b:{"before":prior,"now":seen} for b,prior,seen in db.execute("""
-            SELECT c.board,d.reference,c.seen FROM checks c JOIN volume_drops d
-            ON c.run=d.run AND c.board=d.board WHERE c.run=? ORDER BY c.board""",(rid,))}
+        summary=recovery.batch(db,day)
         events=defaultdict(list)
         for b,pid,kind in db.execute("SELECT board,post,kind FROM events WHERE day=? ORDER BY observed DESC",(day,)):
             events[kind].append(f"{b}:{pid}")
-        items.append(dict(day=day,attempts=len(runs),start=start,end=end,expected=expected,
-                          checked=checked,success=checked-failed,failed=failed,trigger=trigger,
-                          seen=total,matched=matched,duplicates=dupes,drops=drops,events=dict(events)))
+        items.append(dict(summary,events=dict(events)))
     return items

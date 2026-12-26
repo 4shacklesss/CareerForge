@@ -3,10 +3,11 @@ from contextlib import closing, contextmanager
 from datetime import datetime
 import json
 import os
+import sqlite3
 import time
 
 from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target
-from . import directory, watchlist
+from . import directory, recovery, watchlist
 from .feeds import EMPLOYERS, check_id, SITES
 
 TABLES={"listings":6,"syncs":4,"observations":4,"events":5,"runs":6,"checks":6,
@@ -94,6 +95,14 @@ def due(db, now, hour):
         AND finished IS NOT NULL LIMIT 1""",(day,)).fetchone()
 
 
+def active_sources(db,boards,enabled):
+    custom=watchlist.status(db)
+    active=set(boards)|{b for b in custom if custom[b]}
+    if enabled:
+        active.update(b for b in directory.tracked(db) if b not in custom)
+    return active
+
+
 def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory=True, **kwargs):
     """Guard both the database and HTML. Daily checks do not fetch before the chosen hour."""
     local=folder/".local"
@@ -103,17 +112,33 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
         enabled=include_directory and not (folder/"Discovery.off").exists()
         page=folder/"CareerForge.html"
         marker=local/"pending-report"
-        if mode=="daily" and not due(db,now or datetime.now(),hour):
-            if not page.exists() or marker.exists():
-                render(snapshot(db,enabled),page)
-                marker.unlink(missing_ok=True)
-            return 0
+        current=(now or datetime.now()).astimezone()
+        retry=[]
+        if mode=="daily" and not due(db,current,hour):
+            retry=recovery.ready(db,current,hour)
+            if retry and not active_sources(db,boards,enabled).intersection(retry):
+                retry=[]
+            if not retry:
+                if not page.exists() or marker.exists():
+                    render(snapshot(db,enabled),page)
+                    marker.unlink(missing_ok=True)
+                return 0
+            mode="retry"
         summary_info=watchlist.configure(db,folder/"Watch.txt")
         errors={}
         warning=""
-        if mode in ("manual","daily"):
+        if mode=="retry":
+            # A paused or removed source must not be brought back by a retry.
+            active=active_sources(db,boards,enabled)
+            targets=[b for b in retry if b in active]
+            if targets:
+                marker.touch()
+                print(f"Rechecking {len(targets)} affected boards only...",flush=True)
+                errors=refresh(db,boards=targets,now=current.isoformat() if now else None,
+                               trigger="retry",**kwargs)
+        elif mode in ("manual","daily"):
             marker.touch()
-            today=(now or datetime.now()).astimezone().date()
+            today=current.date()
             personal=watchlist.select(db,today,directory.reserved(db,today))
             prefetched={}
             if mode=="daily" and enabled:
@@ -138,9 +163,14 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
         marker.unlink(missing_ok=True)
         for board,error in errors.items():
             print(f"{board}: {error}. Previous listings retained.")
-        if mode in ("manual","daily"):
+        if mode in ("manual","daily","retry"):
             for board,counts in data["reports"][0]["drops"].items():
                 print(f"{board}: {counts['before']} -> {counts['now']} posts. Absence checks deferred.")
+            plan=data["reports"][0]["retry"]
+            if plan["due"]:
+                print(f"Pending: {len(plan['pending'])} sources. Next eligible daily check: {plan['due']}.")
+            if mode=="retry":
+                errors=plan["errors"]
         summary="offline" if mode=="offline" else f"{len(errors)} source errors"
         print(f"CareerForge ready: {len(data['jobs'])} records, {summary}.",flush=True)
         return int(bool(errors))
@@ -160,4 +190,10 @@ def watch(folder, hour=8, sleep=time.sleep, run=build):
                 # The daily ledger and pending-report marker let us retry publication
                 # without refetching boards after an interrupted file replacement.
                 print(f"Local I/O error ({type(exc).__name__}). Retrying in 60 seconds.",flush=True)
+            except sqlite3.OperationalError as exc:
+                if (getattr(exc,"sqlite_errorcode",0)&255) not in {
+                    sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED,sqlite3.SQLITE_IOERR,sqlite3.SQLITE_FULL,
+                    sqlite3.SQLITE_CANTOPEN,sqlite3.SQLITE_READONLY}:
+                    raise
+                print("Local database temporarily unavailable. Retrying in 60 seconds.",flush=True)
             sleep(60)

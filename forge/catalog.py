@@ -311,8 +311,15 @@ def snapshot(db, directory_enabled=True):
     audits=json.loads((ROOT/"docs/source-audit.json").read_text(encoding="utf8"))
     verified={v["board"]:dict(checked=v["checked"],count=v["count"]) for v in audits
               if v["board"] in EMPLOYERS and "error" not in v}
+    reports=changes.reports(db)
+    if reports:
+        plan=reports[0]["retry"]
+        plan["pending"]=[key for key in plan["pending"] if custom.get(key) is not False
+                         and (directory_enabled or key not in automatic)]
+        if not plan["pending"]:
+            plan["due"]=None
     return dict(jobs=jobs,boards={k:s[2] for k,s in sites.items()},custom=custom,discovery=discovery,
-                syncs=syncs,reports=changes.reports(db),verified=verified,
+                syncs=syncs,reports=reports,verified=verified,
                 platforms={key:PLATFORMS[site[0]] for key,site in sites.items()})
 
 
