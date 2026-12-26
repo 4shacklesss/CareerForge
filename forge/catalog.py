@@ -289,7 +289,9 @@ def render(data, target):
     def read(file):
         return (ROOT/"web"/file).read_text(encoding="utf-8")
     encoded = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
+    vocabulary=json.dumps(technical.TECHNOLOGIES,separators=(",",":")).replace("<",r"\u003c")
     doc = (read("template.html").replace("/*STYLE*/",read("style.css"))
+           .replace("/*MATCH*/",read("match.js").replace("/*VOCAB*/{}",vocabulary))
            .replace("/*LOGIC*/",read("model.js")).replace("/*PROFILE*/",read("profile.js"))
            .replace("/*EDITOR*/",read("editor.js")).replace("/*VIEW*/",read("app.js"))
            .replace("<!--CATALOG-->",encoded))

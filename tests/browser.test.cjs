@@ -239,6 +239,61 @@ test("history merge keeps the latest view, rejects malformed keys and timestamps
 });
 
 const Portfolio=require("../web/profile.js");
+const Matching=require("../web/match.js");
+const sampleJD=(patch={})=>({...jobs[0],skills:["Python","Java","PostgreSQL","React","Git"],
+  technical:[
+    {kind:"choice",skills:["Python","Java"],quote:"Proficiency in Python or Java."},
+    {kind:"required",skills:["PostgreSQL"],quote:"PostgreSQL is required."},
+    {kind:"preferred",skills:["React"],quote:"React is preferred."},
+    {kind:"mention",skills:["Git"],quote:"We support the Git community."}
+  ],...patch});
+const experience=(body,title="Course project")=>({type:"项目",org:"Example",title,when:"2026",body});
+
+test("canonical aliases and exact tokens avoid JavaScript, Go verbs and substring errors",()=>{
+  assert.deepEqual(Matching.terms("JavaScript, Go, PostgreSQL / Postgres, C++17, Node.js, React Native, K8s, C#."),
+    ["JavaScript","Go","PostgreSQL","C++","Node.js","React Native","Kubernetes","C#"]);
+  assert.deepEqual(Matching.terms("go and react to rust. Go-to-market. Spark Fun. C-suite. Enjoy the rest."),[]);
+  assert.deepEqual(Matching.terms("使用Python、Postgres和Redis实现API"),["Python","PostgreSQL","Redis"]);
+  assert.deepEqual(Matching.listed("java, go, JS, Postgres, JavaScript"),["Java","Go","JavaScript","PostgreSQL"]);
+  assert.deepEqual(Matching.listed("Java, No Python experience, 计划学习 Go, NodeJS"),["Java","Node.js"]);
+  const js=sampleJD({skills:["JavaScript"],title:"Intern",company:"GoFundMe"});
+  for(const search of ["java","go","JS","javascript"]){
+    assert.equal(Forge.filter([js],blank,{...opt,search}).length,Number(["JS","javascript"].includes(search)));
+  }
+  assert.equal(Forge.filter([sampleJD()],blank,{...opt,search:"Postgres"}).length,1);
+});
+test("personal evidence keeps alternatives, explicit requirements and project quotes distinct",()=>{
+  const basis=Matching.prepare({skills:"SQL,Python, Git",entries:[
+    experience("Built a React app. I did not use Postgres. I want to learn Java. https://example.test/Postgres"),
+    experience("用 Python 处理订单。计划学习 Java。","订单处理")
+  ]});
+  const result=Matching.compare(sampleJD(),basis);
+  assert.equal(result.rank,0);
+  assert.deepEqual(result.toCheck,["PostgreSQL"]);
+  assert.deepEqual(result.fromEntries,["Python","React"]);
+  assert.deepEqual(result.personal,["Python"]);
+  assert.equal(result.entries[0].title,"订单处理");
+  assert.equal(result.entries[0].quote,"用 Python 处理订单");
+  const separate=Matching.prepare({skills:"",entries:[experience("Built in Java. Used PostgreSQL for storage.")]});
+  assert.deepEqual(Matching.compare(sampleJD(),separate).entries[0].quotes,["Built in Java.","Used PostgreSQL for storage."]);
+  for(const patch of [{changed:true},{missing:"2026-12-26"},{withdrawn:"2026-12-26"},{paused:true}]){
+    const old=Matching.compare(sampleJD(patch),basis);
+    assert.equal(old.rank,4);
+    assert.deepEqual(old.overlap,[]);
+  }
+});
+test("sorting by experience cannot promote stale or incompatible roles above active ones",()=>{
+  const exact=sampleJD({window:"unknown"}),other=sampleJD({window:"year",technical:[],skills:["Redis"]});
+  const basis=Matching.prepare({skills:"",entries:[experience("Built Python web services.")]});
+  const match=j=>Matching.compare(j,basis);
+  const input=[{...exact,changed:true},{...exact,limit:"限 2028 届"},other,exact];
+  const options={...opt,more:true,order:"evidence"};
+  const rows=Forge.filter(input,blank,options,match);
+  assert.equal(rows[0],exact);
+  assert.equal(rows[1],other);
+  assert.deepEqual(Forge.filter([other,exact],blank,{...options,matchMode:"entry"},match),[exact]);
+  assert.equal(Forge.filter([other,exact],blank,options)[0],other);
+});
 const fakeFile=(name,text)=>Object.assign(new Blob([text]),{name});
 const fakeResume=fakeFile("sample.pdf","%PDF-1.4 mock data only\n%%EOF");
 
@@ -283,6 +338,38 @@ async function addFile(page,file,label){
   write(page.resumeLabel,label);
   await page.addResume.click();
 }
+test("live profile changes update job evidence without leaking an entry into the activity backup",async()=>{
+  const db=vault(),store=new Map();
+  const job=sampleJD(),other=sampleJD({...jobs[1],technical:[],skills:["C#"]});
+  const data={boards:{[job.board]:job.company,[other.board]:other.company},syncs:{},jobs:[job,other]};
+  let ui=mount(store,false,data,db);
+  const change=(node,value)=>{node.value=value;node.oninput();};
+  change(ui.matchMode,"entry");
+  assert.equal(ui.detail.hidden,true);
+  await ui.personal.click();
+  write(ui.pskills,"Python");
+  ui.newEntry.click();
+  write(ui.entryRows.all().find(n=>n.tag==="input"),"Only private sample");
+  write(ui.entryRows.all().find(n=>n.tag==="textarea"),"Built with Postgres and React.");
+  await ui.saveProfile.click();
+  assert.equal(ui.list.children.length,1);
+  assert.ok(ui.detail.all().some(n=>n.textContent==="Only private sample"));
+  assert.ok(ui.detail.all().some(n=>n.textContent==="Proficiency in Python or Java."));
+  assert.ok(ui.list.all().some(n=>n.textContent.includes("经历提及 · PostgreSQL、React")));
+  assert.ok(!ui.detail.all().some(n=>n.textContent.includes("资料尚未列出")));
+  const note=ui.detail.all().find(n=>n.tag==="textarea");
+  write(note,"Follow up");
+  await ui.personal.click();
+  ui.btn("entryRows","移除").click();
+  await ui.saveProfile.click();
+  assert.equal(ui.detail.hidden,true);
+  change(ui.matchMode,"skills");
+  assert.equal(ui.list.children.length,1);
+  assert.ok(ui.detail.all().some(n=>n.textContent.includes("资料尚未列出 · PostgreSQL")));
+  assert.equal(ui.detail.all().find(n=>n.tag==="textarea").value,"Follow up");
+  ui.export.click();
+  assert.doesNotMatch(await ui.blob.text(),/Only private sample|Built with Postgres|Python/);
+});
 test("private profile, links, experience and binary resume survive reload and isolated restore",async()=>{
   const db=vault(),storage=new Map();
   let ui=mount(storage,false,null,db);

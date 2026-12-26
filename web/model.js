@@ -1,5 +1,6 @@
 "use strict";
 const Forge = (() => {
+  const matcher=typeof module!=="undefined"?require("./match.js"):Matching;
   const tabs = {new: "发现", saved: "待投", applied: "已投", later: "暂缓"};
   const periods = ["year","spring","summer","fall","dec"];
   const windows = {spring:["spring"],summer:["spring","summer"],fall:["fall","dec"],fallTerm:["fall"],dec:["dec"]};
@@ -31,8 +32,8 @@ const Forge = (() => {
     if (grad === "year") return [2,"需核对毕业季"];
     return valid.includes(grad) ? [0,"毕业窗口符合"] : [5,"毕业时间不符"];
   }
-  function filter(jobs, state, f) {
-    const terms = f.search.toLowerCase().trim().split(/\s+/);
+  function filter(jobs, state, f, match=()=>({rank:4,entries:[],overlap:[]})) {
+    const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
       if (f.platform && j.source!==f.platform) return false;
       if (f.keys ? !f.keys.has(j.key) : info(state,j.key).status !== f.tab) return false;
@@ -40,13 +41,26 @@ const Forge = (() => {
       if (f.kind && j.kind!==f.kind) return false;
       if (f.area && !j.areas.includes(f.area)) return false;
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
+      if (f.matchMode==="entry" && !match(j).entries.length) return false;
+      if (f.matchMode==="skills" && !match(j).overlap.length) return false;
+      if (!terms.length)return true;
       const content = [j.company,j.title,j.location,j.id,j.source,...j.skills].join(" ").toLowerCase();
-      return terms.every(t=>content.includes(t));
+      return terms.every(t=>{
+        const name=matcher.canonical(t);
+        if(!name)return content.includes(t);
+        return j.skills.some(s=>(matcher.canonical(s)||s)===name)||
+               matcher.terms(j.title).includes(name)||j.company.toLowerCase()===t;
+      });
     });
     return matches.sort((a,b) => {
-      const diff = fit(a,state.grad)[0]-fit(b,state.grad)[0];
+      const left=fit(a,state.grad)[0],right=fit(b,state.grad)[0],diff=left-right;
       const recent = b.first.localeCompare(a.first);
       if (f.order==="time") return recent || diff;
+      if (f.order==="evidence"){
+        // Keep known conflicts and stale postings below active opportunities regardless of overlap.
+        if(left>=4||right>=4)return diff||recent;
+        return match(a).rank-match(b).rank || diff || recent;
+      }
       return diff || recent;
     });
   }

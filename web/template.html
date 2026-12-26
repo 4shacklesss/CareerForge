@@ -32,7 +32,11 @@
     <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
   </div>
   <div class="split">
-    <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span><select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="time">最近发现优先</option></select></div><div id="list"></div>
+    <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span>
+    <span class="listTools">
+      <select id="matchMode" aria-label="按资料筛选"><option value="">不限匹配</option><option value="entry">经历有提及</option><option value="skills">技能有交集</option></select>
+      <select id="order" aria-label="排序"><option value="fit">毕业条件优先</option><option value="evidence">我的经历优先</option><option value="time">最近发现优先</option></select>
+    </span></div><div id="list"></div>
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份、经验受限及来源暂未列出的记录</label></section>
     <aside id="detail" aria-label="岗位详情"></aside>
   </div>
@@ -108,6 +112,7 @@
 </dialog>
 <div id="toast" role="status"></div>
 <script id="feed" type="application/json"><!--CATALOG--></script>
+<script>/*MATCH*/</script>
 <script>/*LOGIC*/</script>
 <script>/*PROFILE*/</script>
 <script>/*EDITOR*/</script>

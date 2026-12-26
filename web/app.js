@@ -31,8 +31,26 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
   }
-  let refreshProfile=()=>{};
-  const personal=profileEditor({$,el,btn,toast,today,download,refresh:()=>refreshProfile()});
+  let refreshProfile=()=>{},basis=Matching.prepare(Portfolio.empty());
+  const comparisons=new Map(),cardEvidence=new Map();
+  function compare(j){
+    if(!comparisons.has(j.key))comparisons.set(j.key,Matching.compare(j,basis));
+    return comparisons.get(j.key);
+  }
+  function noteMatch(node,j){
+    const {fromEntries,personal}=compare(j);
+    const names=fromEntries.length?fromEntries:personal;
+    node.hidden=!names.length;
+    node.textContent=names.length?(fromEntries.length?"经历提及 · ":"技能交集 · ")+names.slice(0,3).join("、")+
+      (names.length>3?" 等":""):"";
+  }
+  const personal=profileEditor({$,el,btn,toast,today,download,refresh:()=>{
+    basis=Matching.prepare(personal.get());
+    comparisons.clear();
+    if(f.order==="evidence"||f.matchMode){draw();return;}
+    for(const [job,node] of cardEvidence)noteMatch(node,job);
+    refreshProfile();
+  }});
   function warn(){
     writable=false;
     $("memory").hidden=false;
@@ -157,6 +175,7 @@
   $("remember").onchange=()=>persist({...state,remember:$("remember").checked});
   function clearFilters(){
     segment=""; f.keys=null; f.platform=$("platform").value="";
+    f.matchMode=$("matchMode").value="";
     f.kind=""; f.search=$("search").value=""; f.area=$("area").value="";
     f.sponsor=$("sponsor").checked=false; f.more=$("more").checked=false;
   }
@@ -182,11 +201,15 @@
     drawNav(); drawReport();
     $("grad").value=state.grad;
     $("extras").hidden=f.tab!=="new"||!!segment;
-    const filtered=Forge.filter(jobs,state,f);
+    const filtered=Forge.filter(jobs,state,f,compare);
     const chosen=filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
-    $("summary").textContent=filtered.length+" 个岗位 · "+filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length+" 个已核对原文";
+    const count=filtered.filter(j=>j.reviewed&&!j.changed&&!j.missing&&!j.indexed).length;
+    $("summary").textContent=filtered.length+" 个岗位 · "+(f.order==="evidence"?
+      basis.active?filtered.filter(j=>compare(j).entries.length).length+" 个有经历依据":"请先填写技能或经历":
+      count+" 个已核对原文");
     $("list").replaceChildren();
+    cardEvidence.clear();
     if(!selected||filtered[0]===chosen) $("list").scrollTop=0;
     for(const j of filtered){
       const b=btn("","card",()=>{
@@ -207,6 +230,10 @@
       if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
+      const relation=el("span","cardMatch");
+      cardEvidence.set(j,relation);
+      noteMatch(relation,j);
+      b.append(relation);
       $("list").append(b);
     }
     detail(chosen);
@@ -214,8 +241,62 @@
       const box=el("div","empty");
       box.append(el("h2","","暂无符合条件的岗位"),el("p","",f.tab==="new"?"可以调整关键词或筛选条件。":"在岗位详情里更改状态后，就能在这里看到记录。"),
         btn(f.tab==="new"?"清除筛选":"回到发现","primary",()=>setTab("new")));
+      if(f.matchMode)box.append(el("p","","可以在「我的资料」里填写技能，或给项目、实习经历补充实际用过的技术。"),
+        btn("编辑我的资料","",()=>$("personal").click()));
       $("list").append(box);
     }
+  }
+  function comparison(box,j){
+    const match=compare(j);
+    box.replaceChildren();
+    box.hidden=match.unusable||!j.skills.length;
+    if(box.hidden)return;
+    const head=el("div","line");
+    head.append(el("h3","","技术与经历"),btn(match.active?"编辑资料":"添加我的经历","quiet smallAction",()=>{
+      $("personal").click();
+    }));
+    box.append(head);
+    const tags=el("div","tags");
+    for(const name of j.skills){
+      const key=Matching.canonical(name)||name;
+      const hit=match.overlap.includes(key);
+      tags.append(el("span",hit?"tag matched":"tag",(hit?"✓ ":"")+name));
+    }
+    box.append(tags);
+    if(match.active){
+      if(match.overlap.length){
+        box.append(el("p","compareCaption","✓ 你的技能或经历中也提到这些技术。"));
+      }else box.append(el("p","compareCaption","资料中暂未找到可对应的技术词，仍可核对原文。"));
+      if(match.toCheck.length)box.append(el("p","reviewLine","要求中提到、资料尚未列出 · "+match.toCheck.join("、")));
+      if(match.entries.length){
+        const examples=el("div","experienceHits");
+        for(const item of match.entries.slice(0,3)){
+          const row=el("details","experienceHit");
+          const title=el("summary");
+          title.append(el("strong","",item.title),el("span","",item.matched.join("、")));
+          const extra=[item.type,item.org,item.when].filter(Boolean).join(" · ");
+          row.append(title,el("small","",extra));
+          for(const quote of item.quotes)row.append(el("p","ownQuote",quote));
+          examples.append(row);
+        }
+        box.append(el("small","",match.entries.length>3?"相关经历 · 显示前 3 条":"相关经历 · 点击查看自己的记录"),examples);
+      }
+    }else{
+      box.append(el("p","compareCaption","填写技能与项目后，这里会列出能对应的经历。"));
+    }
+    if(j.technical?.length){
+      const details=el("details","techProof");
+      details.append(el("summary","","核对 JD 技术原文 · "+j.technical.length+" 条"));
+      details.append(el("small","",j.source+" · "+date(j.last)+" · 规则初筛，列举的语言可能只需掌握一种。"));
+      for(const group of j.technical){
+        const block=el("div","techClause");
+        block.append(el("strong","",Matching.types[group.kind]+" · "+group.skills.join("、")));
+        if(group.heading)block.append(el("small","",group.heading));
+        block.append(el("blockquote","",group.quote));
+        details.append(block);
+      }
+      box.append(details);
+    }else box.append(el("small","","仅有技术标签，具体要求请打开官网核对。"));
   }
   function detail(j){
     const panel=$("detail");
@@ -266,26 +347,18 @@
     const recordForm=form(j,row,defaults);
     if(row.status==="applied") panel.append(recordForm);
     const evidence=el("section","section");
-    const overlap=el("small","common");
+    const skills=el("section","section skillsAndExperience");
     const label=el("div","line");label.append(el("h3","","岗位与毕业要求"),pill(j));
     evidence.append(label,el("p","",j.reason),el("p","",j.check));
-    if(j.skills.length){
-      const tags=el("div","tags");
-      for(const t of j.skills) tags.append(el("span","tag",t));
-      evidence.append(tags,el("small","","JD 提及的技术，部分可能是可选项。"));
-      evidence.append(overlap);
-    }
     refreshProfile=()=>{
       const profile=personal.get();
-      const common=Portfolio.common(profile.skills,j.skills);
-      overlap.hidden=!common.length;
-      overlap.textContent="你的资料与 JD 都提到 "+common.join("、");
+      comparison(skills,j);
       defaults.hidden=!profile.primary;
       defaults.textContent="使用默认简历 · "+profile.primary;
     };
     refreshProfile();
     for(const q of [j.dateQuote,j.experienceQuote,j.quote]) if(q) evidence.append(el("blockquote","",q));
-    panel.append(evidence);
+    panel.append(evidence,skills);
     const visa=el("section","section");
     visa.append(el("h3","","工作许可与签证担保"));
     const visaText=j.visaConflict?"担保条款不一致，请核对官网。":
@@ -367,7 +440,7 @@
     }
   }
   $("findSource").oninput=sources;
-  for(const id of ["search","area","order","sponsor","more","platform"]){
+  for(const id of ["search","area","order","sponsor","more","platform","matchMode"]){
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};
