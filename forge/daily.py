@@ -81,20 +81,25 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, **kwargs):
     with exclusive(local/"update.lock"), closing(connect(local/"jobs.sqlite")) as db:
         initialize(db)
         page=folder/"CareerForge.html"
+        marker=local/"pending-report"
         if mode=="daily" and not due(db,now or datetime.now(),hour):
-            if not page.exists():
+            if not page.exists() or marker.exists():
                 render(snapshot(db),page)
+                marker.unlink(missing_ok=True)
             return 0
         errors={}
         if mode in ("manual","daily"):
+            marker.touch()
             print(f"Reading {len(boards)} public job boards...",flush=True)
             errors=refresh(db,boards=boards,now=now.astimezone().isoformat() if now else None,
                            trigger=mode,**kwargs)
         data=snapshot(db)
         render(data,page)
+        marker.unlink(missing_ok=True)
         for board,error in errors.items():
             print(f"{board}: {error}. Previous listings retained.")
-        print(f"CareerForge ready: {len(data['jobs'])} records, {len(errors)} source errors.",flush=True)
+        summary="offline" if mode=="offline" else f"{len(errors)} source errors"
+        print(f"CareerForge ready: {len(data['jobs'])} records, {summary}.",flush=True)
         return int(bool(errors))
 
 

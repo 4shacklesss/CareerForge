@@ -2,6 +2,7 @@ from datetime import datetime,timedelta
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from forge.catalog import connect, snapshot
 from forge.daily import build, due, watch, initialize, exclusive, export_public
 from test_catalog import post,board
@@ -62,6 +63,35 @@ class DailyTests(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt):
             watch(self.folder,8,sleep=sleep,run=lambda *args:ticks.append(args))
         self.assertEqual(ticks,[(self.folder,"daily",8)]*2)
+
+    def test_failed_publication_rebuilds_without_a_second_fetch(self):
+        self.run_at(self.day-timedelta(seconds=2))
+        with patch("forge.daily.render",side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                self.run_at(self.day)
+        self.assertTrue((self.folder/".local/pending-report").exists())
+        self.run_at(self.day)
+        self.assertFalse((self.folder/".local/pending-report").exists())
+        self.assertEqual(self.calls,["gofundme"])
+        self.assertIn("12288",(self.folder/"CareerForge.html").read_text(encoding="utf8"))
+
+    def test_resume_skips_already_committed_companies_on_same_day_only(self):
+        keys=["stripe","figma","gofundme"]
+        finished=[]
+        def stop_after_one(key,err):
+            finished.append(key)
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            build(self.folder,"daily",now=self.day,boards=keys,loader=self.fetch,progress=stop_after_one)
+        self.calls.clear()
+        build(self.folder,"daily",now=self.day,boards=keys,loader=self.fetch)
+        self.assertCountEqual(self.calls,[key for key in keys if key not in finished])
+        db=connect(self.folder/".local/jobs.sqlite")
+        self.addCleanup(db.close)
+        self.assertEqual(snapshot(db)["reports"][0]["success"],3)
+        self.calls.clear()
+        build(self.folder,"daily",now=self.day+timedelta(days=1),boards=keys,loader=self.fetch)
+        self.assertCountEqual(self.calls,keys)
 
     def test_starter_roundtrip_on_fresh_checkout_only(self):
         self.run_at(self.day)

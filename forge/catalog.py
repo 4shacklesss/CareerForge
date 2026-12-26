@@ -162,10 +162,14 @@ def apply_board(db, board, data, now, run=None):
             published = p.get("first_published")
             if isinstance(published,str) and re.match(r"^\d{4}-\d\d-\d\d",published):
                 job["published"] = published[:10]
-            db.execute("""INSERT INTO listings VALUES(?,?,?,?,?,NULL)
-                ON CONFLICT(board,post) DO UPDATE SET payload=excluded.payload,
-                last_seen=excluded.last_seen,missing_since=NULL""",
-                       (board,pid,json.dumps(job),now,now))
+            if job==previous:
+                db.execute("UPDATE listings SET last_seen=?,missing_since=NULL WHERE board=? AND post=?",
+                           (now,board,pid))
+            else:
+                db.execute("""INSERT INTO listings VALUES(?,?,?,?,?,NULL)
+                    ON CONFLICT(board,post) DO UPDATE SET payload=excluded.payload,
+                    last_seen=excluded.last_seen,missing_since=NULL""",
+                           (board,pid,json.dumps(job),now,now))
         for pid in saved.keys()-posts.keys():
             changes.absent(db,board,pid,now,missing[pid])
         changes.check(db,run,board,len(posts),matched,len(data["jobs"])-len(posts))
@@ -180,8 +184,23 @@ def refresh(db, boards=EMPLOYERS, loader=fetch, now=None, trigger="manual", prog
     start = now or clock()
     errors = {}
     with db:
+        # Only reuse a successful commit from an interrupted daily run of this local day.
+        # A manual refresh or a later, conflicting observation invalidates the checkpoint.
+        prior=db.execute("""SELECT id,expected,finished,trigger,day FROM runs
+                            ORDER BY id DESC LIMIT 1""").fetchone()
         run=db.execute("INSERT INTO runs(day,started,expected,trigger) VALUES(?,?,?,?)",
                        (changes.local_day(start),start,len(boards),trigger)).lastrowid
+        if (trigger=="daily" and prior and prior[2] is None and prior[3]=="daily"
+                and prior[1]==len(boards) and prior[4]==changes.local_day(start)):
+            saved=db.execute("""SELECT c.board,c.seen,c.matches,c.duplicates FROM checks c
+                JOIN syncs s ON c.board=s.board WHERE c.run=? AND c.error IS NULL
+                AND s.error IS NULL AND s.successful IS NOT NULL""",(prior[0],)).fetchall()
+            done=set()
+            for board,count,matches,duplicates in saved:
+                if board in boards:
+                    changes.check(db,run,board,count,matches,duplicates)
+                    done.add(board)
+            boards=[board for board in boards if board not in done]
     # Keep at most four complete employer feeds in memory, even on a slow disk.
     with ThreadPoolExecutor(max_workers=4) as pool:
         pending = {}
