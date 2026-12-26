@@ -1,0 +1,190 @@
+"""Only make GET requests to three fixed public recruiting API hosts."""
+import json
+import re
+import time
+from http.client import HTTPException
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+ROOT = Path(__file__).resolve().parents[1]
+PLATFORMS = {"gh":"Greenhouse","lv":"Lever","ash":"Ashby"}
+GUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+SLUG = re.compile(r"[a-zA-Z0-9_.-]{1,48}")
+LIMIT = 100
+
+
+def registry(entries):
+    result = {}
+    names = set()
+    for provider, slug, name in entries:
+        if (provider not in PLATFORMS or not SLUG.fullmatch(slug)
+                or slug in (".","..") or not name.strip()):
+            raise ValueError("invalid employer")
+        key = ("" if provider=="gh" else provider+"-")+slug.lower()
+        normalized = re.sub(r"\W","",name.casefold())
+        if key in result or normalized in names:
+            raise ValueError("duplicate company")
+        names.add(normalized)
+        result[key] = (provider,slug,name)
+    return result
+
+
+SITES = registry(json.loads((ROOT/"data/employers.json").read_text(encoding="utf-8")))
+EMPLOYERS = {key: row[2] for key,row in SITES.items()}
+
+
+def check_id(provider, pid):
+    if provider=="gh":
+        return type(pid) is int and 0 < pid < 2**53
+    return isinstance(pid,str) and bool(GUID.fullmatch(pid))
+
+
+def job_url(board, pid):
+    provider,slug,_ = SITES[board]
+    if not check_id(provider,pid):
+        raise ValueError("bad public job ID")
+    if provider=="gh":
+        return f"https://job-boards.greenhouse.io/{slug}/jobs/{pid}"
+    host = "jobs.lever.co" if provider=="lv" else "jobs.ashbyhq.com"
+    return f"https://{host}/{slug}/{pid}"
+
+
+def api_url(board, offset=0):
+    provider,slug,_ = SITES[board]
+    if provider=="gh":
+        return f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
+    if provider=="ash":
+        return f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=false"
+    return f"https://api.lever.co/v0/postings/{slug}?mode=json&skip={offset}&limit={LIMIT}"
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        raise ValueError("redirect outside feed")
+
+
+def get_json(url):
+    # Public GETs only. Never forward local data, credentials, or board-supplied links.
+    allowed = {
+        "boards-api.greenhouse.io":"/v1/boards/",
+        "api.lever.co":"/v0/postings/",
+        "api.ashbyhq.com":"/posting-api/job-board/",
+    }
+    u = urlsplit(url)
+    if u.scheme!="https" or u.netloc not in allowed or not u.path.startswith(allowed[u.netloc]):
+        raise ValueError("outside public job APIs")
+    req = Request(url, method="GET", headers={"Accept":"application/json","User-Agent":"CareerForge/0.2 public-jobs"})
+    with build_opener(NoRedirect).open(req, timeout=22) as response:
+        if response.status != 200:
+            raise ValueError("partial response")
+        body = response.read(32_000_001)
+        if len(body)>32_000_000:
+            raise ValueError("board too large")
+        return json.loads(body)
+
+
+def validate(data, provider="gh"):
+    """A feed must be complete before it is allowed to change listing states."""
+    jobs = data.get("jobs") if isinstance(data,dict) else None
+    total = data.get("meta",{}).get("total") if jobs else None
+    if not isinstance(jobs,list) or not jobs or type(total) is not int or total!=len(jobs):
+        raise ValueError("incomplete board")
+    seen = {}
+    for post in jobs:
+        pid = post.get("id")
+        if (not check_id(provider,pid) or not isinstance(post.get("title"),str)
+                or not post["title"].strip()):
+            raise ValueError("bad job row")
+        if pid in seen and seen[pid]!=post:
+            raise ValueError("conflicting job IDs")
+        seen[pid] = post
+    return seen
+
+
+def _location(primary, others):
+    names = [primary] + [e.get("location") if isinstance(e,dict) else e for e in others]
+    return "; ".join(dict.fromkeys(t.strip() for t in names if t and t.strip()))
+
+
+def adapt(board, raw):
+    provider = SITES[board][0]
+    pid = raw["id"]
+    if provider=="gh":
+        return raw
+    canonical = job_url(board,pid)
+    url = raw["hostedUrl" if provider=="lv" else "jobUrl"]
+    # Never use the URL in the payload as a link or fetch target.
+    parsed = urlsplit(url)
+    if (parsed.scheme!="https" or parsed.netloc!=urlsplit(canonical).netloc or
+            parsed.path.rstrip("/").casefold()!=urlsplit(canonical).path.casefold()):
+        raise ValueError("foreign posting URL")
+    if provider=="lv":
+        cats = raw.get("categories") or {}
+        location = _location(cats.get("location"),cats.get("allLocations") or [])
+        if raw.get("country")=="US" and not location.endswith("United States"):
+            location += ", United States"
+        title = raw["text"]
+        parts = [raw.get("descriptionPlain"),*(part.get("content") for part in raw.get("lists") or []),
+                 raw.get("additionalPlain")]
+        content = " ".join(p for p in parts if p)
+        # createdAt is creation time, not necessarily a public release.
+        published = None
+        internship = (cats.get("commitment") or "").lower()=="internship"
+    else:
+        location = _location(raw.get("location"),raw.get("secondaryLocations") or [])
+        title = raw["title"]
+        content = raw.get("descriptionPlain") or raw.get("descriptionHtml") or ""
+        published = raw.get("publishedAt")
+        internship = raw.get("employmentType")=="Intern"
+    return dict(id=pid,title=title,location={"name":location},content=content,
+                first_published=published,internship=internship)
+
+
+def download(board, read=get_json):
+    """Fetch all pages. Reject overlapping pages instead of mistaking them for removals."""
+    provider = SITES[board][0]
+    if provider=="gh":
+        data=read(api_url(board))
+    elif provider=="ash":
+        raw=read(api_url(board))["jobs"]
+        if not isinstance(raw,list) or any(type(row.get("isListed")) is not bool for row in raw):
+            raise ValueError("missing listing visibility")
+        jobs=[adapt(board,p) for p in raw if p["isListed"]]
+        data={"jobs":jobs,"meta":{"total":len(jobs)}}
+    else:
+        jobs=[]
+        prior=set()
+        for page in range(50):
+            rows=read(api_url(board,page*LIMIT))
+            if not isinstance(rows,list) or len(rows)>LIMIT:
+                raise ValueError("invalid page")
+            ids={p["id"] for p in rows}
+            if ids & prior:
+                raise ValueError("overlapping pages")
+            prior.update(ids)
+            jobs.extend(adapt(board,p) for p in rows)
+            if len(rows)<LIMIT:
+                break
+        else:
+            raise ValueError("pagination limit")
+        data={"jobs":jobs,"meta":{"total":len(jobs)}}
+    validate(data,provider)
+    return data
+
+
+def fetch(board, read=get_json, sleep=time.sleep):
+    """One retry on transient problems only. A 429 ends this board for this run."""
+    if board not in SITES:
+        raise ValueError("unknown employer")
+    for attempt in range(2):
+        try:
+            return download(board,read)
+        except HTTPError as exc:
+            if attempt or exc.code not in {408,500,502,503,504}:
+                raise
+        except (OSError,HTTPException):
+            if attempt:
+                raise
+        sleep(1)
