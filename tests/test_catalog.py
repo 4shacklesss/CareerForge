@@ -77,6 +77,19 @@ class Catalog(unittest.TestCase):
         for item in rows:
             self.assertEqual(catalog.is_target("stripe",item),item["id"] in matched)
 
+    def test_python_keyword_does_not_turn_sales_or_manufacturing_into_software_development(self):
+        titles=["Semiconductor Application Engineer Intern","Manufacturing Process Engineer Intern",
+                "Field Applications Engineer Intern","Hardware Application Engineer Intern",
+                "Software Sales Intern","Software Support Engineer Intern",
+                "Embedded Software Engineer Intern","Python Developer Intern","AI Applications Engineer Intern"]
+        jobs=[post(i+1,title,text="Build Python applications and backend services. Expected graduation 2027.")
+              for i,title in enumerate(titles)]
+        _,matched=apply_board(self.db,"stripe",board(*jobs),"2026-12-27")
+        self.assertEqual(set(matched),{7,8,9})
+        for candidate in jobs:
+            self.assertEqual(catalog.is_target("stripe",candidate),candidate["id"] in matched)
+        self.assertTrue(matched[7]["title"].startswith("Embedded"))
+
     def test_duplicate_is_idempotent(self):
         data=board(post(),post())
         for t in ["2026-12-24","2026-12-25"]:

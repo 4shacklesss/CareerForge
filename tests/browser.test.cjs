@@ -6,6 +6,7 @@ const {page:workbench}=require("./workbench.cjs");
 const vm=require("node:vm");
 require("./coach_checks.cjs");
 require("./handoff_checks.cjs");
+require("./shortlist_checks.cjs");
 const Forge=require("../web/model.js");
 const JobComparison=require("../web/compare.js");
 const {jobs}=require("../data/public.json");
@@ -650,6 +651,75 @@ test("shortlist diversifies, distinguishes role options, genuine Python usage an
   assert.match(item.flags.join(" "),/已投 1 条/);
   assert.ok(!JSON.stringify(item).includes("unrelated private note"));
   assert.match(Shortlist.nextStep(item),/投递次数/);
+});
+test("temporary scope preserves the first choice, skips, restrictions and private notes across switches",()=>{
+  const jobs=[
+    shortJob(71,{areas:["ai"]}),
+    shortJob(72,{title:"Embedded Software Engineer",technical:[{kind:"work",skills:["Python"],quote:"Build Python tools."}]}),
+    shortJob(73,{technical:[{kind:"choice",skills:["Python"],quote:"Use C++ or Python <b>literally</b>."}]}),
+    shortJob(74,{technical:[{kind:"preferred",skills:["Python"],quote:"Python is a plus."}]}),
+    shortJob(75,{areas:["backend"],higher:true})
+  ];
+  const data={jobs,boards:{demo:"Example"},syncs:{demo:{success:today}}};
+  const state=Forge.update(Forge.blank(),jobs[3].key,{status:"applied",resume:"PRIVATE",note:"PRIVATE"},today);
+  const before=JSON.stringify(state),storage=new Map([["careerforge:v1",before]]);
+  const ui=mount(storage,false,data);
+  const seen=()=>ui.shortList.children.map(n=>n.attrs["data-key"]);
+  const preview=()=>ui.shortExpansion.all().map(n=>n.textContent).join(" ");
+  const python=()=>ui.shortExpansion.all().find(n=>n.attrs["data-add-area"]==="python");
+  ui.shortOpen.click();ui.shortArea.value="ai";ui.shortArea.onchange();
+  assert.deepEqual(seen(),["demo:71"]);
+  assert.match(ui.shortSignal.textContent,/Python.*2 条/);
+  ui.shortExpand.click();
+  assert.match(preview(),/嵌入式或固件/);assert.match(preview(),/Python <b>literally<\/b>/);
+  assert.doesNotMatch(preview(),/PRIVATE|Python is a plus|Software Engineer 75/);
+  const stale=python();stale.click();
+  assert.equal(ui.shortArea.value,"ai");
+  assert.equal(ui.shortRevert.hidden,false);
+  assert.equal(ui.shortExpand.hidden,true);
+  assert.equal(seen()[0],"demo:72");
+  assert.deepEqual(new Set(seen()),new Set(["demo:71","demo:72","demo:73"]));
+  ui.btn("shortDetails","本轮略过").click();
+  assert.equal(seen().includes("demo:72"),false);
+  ui.shortRevert.click();
+  assert.deepEqual(seen(),["demo:71"]);
+  assert.match(ui.shortSignal.textContent,/Python.*1 条/);
+  ui.shortExpand.click();stale.click();
+  assert.equal(ui.shortExpansion.hidden,false);
+  const fresh=python();fresh.click();
+  assert.deepEqual(seen(),["demo:73","demo:71"]);
+  ui.shortUndo.click();
+  assert.equal(seen().length,3);
+  ui.shortClose.click();ui.shortOpen.click();
+  assert.equal(ui.shortRevert.hidden,false);
+  assert.equal(storage.get("careerforge:v1"),before);
+  ui.btn("shortDetails","加入待投").click();
+  assert.equal(Forge.read(storage.get("careerforge:v1")).records["demo:72"].status,"saved");
+  ui.shortRevert.click();
+  assert.deepEqual(seen(),["demo:71"]);
+  assert.match(ui.shortSignal.textContent,/Python.*1 条/);
+  assert.deepEqual(Forge.read(storage.get("careerforge:v1")),Forge.update(state,"demo:72",{status:"saved"},today));
+});
+test("shortages explain real exclusions without broadening filters or fabricating a direction",()=>{
+  const jobs=[shortJob(81,{areas:["ai"]}),shortJob(82,{areas:["backend"],noSponsorQuote:"Cannot sponsor."})];
+  const storage=new Map(),ui=mount(storage,false,{jobs,boards:{demo:"Example"},syncs:{demo:{success:today}}});
+  ui.shortOpen.click();
+  ui.shortArea.value="ai";ui.shortArea.onchange();
+  ui.shortVisa.value="yes";ui.shortVisa.onchange();
+  assert.match(ui.shortSignal.textContent,/担保筛选 2 条.*Explore.cmd/);
+  ui.shortExpand.click();
+  assert.equal(ui.shortAudit.hidden,false);
+  assert.equal(ui.shortExpansion.hidden,true);
+  assert.equal(ui.shortVisa.value,"yes");
+  assert.equal(ui.shortArea.value,"ai");
+  assert.equal(ui.shortRevert.hidden,true);
+  ui.shortWhy.click();
+  ui.shortVisa.value="omit";ui.shortVisa.onchange();
+  ui.btn("shortDetails","本轮略过").click();
+  assert.match(ui.shortSignal.textContent,/本轮已略过 1 条.*撤销/);
+  ui.shortUndo.click();
+  assert.equal(ui.shortList.children[0].attrs["data-key"],"demo:81");
+  assert.equal(storage.size,0);
 });
 test("shortlist preview, undo and pagination leave preferences untouched, only an explicit save writes",()=>{
   const jobs=Array.from({length:12},(_,i)=>shortJob(100+i));

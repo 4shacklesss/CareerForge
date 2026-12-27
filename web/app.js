@@ -1388,7 +1388,7 @@
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};
-  const offerHandoff=handoffPanel({$,el,btn,download});
+  const offerHandoff=handoffPanel({$,el,btn,download,date});
   const showLegacy=legacyPracticeLauncher({$,el,btn,download,today,date,index,syncs,drops:reports[0]?.drops,compare});
   backupPanel({$,el,index,draw,today,download,get:()=>state,commit:replaceFromBackup,canWrite:()=>writable,
     onOpen:()=>showLegacy(selected,f.area)});

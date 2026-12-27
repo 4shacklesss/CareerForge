@@ -153,6 +153,12 @@
     <label>毕业时间试算<select id="shortPeriod"><option value="" id="shortCurrent">随工作台</option><option value="june">2027 年 6 月</option><option value="dec">2027 年 12 月</option></select></label>
     <label>签证担保<select id="shortVisa"><option value="">不限担保</option><option value="omit">排除明确不提供</option><option value="yes">仅明确提供</option></select></label>
   </div>
+  <div id="shortScope" hidden>
+    <span id="shortSignal" role="status"></span>
+    <button id="shortExpand" aria-expanded="false" aria-controls="shortExpansion">查看依据</button>
+    <button id="shortRevert" hidden>恢复原方向</button>
+  </div>
+  <section id="shortExpansion" aria-label="其他软件方向的增量与原文" tabindex="-1" hidden></section>
   <div id="shortAudit" tabindex="-1" hidden></div>
   <div id="shortQueue">
     <div class="shortProgress">

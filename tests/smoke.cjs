@@ -386,7 +386,7 @@ async function shot(page,name){
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
 }
 async function verifyHandoff(browser){
-  const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:960}});
+  const context=await browser.newContext({acceptDownloads:true,timezoneId:"America/Los_Angeles",viewport:{width:1440,height:960}});
   try{
     const page=await context.newPage(),errors=[],downloads=[];
     page.setDefaultTimeout(5000);
@@ -436,6 +436,17 @@ async function verifyHandoff(browser){
     assert.equal(await q(".packetEntry").count(),0);
     await q("#handoffClose").click();
     assert.equal(downloads.length,0);
+    const pacific=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Los_Angeles"});
+    const crossesDay=items.find(j=>j.last.includes("T")&&pacific.format(new Date(j.last))!==packet(j).job.observedOn);
+    if(crossesDay){
+      await select(crossesDay);await open.click();
+      const displayed=await q(".packetDate").textContent();
+      assert.ok(displayed.includes("原始记录日期 "+crossesDay.last.slice(0,10)));
+      assert.ok(displayed.includes("本机日期 "+pacific.format(new Date(crossesDay.last))));
+      assert.match(displayed,/仅导出原始日期/);
+      await shot(page,"interview-dates");
+      await q("#handoffClose").click();
+    }
     for(const source of ["Greenhouse","Lever","Ashby","SmartRecruiters"]){
       const job=items.find(j=>j.source===source);
       await select(job);await open.click();
@@ -457,7 +468,8 @@ async function verifyHandoff(browser){
     assert.equal(await page.evaluate(()=>localStorage.length),0);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({interviewDownloads:downloads.length,interviewWidths:widths.length,
-      duplicateQuotesGrouped:true,escapeRestoresFocus:true,blockedPreviews:Math.min(3,rejected.length)}));
+      duplicateQuotesGrouped:true,escapeRestoresFocus:true,localAndSourceDates:!!crossesDay,
+      blockedPreviews:Math.min(3,rejected.length)}));
   }finally{await context.close();}
 }
 async function verifyLocalLinks(browser){
@@ -626,6 +638,79 @@ async function verifyShortlist(browser){
     await q("#shortPanel").waitFor({state:"hidden"});
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({shortlistWidths:widths.length,shortlistWrite:"explicit",noRequests:true}));
+  }finally{await ctx.close();}
+}
+async function verifyNearbyDirections(browser){
+  const ctx=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:1366,height:860}});
+  try{
+    const page=await ctx.newPage(),errors=[];
+    page.setDefaultTimeout(6000);
+    page.on("pageerror",e=>errors.push(e.message));
+    await ctx.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
+    const stamp=Date.parse("2026-12-27T21:00:00Z");
+    await page.clock.setFixedTime(new Date(stamp));
+    await page.goto(url);
+    const q=s=>page.locator(s),click=s=>q(s).click();
+    const listed=()=>q("#shortList button").evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+    const data=JSON.parse(await q("#feed").textContent());
+    const S=require("../web/shortlist.js"),F=require("../web/model.js");
+    const base={...data,drops:data.reports[0]?.drops,state:F.blank(),now:stamp,match:()=>({})};
+    const filters={area:"ai",kind:"grad",visa:"yes"};
+    const generated=S.explore({...base,filters});
+    const choice=generated.options.find(o=>o.area==="python");
+    assert.ok(choice?.added.length>=2,"need two independently visible Python additions in the release snapshot");
+    const add='button[data-add-area="python"]',first=choice.added[0];
+    await click("#shortOpen");
+    await q("#shortArea").selectOption(filters.area);
+    await q("#shortKind").selectOption(filters.kind);
+    await q("#shortVisa").selectOption(filters.visa);
+    const settings=()=>page.evaluate(()=>["shortArea","shortKind","shortVisa","shortPeriod"].map(id=>document.getElementById(id).value));
+    const baseline=await listed(),initial=await settings();
+    assert.deepEqual(baseline,generated.current.items.map(r=>r.job.key));
+    await q("#shortExpand").focus();await page.keyboard.press("Enter");
+    await q("#shortExpansion").waitFor();
+    const text=await q("#shortExpansion").innerText();
+    assert.match(text,/不能相加/);
+    for(const example of choice.examples){
+      assert.ok(text.includes(example.title)&&text.includes(example.proof.quote));
+      assert.ok(text.includes(example.key.split(":")[1]));
+    }
+    const widths=[320,360,390,520,640,760,761,820,1024,1366,1440];
+    for(const width of widths){
+      await page.setViewportSize({width,height:width===320?568:840});
+      assert.equal(await q("#shortScope,#shortPanel,#shortExpansion,.scopeCard,.scopeHead,.scopeExample")
+        .evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true,"scope overflow at "+width);
+      assert.ok(await q("#shortExpansion [data-add-area]").first().evaluate(n=>
+        n.getBoundingClientRect().bottom<=document.querySelector("#shortExpansion").getBoundingClientRect().bottom+1));
+      if([320,1366].includes(width))await shot(page,"nearby-"+width);
+    }
+    await click(add);
+    assert.deepEqual(await settings(),initial);
+    assert.equal((await listed())[0],first);
+    assert.equal(await q("#shortExpand").isVisible(),false);
+    assert.equal(await q("#shortExpansion [data-add-area]").count(),0);
+    await click("#shortWhy");
+    assert.match(await q("#shortAudit").innerText(),/新增岗位按编号去重/);
+    await click("#shortWhy");
+    await q("#shortDetails").getByRole("button",{name:"本轮略过",exact:true}).click();
+    assert.ok(!(await listed()).includes(first));
+    await click("#shortRevert");
+    assert.deepEqual(await listed(),baseline);
+    assert.deepEqual(await settings(),initial);
+    await click("#shortExpand");await click(add);
+    assert.ok(!(await listed()).includes(first));
+    await click("#shortUndo");
+    assert.equal((await listed())[0],first);
+    await click("#shortClose");await click("#shortOpen");
+    assert.equal(await q("#shortRevert").isVisible(),true);
+    await click("#shortRevert");await click("#shortExpand");
+    await click('button[data-add-area="all"]');
+    assert.deepEqual(await settings(),initial);
+    await click("#shortRevert");
+    assert.deepEqual(await listed(),baseline);
+    assert.equal(await page.evaluate(()=>localStorage.length),0);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({nearbyWidths:widths.length,newPython:choice.added.length,skipRestore:true,network:false,writes:0}));
   }finally{await ctx.close();}
 }
 async function verifyExperience(browser){
@@ -1494,6 +1579,7 @@ async function run(){
     await verifyJobAreas(browser);
     await verifyExperience(browser);
     await verifyShortlist(browser);
+    await verifyNearbyDirections(browser);
     await verifyJobComparison(browser);
     await verifyBoardFields(browser);
     await verifyEducation(browser);

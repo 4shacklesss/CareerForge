@@ -1,12 +1,14 @@
 "use strict";
-function handoffPanel({$,el,btn,download}){
+function handoffPanel({$,el,btn,download,date}){
   const dialog=$("handoff"),body=$("handoffBody"),note=$("handoffNote");
   const guide="下载后，把文件交给 CareerForge Skill，再选一个自己的项目。";
-  function preview(packet,groups){
+  function preview(packet,groups,localDay){
     const {job,evidence}=packet;
     const heading=el("div","packetFacts");
+    const observed=localDay===job.observedOn?"最近见到 "+job.observedOn+"（原始记录日期）":
+      "原始记录日期 "+job.observedOn+" · 本机日期 "+localDay+"（时区不同，仅导出原始日期）";
     heading.append(el("strong","",job.title),el("span","",job.company+" · "+job.location),
-      el("small","",job.source+" · 最近见到 "+job.observedOn+"（来源日期）"),
+      el("small","packetDate",job.source+" · "+observed),
       el("small","packetUrl",job.url));
     body.replaceChildren(heading);
     if(!evidence.length){
@@ -56,7 +58,7 @@ function handoffPanel({$,el,btn,download}){
       groups.get(row.quote).push(row);
     }
     const strip=el("div","handoffOffer");
-    const open=btn("导出面试材料","",()=>preview(packet,groups));
+    const open=btn("导出面试材料","",()=>preview(packet,groups,date(job.last)));
     open.setAttribute("aria-haspopup","dialog");
     open.setAttribute("aria-controls","handoff");
     const count=groups.size;

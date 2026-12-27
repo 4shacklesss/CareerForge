@@ -14,11 +14,41 @@
 .shortFilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-block:12px;background:var(--paper);border-block:1px solid var(--line)}
 .shortFilters label{min-width:0;display:grid;gap:4px}
 .shortFilters select{width:100%;min-width:0;color:var(--fg);padding:9px}
+#shortScope{display:flex;align-items:center;flex-shrink:0;gap:10px;background:#e8f3e7;
+  color:var(--green);font-size:14px;padding:8px 24px}
+#shortSignal{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+#shortPanel #shortScope button{color:var(--green);font-size:13px;padding:6px 11px;border-color:#b3cdbc}
+#shortExpansion{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  overflow-wrap:anywhere;padding:16px 24px 24px}
+#shortExpansion h3{font-size:18px;margin:0 0 6px}
+#shortExpansion p{margin:4px 0}
+.scopeGrid{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:13px}
+.scopeCard{display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--line);
+  padding:16px 18px;min-width:0}
+.scopeHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:5px 8px;color:var(--green)}
+.scopeHead h4{font-size:17px;margin:0}
+.scopeQuality{margin:5px 0 8px}
+.scopeSame{background:var(--paper)}
+.scopeSame .scopeQuality{margin-bottom:0}
+@media(min-width:761px){
+  .scopeStack{grid-template-rows:auto 1fr}
+  .scopeStack .scopeCard:first-child{grid-row:span 2}
+}
+.scopeExample{padding:10px 0 12px;border-top:1px solid var(--line)}
+.scopeExample strong,.scopeExample small{display:block}
+.scopeExample strong{font-size:14px;line-height:1.4}
+.scopeExample small{margin:4px 0 7px;line-height:1.5}
+#shortPanel .scopeCard button{padding:7px 11px;font-size:13px}
+#shortPanel .scopeCaveat{color:#754c1c;background:#faf5e7;padding:6px 10px;border-radius:7px}
+#shortPanel .scopeExample blockquote{font-size:13px;white-space:pre-wrap}
 #shortQueue{flex:1;display:flex;flex-direction:column;min-height:0}
 .shortProgress{padding-block:9px;font-variant-numeric:tabular-nums}
 #shortPanel .shortProgress button{padding:0 10px;font-size:18px;line-height:28px}
 #shortTotal{margin-right:auto;font-weight:600;color:var(--green)}
 .shortSplit{flex:1;min-height:0;display:grid;grid-template-columns:34% minmax(0,1fr);gap:20px;padding:0 22px 15px}
+.shortSplit:has(#shortList[hidden]){grid-template-columns:minmax(0,1fr)}
+#shortList[hidden]+#shortDetails{margin:0 auto;max-width:690px;width:100%}
 #shortList,#shortDetails,#shortAudit{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-wrap:anywhere}
 #shortList{display:flex;flex-direction:column;gap:7px;padding:2px}
 #shortPanel #shortList button{flex:1;align-items:center;background:var(--paper);border:1px solid transparent;display:flex;gap:12px;text-align:left;white-space:normal}
@@ -51,7 +81,6 @@
 #shortAudit p{margin-block:10px}
 #shortAudit details{border-top:1px solid var(--line);padding-block:10px}
 #shortPanel .shortExcluded{display:block;border:0;text-align:left;white-space:normal;font-weight:400;max-width:100%}
-.shortEmpty{padding:16px}
 @media(max-width:760px){
   .heading{flex-wrap:wrap}
   .shortLaunch{gap:8px}
@@ -63,6 +92,11 @@
   .shortFilters{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:8px;gap:5px 10px}
   .shortFilters label{font-size:12px;gap:1px}
   .shortFilters select{padding:6px;font-size:13px}
+  #shortScope{padding:7px 14px;font-size:13px}
+  #shortPanel #shortScope button{padding:6px 9px}
+  #shortExpansion{padding:12px 14px 20px}
+  .scopeGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .scopeCard{padding:12px 14px}
   .shortActions{gap:6px;margin-block:10px}
   #shortPanel button{font-size:13px;padding:8px}
   #shortDetails h3,.shortHead h2{font-size:18px}
