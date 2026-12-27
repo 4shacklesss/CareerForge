@@ -241,7 +241,7 @@
   }
   function renderFocus(groups){
     const bar=$("focusRow"),shortcut=$("focusJob"),quick=$("quickChanges");
-    bar.hidden=daily!==reports[0]||!!segment;
+    bar.hidden=daily!==reports[0]||!!segment||!!f.intake;
     if(bar.hidden)return;
     const options=Forge.focus(jobs,state,daily,syncs);
     const slot=Math.max(0,options.findIndex(item=>item.job.key===focusKey));
@@ -322,7 +322,7 @@
       drops.map(([b,v])=>(boards[b]||b)+"（"+v.before+" → "+v.now+"）").join("、")+"。 ":"";
     $("explain").textContent=warning+(!daily.end?"本轮仅统计已提交的公司，其余来源可能尚无数据。 ":
       previous?"所选日期的历史记录。 ":"")+m;
-    $("alljobs").hidden=!segment;
+    $("alljobs").hidden=!segment&&!f.intake;
   }
   function jump(target,markVisit=true){
     if(!target) return;
@@ -452,7 +452,7 @@
     for(const [key,label] of Object.entries(kinds)){
       const b=btn(label,"",()=>{ f.kind=key; selected=""; draw(); });
       if(key==="experience"){
-        b.dataset.kind=key;
+        b.setAttribute("data-kind",key);
         b.title="单独查看经验要求从一年起算的岗位。默认发现未计入这些岗位。";
       }
       b.setAttribute("aria-pressed",String(f.kind===key)); $("kinds").append(b);
