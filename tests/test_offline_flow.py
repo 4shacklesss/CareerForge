@@ -14,7 +14,7 @@ from test_smart import fixture
 
 
 def read_page(folder):
-    page=(folder/"CareerForge.html").read_text(encoding="utf8")
+    page=(folder/"jobSeeker.html").read_text(encoding="utf8")
     return json.loads(page.split('id="feed" type="application/json">')[1].split("</script>")[0])
 
 

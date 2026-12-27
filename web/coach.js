@@ -513,7 +513,7 @@
     };
     $("export").onclick=()=>{
       const a=node("a"),url=URL.createObjectURL(new Blob([JSON.stringify(book)],{type:"application/json"}));
-      a.href=url;a.download="CareerForge-coach-"+Date.now()+".backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+      a.href=url;a.download="jobSeeker-coach-"+Date.now()+".backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
     };
     $("import").onclick=()=>$("restore").click();
     $("restore").onchange=async()=>{
@@ -532,7 +532,7 @@
     wire();
     data=await api("/start",{});
     $("model").textContent=data.ready?"本机模型 · "+data.model:"模型未安装";
-    $("version").textContent="CareerForge "+data.version+"　·　127.0.0.1";
+    $("version").textContent="jobSeeker "+data.version+"　·　127.0.0.1";
     $("saved").textContent="面试记录仅保存在当前浏览器";
     if(journal.blocked)note("warning","本机记录受到限制或无法读取。不会覆盖原记录，请及时导出。");
     loadFiles(data.files);

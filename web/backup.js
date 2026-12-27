@@ -2,7 +2,7 @@
 // Browser-only transfer review. No attachment reader and no network access.
 // A file can be inspected independently of a merge. The only writes are an
 // explicitly confirmed merge or undo, both guarded against stale local state.
-function backupPanel({$,el,index,draw,today,download,get,commit,canWrite}){
+function backupPanel({$,el,index,draw,today,download,get,commit,canWrite,onOpen}){
   const panel=$("backup"),review=$("restoreReview"),pageSize=10;
   const grades={year:"2027 年 · 月份待定",spring:"春季",summer:"夏季",fall:"秋季",dec:"12 月"};
   const names={status:"状态",date:"投递日期",resume:"简历版本",note:"备注"};
@@ -37,7 +37,7 @@ function backupPanel({$,el,index,draw,today,download,get,commit,canWrite}){
     result("");
   }
   $("settings").onclick=()=>{
-    reset();updateCounts();panel.showModal();panel.scrollTop=0;
+    reset();updateCounts();onOpen();panel.showModal();panel.scrollTop=0;
   };
   $("close").onclick=()=>{reset();panel.close();};
   panel.oncancel=reset;
@@ -47,7 +47,7 @@ function backupPanel({$,el,index,draw,today,download,get,commit,canWrite}){
     $("goTransfer").click();
   };
   $("export").onclick=()=>{
-    saveCopy(get(),"careerforge-");
+    saveCopy(get(),"jobSeeker-");
     result("已请求下载，请确认记录备份保存在私人目录。");
   };
 
@@ -181,7 +181,7 @@ function backupPanel({$,el,index,draw,today,download,get,commit,canWrite}){
   $("cancelRestore").onclick=()=>{cancel();$("undoRestore").hidden=!undo;result("已取消导入，本机记录未变。");};
   $("downloadRestore").onclick=()=>{
     if(!pending)return;
-    saveCopy(merged(),"careerforge-merged-");
+    saveCopy(merged(),"jobSeeker-merged-");
     result("已请求下载合并副本，未修改本机记录。");
   };
   $("applyRestore").onclick=()=>{

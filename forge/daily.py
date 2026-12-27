@@ -8,7 +8,7 @@ import sqlite3
 import time
 from tempfile import NamedTemporaryFile
 
-from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target, apply_board
+from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target, apply_board, page_path
 from . import directory, health, public_data, recovery, watchlist
 from .feeds import EMPLOYERS
 from .public_data import TABLES
@@ -100,7 +100,7 @@ def exclusive(path):
                 import fcntl
                 fcntl.flock(f.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
         except OSError as exc:
-            raise BlockingIOError("another CareerForge process is active") from exc
+            raise BlockingIOError("another jobSeeker process is active") from exc
         yield
 
 
@@ -124,6 +124,11 @@ def active_sources(db,boards,enabled):
 def publish(data,page):
     render(data,page)
     health.remember_page(page)
+    if page.name=="CareerForge.html":
+        # A subsequent repair should keep the old browser origin even if the HTML is lost.
+        marker=page.parent/".local"/"legacy-page"
+        if not marker.exists():
+            marker.touch(exist_ok=False)
 
 
 def repair_page(folder):
@@ -137,7 +142,7 @@ def repair_page(folder):
         db.execute("BEGIN")
         health.validate_database(db)
         data=snapshot(db,not (folder/"Discovery.off").exists())
-        page=folder/"CareerForge.html"
+        page=page_path(folder)
         if (local/"pending-report").exists() or not health.matches_source(page,data):
             publish(data,page)
             if not health.matches_source(page,data):
@@ -160,7 +165,7 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
         health.validate_database(db,allow_empty=not prior)
         initialize(db)
         enabled=include_directory and not (folder/"Discovery.off").exists()
-        page=folder/"CareerForge.html"
+        page=page_path(folder)
         marker=local/"pending-report"
         current=(now or datetime.now()).astimezone()
         started_at=current.astimezone(timezone.utc).isoformat(timespec="seconds")
@@ -258,7 +263,7 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
             if mode=="retry":
                 errors=plan["errors"]
         summary="offline" if mode=="offline" else f"{len(errors)} source errors"
-        print(f"CareerForge ready: {len(data['jobs'])} records, {summary}.",flush=True)
+        print(f"jobSeeker ready: {len(data['jobs'])} records, {summary}.",flush=True)
         return int(bool(errors))
 
 

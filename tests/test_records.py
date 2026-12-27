@@ -113,7 +113,7 @@ class PublicationTests(unittest.TestCase):
         temp=TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder=Path(temp.name)
-        self.page=self.folder/"CareerForge.html"
+        self.page=self.folder/"jobSeeker.html"
         self.local=self.folder/".local"
         self.database=self.local/"jobs.sqlite"
         self.now=datetime(2027,1,17,8,0)

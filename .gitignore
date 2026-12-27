@@ -1,5 +1,9 @@
 /.local/
 /CareerForge.html
+/jobSeeker.html
+*.jobseeker.json
+*.journal.json
+CareerForge-DeepDive-*.json
 /.venv/
 __pycache__/
 *.db*

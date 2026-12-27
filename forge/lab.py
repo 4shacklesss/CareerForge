@@ -198,7 +198,7 @@ def bundle():
 
 
 def main():
-    parser=argparse.ArgumentParser(description="Run an offline CareerForge screening experiment.")
+    parser=argparse.ArgumentParser(description="Run an offline jobSeeker screening experiment.")
     parser.add_argument("--case",choices=list(CASES),default="origin")
     parser.add_argument("--mode",choices=MODES+("all",),default="all")
     parser.add_argument("--reconcile",action="store_true",help="test a type-only change in a fresh in-memory database")

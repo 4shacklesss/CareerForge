@@ -6,7 +6,7 @@
 <meta name="session" content="__SESSION__">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>项目面试 · CareerForge</title>
+<title>旧版项目面试 · jobSeeker</title>
 <link rel="stylesheet" href="/coach.css">
 <script defer src="/coach_core.js"></script>
 <script defer src="/coach.js"></script>
@@ -14,8 +14,8 @@
 <body>
 <header><div class="bar">
   <div class="brand">
-    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194d40" rx="11"/><path d="M10 29V12h21M10 21h14" stroke="#d8f699" stroke-width="4"/><path d="M28 23v9m-4.5-4.5h9" stroke="white" stroke-width="2.5"/></svg>
-    CareerForge
+    <svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><circle cx="18" cy="18" r="9" stroke="#d8f699" stroke-width="3.5"/><path d="m25 25 6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="m14 18 3 3 5-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    jobSeeker
   </div>
   <span id="model" class="badge">正在连接本机</span>
   <button id="new" hidden>新面试</button><button id="history">复盘记录</button>
@@ -34,7 +34,7 @@
       <div class="card form">
         <div class="cap">01　/　选一个项目</div>
         <div class="group">
-          <button id="demo" aria-pressed="true">CareerForge</button>
+          <button id="demo" aria-pressed="true">jobSeeker</button>
           <button id="folderPick">选项目目录</button>
           <button id="filePick">选源码文件</button>
         </div>
@@ -122,7 +122,7 @@
             <select id="quality"><option value="page">只返回 8 条</option><option value="detail">返回 9 条，第二条详情校验失败</option><option value="ok">返回 9 条，全部通过校验</option></select>
             <label for="prediction">我的预测</label>
             <select id="prediction"><option value="">先选一个结果</option><option value="live">保留上次可见状态</option><option value="missing">记录首次未见</option><option value="withdrawn">标记下架</option></select>
-            <p class="fine">会调用 CareerForge 的实际同步函数。请求来自模拟数据，数据库仅存在于内存。</p>
+            <p class="fine">会调用 jobSeeker 的实际同步函数。请求来自模拟数据，数据库仅存在于内存。</p>
             </section>
             <section id="batchLab" hidden>
               <h3>事务会自动发现少了一行吗？</h3>

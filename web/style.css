@@ -215,6 +215,13 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   .heading label{margin-top:10px}
 }
 .utilities{display:flex;gap:7px}
+@media(max-width:1150px){
+  .utilities #compareOpen,.utilities #recent,.utilities #settings{padding-inline:9px}
+  .utilities #compareOpen span,.utilities #recent span,.utilities #settings span{display:none}
+}
+@media(max-width:390px){
+  .bar .utilities #compareOpen,.bar .utilities #recent,.bar .utilities #settings{padding-inline:5px}
+}
 .utilities button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .utilities svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
@@ -539,6 +546,36 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
   .actions .quiet{border-color:var(--line)}
 }
 #backup{width:min(700px,94vw);padding:22px;overflow-wrap:anywhere}
+#legacyPractice{margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
+#legacyPractice h3{margin:0}
+#legacyOffer span{flex:1 1 220px}
+.handoffOffer,.handoffFooter{display:flex;align-items:center;justify-content:space-between;gap:8px 15px;
+  flex-wrap:wrap;color:var(--green);font-size:13px}
+.handoffOffer{background:var(--soft);border-radius:11px;padding:9px 12px;margin:11px 0 13px}
+.handoffUnavailable{display:block;margin:11px 0 13px}
+.handoffOffer button{border-color:#a0b8ac;color:var(--green);font-size:13px;padding:8px 12px}
+#handoff{width:min(660px,94vw);max-height:min(87vh,820px);padding:22px;overflow-wrap:anywhere}
+#handoff[open]{display:flex;flex-direction:column}
+#handoff .line{justify-content:space-between;flex-wrap:wrap}
+#handoff h2{font-size:20px}
+#handoffBody{flex:1 1 auto;overflow:auto;min-height:80px;scrollbar-width:thin;overscroll-behavior:contain;
+  border-block:1px solid var(--line);padding:14px 3px}
+.packetFacts{display:grid;gap:4px;color:var(--green);background:var(--soft);border-radius:10px;padding:14px;
+  font-size:14px}
+.packetFacts strong{font-size:17px}
+.packetUrl{font-size:12px}
+.packetEntry{padding:14px 3px 8px}
+.packetLabels{display:flex;flex-wrap:wrap;gap:4px 7px}
+.packetEntry small{font-weight:650;color:var(--green);border-radius:5px;padding:1px 6px;background:#eef5ee}
+.packetEntry small.optional{color:#744617;background:#f8edd4}
+.packetEntry blockquote{margin:6px 0 0;border-left:3px solid #acbfb3;padding:0 0 0 12px;color:var(--fg);
+  font-size:14px;white-space:pre-wrap}
+.handoffFooter{padding-top:15px}
+#handoffNote{flex:1 1 225px}
+@media(max-width:480px){
+  #handoff{padding:15px;max-height:94dvh}
+  .handoffOffer button,.handoffFooter button{width:100%}
+}
 .backupHead{background:white;position:sticky;top:-22px;z-index:2;margin:-22px -2px 0;
   padding:17px 2px 11px;border-bottom:1px solid var(--line)}
 #backup{scroll-padding-top:78px}

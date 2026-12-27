@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
-<title>CareerForge · 求职工作台</title>
+<title>jobSeeker · 求职工作台</title>
 <style>/*STYLE*/
 /*SHORT_STYLE*/
 /*DIVE_STYLE*/</style>
 </head>
 <body>
 <header><div class="bound bar">
-  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><path d="M10 29V12h21M10 21h14" stroke="#d8f699" stroke-width="4"/><path d="M28 23v9m-4.5-4.5h9" stroke="#fff" stroke-width="2.5"/></svg>CareerForge</div>
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="#194D40" rx="11"/><circle cx="18" cy="18" r="9" stroke="#d8f699" stroke-width="3.5"/><path d="m25 25 6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="m14 18 3 3 5-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>jobSeeker</div>
   <nav id="nav" aria-label="求职视图"></nav>
   <div class="utilities">
     <button id="personal" class="primary">我的资料</button>
-    <button id="diveOpen" title="项目深挖 · Project Deep Dive" aria-label="项目深挖" aria-haspopup="dialog" aria-controls="dive">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14.5 3l-5 18"/></svg><span>项目深挖</span>
-    </button>
     <button id="compareOpen" aria-label="岗位对比" title="岗位对比" aria-haspopup="dialog" aria-controls="comparePanel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="14" y="4" width="7.5" height="16" rx="1.5"/><path d="M3 9h6.5M14.5 9H21"/></svg><span>岗位对比</span><small id="compareCount" hidden></small>
     </button>
@@ -132,9 +129,18 @@
     <label class="check" id="extras"><input type="checkbox" id="more">也显示学历、地区、年份、经验受限及来源暂未列出的记录</label></section>
     <aside id="detail" aria-label="岗位详情" tabindex="-1"></aside>
   </div>
-  <footer>CareerForge <!--VERSION--> · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
+  <footer>jobSeeker <!--VERSION--> · 本地版　/　岗位按公司与编号去重。请以招聘原文为准。所有投递动作均须在官网手动完成。</footer>
 </main>
 <datalist id="versions"></datalist>
+<dialog id="handoff" aria-labelledby="handoffTitle" aria-describedby="handoffPrivacy">
+  <div class="line"><h2 id="handoffTitle">面试材料预览</h2><button id="handoffClose" aria-label="关闭面试材料预览">关闭</button></div>
+  <p id="handoffPrivacy">仅下载当前公开岗位，文件不含个人资料、简历、投递状态或备注。不会自动上传。</p>
+  <section id="handoffBody" tabindex="0" aria-label="将要下载的公开内容"></section>
+  <div class="handoffFooter">
+    <span id="handoffNote" role="status"></span>
+    <button id="handoffDownload" class="primary">下载 JSON</button>
+  </div>
+</dialog>
 <dialog id="shortPanel" aria-labelledby="shortTitle">
   <div class="shortHead">
     <h2 id="shortTitle">选岗助手</h2><small id="shortMode"></small>
@@ -301,6 +307,12 @@
   </section>
   <p id="result" role="status"></p>
   <button id="undoRestore" hidden>撤销本次合并</button>
+  <section id="legacyPractice">
+    <h3>旧版项目练习与记录</h3>
+    <p>浏览器中的旧练习单独保存。打开后可继续练习、查看复盘或导出备份。</p>
+    <button id="diveOpen" aria-haspopup="dialog" aria-controls="dive">打开旧版项目深挖</button>
+    <div id="legacyOffer"></div>
+  </section>
   <h3>公开岗位来源</h3><p>双击项目里的 <strong>Explore.cmd</strong> 查找更多公司，<strong>Refresh.cmd</strong> 刷新已接入的招聘板。保持 Start.cmd 窗口开启可在每天本地时间 08:00 同步。更新后请重新载入页面。</p>
   <p id="coverage"></p>
   <details class="expand directoryInfo">
@@ -350,6 +362,8 @@
 <script>/*COMPARE*/</script>
 <script>/*SHORT_CORE*/</script>
 <script>/*SHORT_PANEL*/</script>
+<script>/*HANDOFF*/</script>
+<script>/*HANDOFF_PANEL*/</script>
 <script>/*INTERVIEW*/</script>
 <script>/*DIVE_CORE*/</script>
 <script>/*SYNC_PANEL*/</script>

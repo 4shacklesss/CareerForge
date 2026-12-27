@@ -201,7 +201,7 @@ def build():
     output={}
     for idx,(key,(name,domain,task,rows)) in enumerate(CASES.items(),start=1):
         group=dict(provider="sync",platform="同步可靠性 · "+domain,field="上次 → 本次声明总数",
-                   source="模拟"+domain+" · 2026-12-27 · 使用 CareerForge 的同一套同步代码",
+                   source="模拟"+domain+" · 2026-12-27 · 使用 jobSeeker 的同一套同步代码",
                    name=name,task=task,hint="先判断批次能否用作证据，再看旧状态和日期。",
                    counter="如果同样的目标编号在下一次完整响应中再次出现，之前的判断需要怎样调整？",
                    takeaway="同一轮能否写库、能否从缺失推断变化、是否需要新增事件，是三个独立的问题。下架标记不会删除原记录。",

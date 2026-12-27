@@ -1,3 +1,3 @@
-"""CareerForge local job discovery."""
+"""jobSeeker local job discovery."""
 
-__version__="0.45"
+__version__="0.46"

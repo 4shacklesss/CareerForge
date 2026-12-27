@@ -156,7 +156,7 @@ const ResumeReader=(()=>{
     const timedOut="读取时间过长，请粘贴要核对的文字。";
     const locked="PDF 已加密，请使用未加密副本或粘贴文字。";
     try{
-      port=new Worker(url,{name:"CareerForge PDF"});
+      port=new Worker(url,{name:"jobSeeker PDF"});
       const signal=new Promise((_,reject)=>{
         timer=setTimeout(()=>reject(new Error(timedOut)),12000);
         port.onerror=()=>reject(new Error(unsupported));

@@ -1,5 +1,5 @@
 {
-  "folders": [{"name": "CareerForge", "path": "."}],
+  "folders": [{"name": "jobSeeker", "path": "."}],
   "settings": {
     "files.encoding": "utf8",
     "files.exclude": { "**/__pycache__": true, ".local": true }

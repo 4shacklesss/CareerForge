@@ -6,13 +6,13 @@ import os
 import sqlite3
 
 from . import health
-from .catalog import ROOT, connect, seed, render, snapshot
+from .catalog import ROOT, connect, seed, render, snapshot, page_path
 from .daily import build, check_public, repair_page, watch
 
 
 def open_page():
     """Only called after a successful publication or a verified repair."""
-    page=ROOT/"CareerForge.html"
+    page=page_path(ROOT)
     if page.is_symlink() or not page.is_file():
         raise health.IntegrityError("工作台没有生成，请运行 Check.cmd。")
     try:
@@ -23,12 +23,13 @@ def open_page():
             if not webbrowser.open(page.resolve().as_uri()):
                 raise OSError("no browser")
     except OSError:
-        print("Browser unavailable. Open CareerForge.html manually.",flush=True)
+        print(f"Browser unavailable. Open {page.name} manually.",flush=True)
 
 
 def main():
-    cli=argparse.ArgumentParser(description="CareerForge local job discovery")
+    cli=argparse.ArgumentParser(description="jobSeeker local job discovery")
     mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--offline",action="store_true",help="build from local data without network access (default)")
     mode.add_argument("--pristine",action="store_true",help="rebuild only the original reviewed fixtures")
     mode.add_argument("--refresh",action="store_true",help="fetch all configured public boards now")
     mode.add_argument("--explore",action="store_true",help="try a limited batch of additional public boards only")
@@ -39,12 +40,12 @@ def main():
     mode.add_argument("--check-public",action="store_true",help="verify the bundled public snapshot entirely in memory")
     mode.add_argument("--repair-page",action="store_true",help="regenerate a stale page offline from verified local data")
     cli.add_argument("--hour",type=int,default=8,choices=range(24),metavar="0-23")
-    cli.add_argument("--open-page",action="store_true",help="open the completed startup, refresh or repair page")
+    cli.add_argument("--open-page",action="store_true",help="open the completed offline, startup, refresh, discovery or repair page")
     cli.add_argument("--review-screening",action="store_true",
                      help="review the same public responses during a single --daily or --refresh run")
     args=cli.parse_args()
-    if args.open_page and not (args.startup or args.refresh or args.repair_page or args.explore):
-        cli.error("--open-page requires --startup, --refresh, --explore or --repair-page")
+    if args.open_page and not (args.offline or args.startup or args.refresh or args.repair_page or args.explore):
+        cli.error("--open-page requires --offline, --startup, --refresh, --explore or --repair-page")
     if args.review_screening and not (args.daily or args.refresh):
         cli.error("--review-screening requires --daily or --refresh")
     try:
@@ -65,7 +66,7 @@ def main():
         if args.pristine:
             with closing(connect(":memory:")) as db:
                 seed(db)
-                render(snapshot(db),ROOT/"CareerForge.html")
+                render(snapshot(db),page_path(ROOT))
             return 0
         if args.watch:
             watch(ROOT,args.hour)

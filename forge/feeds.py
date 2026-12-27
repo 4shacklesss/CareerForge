@@ -87,7 +87,7 @@ def get_json(url):
     elif u.scheme!="https" or u.netloc not in allowed or not u.path.startswith(allowed[u.netloc]):
         raise ValueError("outside public job APIs")
     req = Request(url, method="GET", headers={"Accept":"application/json",
-                                            "User-Agent":f"CareerForge/{__version__} public-jobs"})
+                                            "User-Agent":f"jobSeeker/{__version__} public-jobs"})
     with build_opener(NoRedirect).open(req, timeout=22) as response:
         if response.status != 200:
             raise ValueError("partial response")

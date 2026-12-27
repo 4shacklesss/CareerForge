@@ -65,7 +65,7 @@ const Portfolio=(()=>{
   }
   function validate(doc){
     const out=empty();
-    check(doc?.format===out.format,"请选择 CareerForge 个人资料备份");
+    check(doc?.format===out.format,"请选择 jobSeeker 个人资料备份，旧版备份也可使用");
     for(const [k,max] of Object.entries(fields)) out[k]=str(doc[k],max);
     check(!out.email||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email),"请核对邮箱格式");
     check(Array.isArray(doc.links)&&doc.links.length<=30,"个人链接最多 30 条");

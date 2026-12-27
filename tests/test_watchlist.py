@@ -76,7 +76,7 @@ class WatchlistTests(unittest.TestCase):
         self.assertEqual(initial["watchInfo"],{"duplicates":2,"rejected":1})
         self.assertCountEqual(self.log,["gofundme","xgh-exampleco"])
         self.assertIn("xgh-exampleco:801",initial["reports"][0]["events"]["baseline"])
-        self.assertNotIn("discard",(self.root/"CareerForge.html").read_text(encoding="utf8").split('id="feed"')[1].split("</script>")[0])
+        self.assertNotIn("discard",(self.root/"jobSeeker.html").read_text(encoding="utf8").split('id="feed"')[1].split("</script>")[0])
         self.path.write_text("",encoding="utf8")
         paused=self.run_batch(1)
         self.assertEqual(self.log,["gofundme"])

@@ -733,13 +733,6 @@
       box.append(details);
     }else box.append(el("small","","仅有技术标签，具体要求请打开官网核对。"));
   }
-  function practiceFor(key){
-    const job=index.get(key);
-    if(!job)return null;
-    const rows=ProjectInterview.directions(job,syncs[job.board],reports[0]?.drops?.[job.board]);
-    if(!rows.length)return null;
-    return {job,rows,day:date(job.last),example:compare(job).entries[0]};
-  }
   function showAreas(panel,job){
     const entries=Forge.jobAreas(job);
     if(!entries.length)return;
@@ -769,16 +762,6 @@
       section.append(el("p","areaNote","可选方向来自团队清单或项目示例，实际分组待招聘方确认。"));
     }
     panel.append(section);
-    const offer=practiceFor(job.key);
-    if(offer){
-      const strip=el("div","practiceOffer");
-      const pick=btn("按岗位练项目","",()=>openPractice(job.key,selected?.area));
-      pick.setAttribute("aria-haspopup","dialog");
-      pick.setAttribute("aria-controls","dive");
-      strip.append(el("span","",(offer.rows.every(r=>r.kind==="option")?"可选团队":"职责原文")+
-        " · "+offer.rows.map(r=>Forge.areaNames[r.area]).join(" / ")+" · 模拟追问"),pick);
-      panel.append(strip);
-    }
   }
   function wage(row){
     if(row.issue)return "薪资数字待核";
@@ -987,6 +970,8 @@
   }
   function detail(j){
     const panel=$("detail");
+    // A browser history jump may replace the selected role during a preview.
+    if($("handoff").open)$("handoff").close();
     detailClock=[];
     refreshPrep=()=>{};
     const pinned=linked();
@@ -1066,6 +1051,7 @@
     }
     panel.append(action,jobComparison.attach(top,j));
     if(row.status==="saved")prepareDetail(panel,j);
+    offerHandoff(panel,j,syncs[j.board],reports[0]?.drops?.[j.board]);
     showAreas(panel,j);
     submissions(panel,j);
     showTerms(panel,j);
@@ -1402,8 +1388,10 @@
     $(id).oninput=()=>{ f[id]=$(id).type==="checkbox"?$(id).checked:$(id).value; selected=""; draw(); };
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};
-  backupPanel({$,el,index,draw,today,download,get:()=>state,commit:replaceFromBackup,canWrite:()=>writable});
-  const openPractice=practicePanel({$,el,btn,download,today,practiceFor});
+  const offerHandoff=handoffPanel({$,el,btn,download});
+  const showLegacy=legacyPracticeLauncher({$,el,btn,download,today,date,index,syncs,drops:reports[0]?.drops,compare});
+  backupPanel({$,el,index,draw,today,download,get:()=>state,commit:replaceFromBackup,canWrite:()=>writable,
+    onOpen:()=>showLegacy(selected,f.area)});
   sources();
   initReport();
   $("dismissLink").onclick=()=>$("unavailableJob").close();

@@ -34,7 +34,7 @@ class DailyTests(unittest.TestCase):
         return build(self.folder,"startup",now=t,boards=["gofundme"],loader=self.fetch,include_directory=False)
 
     def test_startup_uses_current_code_and_late_open_returns_updated_page(self):
-        page=self.folder/"CareerForge.html"
+        page=self.folder/"jobSeeker.html"
         self.assertEqual(self.startup(self.day-timedelta(seconds=1)),0)
         self.assertTrue(page.is_file())
         self.assertFalse(self.calls)
@@ -94,7 +94,7 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(self.calls,["gofundme"])
         self.run_at(self.day+timedelta(days=1,hours=6))
         self.assertEqual(self.calls,["gofundme","gofundme"])
-        self.assertIn("12288",(self.folder/"CareerForge.html").read_text(encoding="utf8"))
+        self.assertIn("12288",(self.folder/"jobSeeker.html").read_text(encoding="utf8"))
 
     def test_lock_released_after_failure(self):
         path=self.folder/"test.lock"
@@ -136,7 +136,7 @@ class DailyTests(unittest.TestCase):
         self.run_at(self.day)
         self.assertFalse((self.folder/".local/pending-report").exists())
         self.assertEqual(self.calls,["gofundme"])
-        self.assertIn("12288",(self.folder/"CareerForge.html").read_text(encoding="utf8"))
+        self.assertIn("12288",(self.folder/"jobSeeker.html").read_text(encoding="utf8"))
 
     def test_live_watch_recovers_after_html_is_temporarily_locked(self):
         from forge.catalog import render

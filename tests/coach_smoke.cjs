@@ -2,7 +2,6 @@
 const {chromium}=require("playwright-core");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const path=require("node:path");
 const {pathToFileURL}=require("node:url");
 
 (async()=>{
@@ -33,7 +32,7 @@ const {pathToFileURL}=require("node:url");
       }
     }
     const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem(CoachCore.key)));
-    const wb=pathToFileURL(path.resolve(__dirname,"..","CareerForge.html")).href;
+    const wb=pathToFileURL(require("./workbench.cjs").page).href;
     await p.goto(wb);
     const sample=await p.evaluate(()=>{
       const {jobs,syncs,reports}=JSON.parse(document.getElementById("feed").textContent);
@@ -41,7 +40,7 @@ const {pathToFileURL}=require("node:url");
         .some(r=>r.area==="backend"&&r.kind==="work"));
     });
     await p.goto(wb+"#job="+sample.key);
-    await click(".practiceOffer button");await click("#practice-backend");
+    await click("#settings");await click(".practiceOffer button");await click("#practice-backend");
     const target=new URL(await q("#coachLink").getAttribute("href"));
     assert.equal(target.origin,"http://127.0.0.1:18427");
     const params=new URLSearchParams(target.hash.slice(1));

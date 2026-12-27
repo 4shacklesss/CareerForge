@@ -7,6 +7,12 @@ const {chromium} = require("playwright-core");
 const {mkdirSync,readFileSync} = require("node:fs");
 const {pdf,docx,sample}=require("./documents.cjs");
 
+async function openLegacy(page){
+  await page.locator("#settings").click();
+  await page.locator("#diveOpen").click();
+  assert.equal(await page.locator("#backup").isVisible(),false);
+}
+
 async function verifyDeepDive(browser){
   const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:1360,height:900}});
   try{
@@ -15,7 +21,7 @@ async function verifyDeepDive(browser){
     page.on("pageerror",e=>errors.push(e.message));
     page.on("request",r=>{if(r.url().startsWith("http"))errors.push(r.url());});
     const q=s=>page.locator(s),b=name=>page.getByRole("button",{name,exact:true});
-    const open=async()=>q("#diveOpen").click(),close=async()=>q("#diveClose").click();
+    const open=()=>openLegacy(page),close=async()=>q("#diveClose").click();
     const choices=async ans=>{for(let i=0;i<3;i++)await q("#divePick"+i).selectOption(ans[i]);};
     const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(DiveLab.key)));
     await page.goto(url);
@@ -91,7 +97,7 @@ async function verifyDeepDive(browser){
     fresh.setDefaultTimeout(5000);
     try{
       await fresh.goto(url);
-      await fresh.locator("#diveOpen").click();
+      await openLegacy(fresh);
       await fresh.locator("#diveHistory").click();
       await fresh.locator("#diveFile").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
       await fresh.locator("#diveAlert").filter({hasText:"无法识别"}).waitFor();
@@ -154,13 +160,13 @@ async function verifyJobPractice(browser){
     });
     assert.ok(sample,"release needs an example with both backend and AI duties");
     await page.goto(url+"#job="+sample.key);
-    await q(".practiceOffer button").waitFor();
+    await q(".handoffOffer button").waitFor();
     await q("#personal").click();await q("#goEntries").click();
     await q("#newEntry").click();
     await q("#entryRows input").first().fill("Local example <em>literal</em>");
     await q("#entryRows textarea").fill("Developed a mock Python client with localTestData.");
     await q("#saveProfile").click();await q("#profile").waitFor({state:"hidden"});
-    await q(".practiceOffer button").click();
+    await q("#settings").click();await q(".practiceOffer button").click();
     await q("#practice-backend").click();
     assert.match(await q(".labHero").innerText(),/下架/);
     await q("#practice-ai").click();
@@ -192,7 +198,7 @@ async function verifyJobPractice(browser){
     assert.match(await q("#interviewAnswer .practiceProof").innerText(),/2 \/ 3.*变化/);
     assert.match(await q("#interviewAnswer .practiceProof pre").innerText(),/forge\.lab --case origin/);
     assert.equal(await q("#diveBody").evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
-    await page.reload();await q("#diveOpen").click();
+    await page.reload();await openLegacy(page);
     assert.equal(await q("#interviewReply").inputValue(),follow);
     assert.equal(await q(".answerCopy").textContent(),original);
     assert.equal(await q(".answerCopy i").count(),0);
@@ -220,7 +226,7 @@ async function verifySyncPractice(browser){
     const q=s=>page.locator(s),b=name=>page.getByRole("button",{name,exact:true});
     const book=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("careerforge:deepdive:v1")));
     await page.goto(url);
-    await q("#diveOpen").click();
+    await openLegacy(page);
     await q("#topicsync").click();
     await q(".labLevel").nth(2).click();
     await q("#diveReason").fill("The last known state");
@@ -238,7 +244,7 @@ async function verifySyncPractice(browser){
       assert.ok(await q("#diveBody").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
       assert.ok(await q(".labTrial").evaluateAll(ns=>ns.every(n=>n.scrollWidth<=n.clientWidth+1)));
     }
-    await page.reload();await q("#diveOpen").click();
+    await page.reload();await openLegacy(page);
     assert.equal(await q("#diveReason").inputValue(),"The last known state");
     for(const [i,v] of ["hold","missing","withdrawn"].entries())await q("#divePick"+i).selectOption(v);
     await q("#diveReason").fill("Check completeness before absence.");
@@ -372,12 +378,87 @@ async function verifyResumeWorkflow(page){
   await el("closeProfile").click();
   return matches;
 }
-const url=pathToFileURL(path.resolve(__dirname,"..","CareerForge.html")).href;
+const url=pathToFileURL(require("./workbench.cjs").page).href;
 const screenshots=process.env.FORGE_SCREENSHOTS;
 async function shot(page,name){
   if(!screenshots)return;
   mkdirSync(screenshots,{recursive:true});
   await page.screenshot({path:path.join(screenshots,name+".png"),animations:"disabled"});
+}
+async function verifyHandoff(browser){
+  const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:960}});
+  try{
+    const page=await context.newPage(),errors=[],downloads=[];
+    page.setDefaultTimeout(5000);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("download",file=>downloads.push(file.suggestedFilename()));
+    await context.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
+    const q=s=>page.locator(s),open=q("#detail .handoffOffer button");
+    await page.goto(url);
+    assert.equal(await page.title(),"jobSeeker · 求职工作台");
+    assert.equal(await q(".brand").textContent(),"jobSeeker");
+    assert.equal(await q(".utilities #diveOpen, #detail .practiceOffer").count(),0);
+    const {jobs,syncs,reports}=await page.evaluate(()=>JSON.parse(document.querySelector("#feed").textContent));
+    const {create}=require("../web/handoff.js");
+    const packet=j=>create(j,syncs[j.board],reports[0]?.drops?.[j.board]);
+    const quotes=p=>[...new Set(p.evidence.map(e=>e.quote))];
+    const items=jobs.filter(j=>packet(j));
+    const sample=items.find(j=>quotes(packet(j)).length<packet(j).evidence.length);
+    const option=items.find(j=>packet(j).evidence.some(e=>e.kind==="option"));
+    const empty=items.find(j=>!packet(j).evidence.length);
+    assert.ok(sample&&option&&empty,"expect a shared excerpt, an optional team and a metadata-only example");
+    async function select(job){
+      await page.goto(url+"#job="+encodeURIComponent(job.key));
+      await page.waitForFunction(link=>document.querySelector("#detail a.primary")?.href===link,job.url);
+    }
+    await select(sample);
+    await open.focus();await page.keyboard.press("Enter");
+    await q("#handoff").waitFor();
+    const data=packet(sample),unique=quotes(data);
+    assert.match(await q(".handoffOffer").textContent(),new RegExp(unique.length+" 条公开摘录"));
+    assert.deepEqual(await q(".packetEntry blockquote").allTextContents(),unique);
+    assert.equal(await q(".packetLabels small").count(),data.evidence.length);
+    const widths=[1440,1024,768,480,390,320];
+    for(const width of widths){
+      await page.setViewportSize({width,height:width===320?568:880});
+      await layout(page,width);
+      assert.ok(await q("#handoff,#handoffBody,.packetFacts,.packetEntry").evaluateAll(nodes=>
+        nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+      assert.ok(await q("#handoffDownload").evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight+1));
+      if(width===1440||width===320)await shot(page,"interview-"+width);
+    }
+    await page.keyboard.press("Escape");await q("#handoff").waitFor({state:"hidden"});
+    assert.equal(await open.evaluate(n=>document.activeElement===n),true);
+    await select(option);await open.click();
+    assert.match(await q("#handoffBody").innerText(),/可选方向，分组待确认/);
+    await select(empty);await q("#handoff").waitFor({state:"hidden"});
+    await open.click();assert.match(await q("#handoffBody").innerText(),/仅有岗位信息/);
+    assert.equal(await q(".packetEntry").count(),0);
+    await q("#handoffClose").click();
+    assert.equal(downloads.length,0);
+    for(const source of ["Greenhouse","Lever","Ashby","SmartRecruiters"]){
+      const job=items.find(j=>j.source===source);
+      await select(job);await open.click();
+      const pending=page.waitForEvent("download");
+      await q("#handoffDownload").click();
+      const file=await pending,bytes=readFileSync(await file.path());
+      assert.equal(file.suggestedFilename(),"interview-"+source+"-"+job.id+".jobseeker.json");
+      assert.ok(bytes.length<=32768);
+      assert.deepEqual(JSON.parse(bytes.toString("utf8")),packet(job));
+      await q("#handoffClose").click();
+    }
+    const rejected=jobs.filter(j=>!packet(j));
+    for(const job of rejected.slice(0,3)){
+      await select(job);
+      assert.equal(await open.count(),0);
+      assert.match(await q(".handoffUnavailable").textContent(),/待复核/);
+    }
+    assert.equal(downloads.length,4);
+    assert.equal(await page.evaluate(()=>localStorage.length),0);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({interviewDownloads:downloads.length,interviewWidths:widths.length,
+      duplicateQuotesGrouped:true,escapeRestoresFocus:true,blockedPreviews:Math.min(3,rejected.length)}));
+  }finally{await context.close();}
 }
 async function verifyLocalLinks(browser){
   const context=await browser.newContext({viewport:{width:390,height:844}});
@@ -1409,6 +1490,7 @@ async function run(){
     await verifyTransfer(browser);
     await verifyPostingDays(browser);
     await verifyLocalLinks(browser);
+    await verifyHandoff(browser);
     await verifyJobAreas(browser);
     await verifyExperience(browser);
     await verifyShortlist(browser);

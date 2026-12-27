@@ -19,7 +19,7 @@ class LauncherTests(unittest.TestCase):
             return cli.main()
 
     def test_page_opens_after_publication_including_partial_board_failures(self):
-        for flag,mode in (("--startup","startup"),("--refresh","manual"),("--explore","explore")):
+        for flag,mode in (("--offline","offline"),("--startup","startup"),("--refresh","manual"),("--explore","explore")):
             for code in (0,1,2):
                 actions=[]
                 def build(root,action,hour,progress):
@@ -60,7 +60,7 @@ class LauncherTests(unittest.TestCase):
             stub=folder/"Python.cmd"
             stub.write_text('@echo off\necho %*>>actions.log\nif "%3"=="--watch" exit /b 0\n'
                             'exit /b %STUB_EXIT%\n',encoding="ascii")
-            for script,flag in (("Start.cmd","--startup"),("Refresh.cmd","--refresh"),
+            for script,flag in (("jobSeeker.cmd","--offline"),("Start.cmd","--startup"),("Refresh.cmd","--refresh"),
                                 ("Explore.cmd","--explore"),("RepairPage.cmd","--repair-page")):
                 source=(cli.ROOT/script).read_text(encoding="ascii")
                 self.assertNotRegex(source.lower(),r"\bstart\s")

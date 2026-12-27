@@ -165,7 +165,7 @@ class LocalServer(ThreadingHTTPServer):
 
 
 def main():
-    cli=argparse.ArgumentParser(description="CareerForge local project interview")
+    cli=argparse.ArgumentParser(description="jobSeeker legacy local project interview")
     cli.add_argument("--open",action="store_true",help="open the interview page")
     args=cli.parse_args()
     try:

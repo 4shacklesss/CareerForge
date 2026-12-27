@@ -17,6 +17,26 @@ from . import (__version__, board_fields, changes, closing, conditions, director
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def page_path(folder):
+    """Older file:// profiles can be scoped to the entire path, including the filename."""
+    legacy=folder/"CareerForge.html"
+    current=folder/"jobSeeker.html"
+    if (folder/".local"/"legacy-page").is_file():
+        return legacy
+    if not legacy.exists() and not legacy.is_symlink():
+        return current
+    if not current.exists() and not current.is_symlink():
+        return legacy
+    # A release archive may put both names beside an old database. Only
+    # prefer the legacy copy if it matches this installation's last receipt.
+    from .health import intact
+    if intact(legacy) and not intact(current):
+        return legacy
+    return current
+
+
 PAGE_LIMIT = 64*1024*1024
 # Legacy seven-board fixture. Keys are stable across upgrades.
 BOARDS = {
@@ -442,6 +462,7 @@ def document(data):
         "/*BACKUP*/":read("backup.js"), "/*COMPARE*/":read("compare.js"), "/*VIEW*/":read("app.js"),
         "/*SHORT_STYLE*/":read("shortlist.css"),"/*SHORT_CORE*/":read("shortlist.js"),
         "/*SHORT_PANEL*/":read("shortlist_panel.js"),
+        "/*HANDOFF*/":read("handoff.js"),"/*HANDOFF_PANEL*/":read("handoff_panel.js"),
         "/*DIVE_STYLE*/":read("dive.css"),"/*DIVE_CORE*/":read("dive.js"),
         "/*INTERVIEW*/":read("interview.js"),
         "/*SYNC_PANEL*/":read("sync_panel.js"),

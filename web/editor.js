@@ -210,7 +210,7 @@ function profileEditor({$,el,btn,toast,today,download,refresh}){
   });
   $("exportProfile").onclick=()=>perform(()=>{
     const data=snapshot();
-    download(new Blob([JSON.stringify(data)],{type:"application/json"}),"careerforge-profile-"+today()+".backup.json");
+    download(new Blob([JSON.stringify(data)],{type:"application/json"}),"jobSeeker-profile-"+today()+".backup.json");
     status("已请求下载，请确认明文备份保存到私人目录。");
   });
   $("importProfile").onclick=()=>$("profileBackup").click();

@@ -210,7 +210,7 @@ def diagnose(folder):
     """Read-only report, with counts instead of private filenames or watchlist content."""
     local=folder/".local"
     path=local/"jobs.sqlite"
-    page=folder/"CareerForge.html"
+    page=catalog.page_path(folder)
     messages=[]
     code=0
     live_keys=None

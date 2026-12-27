@@ -20,7 +20,7 @@ class HealthTests(unittest.TestCase):
         self.folder=Path(tmp.name)
         self.local=self.folder/".local"
         self.db=self.local/"jobs.sqlite"
-        self.page=self.folder/"CareerForge.html"
+        self.page=self.folder/"jobSeeker.html"
         self.now=datetime(2027,1,17,8)
         self.calls=[]
 
@@ -38,6 +38,65 @@ class HealthTests(unittest.TestCase):
     def build(self,mode="offline",offset=0):
         return daily.build(self.folder,mode,now=self.now+timedelta(minutes=offset),
                            boards=["stripe"],loader=self.fetch,include_directory=True)
+
+    def test_new_and_upgraded_file_origins_survive_offline_repair(self):
+        with patch("forge.feeds.get_json",side_effect=AssertionError("network")):
+            legacy=self.folder/"CareerForge.html"
+            self.assertEqual(catalog.page_path(self.folder),self.page)
+            self.build()
+            self.assertIn("<title>jobSeeker · 求职工作台</title>",self.page.read_text(encoding="utf8"))
+            self.assertFalse(legacy.exists())
+            self.assertFalse((self.local/"legacy-page").exists())
+            before=self.page.read_bytes()
+            self.page.unlink()
+            daily.repair_page(self.folder)
+            # Read-only repairs omit transient watch-list diagnostics.
+            repaired=self.page.read_bytes()
+            self.assertIn(b"<title>jobSeeker",repaired)
+            self.assertEqual(health.diagnose(self.folder)[0],0)
+            # Simulate an existing file:// installation before the name change.
+            self.page.rename(legacy)
+            legacy.write_text("old workbench",encoding="utf8")
+            self.assertEqual(catalog.page_path(self.folder),legacy)
+            self.build()
+            self.assertTrue((self.local/"legacy-page").is_file())
+            self.assertEqual(legacy.read_bytes(),before)
+            self.assertFalse(self.page.exists())
+            self.assertEqual(health.diagnose(self.folder)[0],0)
+            legacy.unlink()
+            self.assertEqual(catalog.page_path(self.folder),legacy)
+            daily.repair_page(self.folder)
+            self.assertEqual(legacy.read_bytes(),repaired)
+            self.assertFalse(self.page.exists())
+            self.assertEqual(health.diagnose(self.folder)[0],0)
+            self.assertEqual(self.calls,[])
+
+    def test_unpacked_new_html_cannot_steal_the_old_profile_or_replace_the_second_copy(self):
+        legacy=self.folder/"CareerForge.html"
+        self.seed_checkpoint_fixture()
+        legacy.write_text("old installation",encoding="utf8")
+        health.remember_page(legacy)
+        self.page.write_text("new archive",encoding="utf8")
+        self.assertEqual(catalog.page_path(self.folder),legacy)
+        self.build()
+        self.assertIn(b"<title>jobSeeker",legacy.read_bytes())
+        self.assertEqual(self.page.read_text(encoding="utf8"),"new archive")
+        self.assertTrue((self.local/"legacy-page").is_file())
+        self.assertEqual(health.diagnose(self.folder)[0],0)
+        legacy.unlink()
+        daily.repair_page(self.folder)
+        self.assertIn(b"<title>jobSeeker",legacy.read_bytes())
+        self.assertEqual(self.page.read_text(encoding="utf8"),"new archive")
+
+    def test_stray_old_copy_does_not_move_a_new_installation_back(self):
+        self.build()
+        legacy=self.folder/"CareerForge.html"
+        legacy.write_text("unrelated archive",encoding="utf8")
+        self.assertEqual(catalog.page_path(self.folder),self.page)
+        self.build()
+        self.assertEqual(legacy.read_text(encoding="utf8"),"unrelated archive")
+        self.assertFalse((self.local/"legacy-page").exists())
+        self.assertEqual(health.diagnose(self.folder)[0],0)
 
     def test_doctor_never_initializes_missing_state_or_contacts_the_network(self):
         with patch("forge.feeds.get_json",side_effect=AssertionError("network")):

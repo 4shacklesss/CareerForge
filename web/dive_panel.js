@@ -1,4 +1,36 @@
 "use strict";
+// The old notebook remains reachable under Data & backup on its original
+// file:// origin. Nothing in the job browser reads it, including the export.
+function legacyPracticeLauncher({$,el,btn,download,today,date,index,syncs,drops,compare}){
+  let launch;
+  function directions(job){
+    return job?ProjectInterview.directions(job,syncs[job.board],drops?.[job.board]):[];
+  }
+  function practiceFor(key){
+    const job=index.get(key),rows=directions(job);
+    return rows.length?{job,rows,day:date(job.last),example:compare(job).entries[0]}:null;
+  }
+  function open(key,area){
+    if(!launch)launch=practicePanel({$,el,btn,download,today,practiceFor});
+    if($("backup").open)$("close").click();
+    launch(key,area);
+  }
+  $("diveOpen").onclick=()=>open();
+  return (key,filter)=>{
+    const box=$("legacyOffer"),job=index.get(key),rows=directions(job);
+    box.replaceChildren();
+    if(!rows.length)return;
+    const area=filter&&Forge.selectedArea(job,filter)?.area;
+    const strip=el("div","practiceOffer");
+    const pick=btn("按岗位练项目","",()=>open(key,area));
+    pick.setAttribute("aria-haspopup","dialog");
+    pick.setAttribute("aria-controls","dive");
+    strip.append(el("span","",job.company+" · "+job.title+" · "+
+      (rows.every(r=>r.kind==="option")?"可选团队":"职责原文")+" · 模拟追问"),pick);
+    box.append(strip);
+  };
+}
+
 function practicePanel({$,el,btn,download,today,practiceFor}){
   const {sets,change,recovery}=/*CASES*/{},d=DiveLab,panel=$("dive"),body=$("diveBody");
   const at=stamp=>new Date(stamp).toLocaleString("zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",year:"numeric"});
@@ -89,7 +121,7 @@ function practicePanel({$,el,btn,download,today,practiceFor}){
         note("这些技术同时出现在岗位和个人记录中。请自己确认项目是否适合回答这道题。"));
       box.append(own);
     }
-    box.append(note("模拟题由 CareerForge 编写。"+prompt.bridge),
+    box.append(note("以下问题是旧版练习中的模拟题。"+prompt.bridge),
       note("选起点后，练习备份会包含岗位编号、方向和你写的内容。不会自动复制简历或经历。"),
       btn("切回普通练习","quiet",()=>{pending=null;paint();}));
     body.append(box);
@@ -98,9 +130,9 @@ function practicePanel({$,el,btn,download,today,practiceFor}){
     if(pending)jobContext(practiceFor(pending.key));
     else topicTabs();
     const hero=el("div","labHero");
-    if(track==="sync")hero.append(cap("CAREERFORGE　/　02　 ·　PROJECT DEEP DIVE"),head("官网少了一个岗位，什么时候能判定下架？"),
+    if(track==="sync")hero.append(cap("JOBSEEKER　/　02　 ·　PROJECT DEEP DIVE"),head("官网少了一个岗位，什么时候能判定下架？"),
       el("p","","从接入 SmartRecruiters 时的故障测试出发。用模拟响应和真实的数据库写入逻辑，比较详情读取失败、重复检查与跨日未见。"));
-    else hero.append(cap("CAREERFORGE　/　01　 ·　PROJECT DEEP DIVE"),head("同名职位，为什么会漏掉？"),
+    else hero.append(cap("JOBSEEKER　/　01　 ·　PROJECT DEEP DIVE"),head("同名职位，为什么会漏掉？"),
       el("p","","纽约有三条同名的 Software Engineer，筛选器最初把它们全排除了。用这个真实案例，试着解释代码、设计反例和验证修复。"));
     body.append(hero);
     const section=el("section","labStart");
@@ -638,13 +670,12 @@ function practicePanel({$,el,btn,download,today,practiceFor}){
     if(offer&&book.active&&book.active.interview?.key!==key)
       alert("已保留之前的练习。请先完成，或点「存为待复习」，再从目标岗位进入。");
   }
-  $("diveOpen").onclick=()=>open();
   $("diveHistory").onclick=()=>{pending=null;page="history";paint();};
   $("diveLearn").onclick=()=>{page="learn";paint();};
   $("diveClose").onclick=()=>panel.close();
   $("diveExport").onclick=()=>{
     const file=new Blob([JSON.stringify(book)],{type:"application/json"});
-    download(file,"CareerForge-DeepDive-"+today()+".json");
+    download(file,"jobSeeker-DeepDive-"+today()+".backup.json");
   };
   return open;
 }
