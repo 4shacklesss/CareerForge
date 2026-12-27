@@ -53,7 +53,12 @@ class Explore(unittest.TestCase):
             self.assertEqual(directory.reserved(db,self.day),0)
             self.assertEqual(len(directory.select(db,self.pool,self.day)),3)
             self.assertEqual(db.execute("SELECT kind FROM events WHERE board=?",(key,)).fetchall(),[("baseline",)])
-            self.assertTrue(health.matches_source(self.folder/"CareerForge.html",catalog.snapshot(db)))
+            with patch.object(directory,"pool",return_value=self.pool):
+                self.assertTrue(health.matches_source(self.folder/"CareerForge.html",catalog.snapshot(db)))
+            with patch.object(directory,"pool",return_value={}):
+                self.assertFalse(health.matches_source(self.folder/"CareerForge.html",catalog.snapshot(db)))
+            self.assertEqual([row["slug"] for row in data["discovery"]["upcoming"]],
+                             [f"Example{i}" for i in range(8,16)])
         self.run_extra(get)
         self.assertEqual(self.calls,list(self.pool)[:16])
         self.calls.clear()

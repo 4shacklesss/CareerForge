@@ -18,6 +18,19 @@ TRACK_LIMIT = 40
 EXPLORE_BATCH = 8
 EXPLORE_LIMIT = 24
 EXTRA = "more:"
+# Dated public examples rank *untried* sources only. No URLs, feed status
+# or job data are imported from search results. See docs/DIRECTORY.md.
+REVIEWED = "2026-12-27"
+EXAMPLES = {
+    ("gh","perpay"):(4034578007,"Perpay","2027 全栈校招，Python / Django，列出 1 至 2 段全栈实习。"),
+    ("gh","opensesame"):(8418272,"OpenSesame","美国远程软件实习，接受在读或毕业不超过 12 个月。"),
+    ("ash","sierra"):("149f368c-52d5-408f-ba26-ad888f318a00","Sierra","2027 Agent 软件校招，旧金山或纽约，详见动态招聘页。"),
+    ("gh","cognitiv"):(4567394009,"Cognitiv","机器学习基础设施，毕业窗口到 2027 年夏，另收近一年毕业生。"),
+    ("gh","moloco"):(8220100003,"Moloco","美国后端方向暑期实习，须在实习期间保持在读。"),
+    ("gh","singlestore"):(8205427,"SingleStore","2027 数据库引擎校招，旧金山或西雅图。"),
+    ("gh","workshop"):(5237900007,"Workshop","2027 软件暑期实习，须能在奥马哈混合办公。"),
+    ("gh","thebrattlegroup"):(4751955005,"The Brattle Group","数据与 AI 工程，2027 年 7 月到岗，明确无移民担保。"),
+}
 PRIORITY = """applied chicagotradingcampus spotify 8451university openai alltrails
     idmeuniversityrecruiting benchling veeva drwuniversityjobs belvederetrading cerebras
     alarmcom handshake quantco- addepar1 exa field-ai amplitude baseten kitware
@@ -71,6 +84,26 @@ def collect(rows, blocked=()):
             rank+=1
         return rank,hashlib.sha256(f"{p}:{s}".encode()).digest()
     return sorted(pairs.values(),key=priority)
+
+
+def release_pairs(rows,blocked=()):
+    """Merge independent examples without undoing opt-outs or directory exclusions."""
+    rows=list(rows)
+    blocked=list(blocked)
+    base=collect(rows,blocked)
+    known={(p,s.lower()):(p,s) for p,s in base}
+    listed={(PROVIDERS.get(r.get("provider")),s.lower())
+            for r in rows if isinstance(s:=r.get("slug"),str)}
+    deny={v.strip().casefold() for v in blocked}
+    labels={p:name for name,p in PROVIDERS.items()}
+    first=[]
+    for p,s in EXAMPLES:
+        key=p,s.lower()
+        if ((key in listed and key not in known) or key in watchlist.KNOWN or
+                f"{labels[p]}:{s}".casefold() in deny):
+            continue
+        first.append(known.get(key,(p,s)))
+    return first+[pair for pair in base if pair not in first]
 
 
 def pool(path=FILE):
@@ -143,19 +176,42 @@ def available(db,today,expand):
     return max(0,min(PROBE_LIMIT-used,watchlist.BUDGET-used-personal))
 
 
+def unclaimed(db,items):
+    """Exclude active, paused and same-name sources from both preview and discovery."""
+    sites=registry(db)
+    known={identity(n) for _,slug,name in sites.values() for n in (slug,name)}
+    for b,(p,slug) in items.items():
+        if b not in sites and identity(slug) not in known:
+            yield b
+
+
+def preview(db,items):
+    """Read-only shortlist of first attempts. No reservations, clock or requests."""
+    checked={row[0] for row in db.execute("SELECT board FROM directory_checks")}
+    result=[]
+    for b in unclaimed(db,items):
+        if b in checked:
+            continue
+        p,s=items[b]
+        row=dict(slug=s,name=s,source=feeds.PLATFORMS[p])
+        if (p,s) in EXAMPLES:
+            pid,name,note=EXAMPLES[p,s]
+            row.update(name=name,note=note,reviewed=REVIEWED,url=feeds.job_url(b,pid,{b:(p,s,name)}))
+        result.append(row)
+        if len(result)>=EXPLORE_BATCH:
+            break
+    return result
+
+
 def select(db,items,today,*,expand=False):
     """Skip active, paused and recently checked boards in either mode."""
-    sites=registry(db)
     left=available(db,today,expand)
     if left<=0 or len(tracked(db))>=TRACK_LIMIT:
         return []
     prior={b:(date.fromisoformat(d),r) for b,d,r in
            db.execute("SELECT board,day,result FROM directory_checks")}
-    known={identity(n) for _,slug,name in sites.values() for n in (slug,name)}
     fresh,repeat=[],[]
-    for b,(p,slug) in items.items():
-        if b in sites or identity(slug) in known:
-            continue
+    for b in unclaimed(db,items):
         if b not in prior:
             fresh.append(b)
         else:
@@ -268,6 +324,14 @@ def summary(db,enabled=True):
                   seen=sum(r[6] for r in batch),matches=sum(r[7] for r in batch),
                   failures=sum(r[5] in ("error","checking") for r in batch),
                   limited=any(r[8]==EXTRA+"limit" for r in batch))
-    return dict(enabled=enabled,checked=len(history),tracked=list(tracked(db)),recent=recent,
+    active=list(tracked(db))
+    upcoming=[]
+    if enabled and len(active)<TRACK_LIMIT:
+        try:
+            upcoming=preview(db,pool())
+        except (OSError,TypeError,ValueError):
+            # An unavailable directory must never block offline access to existing jobs.
+            pass
+    return dict(enabled=enabled,checked=len(history),tracked=active,recent=recent,upcoming=upcoming,
                 maxProbes=PROBE_LIMIT,maxTracked=TRACK_LIMIT,extraBatch=EXPLORE_BATCH,extraLimit=EXPLORE_LIMIT,
                 lastExplore=last)

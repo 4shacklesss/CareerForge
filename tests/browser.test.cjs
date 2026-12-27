@@ -1524,6 +1524,35 @@ test("daily health details distinguish recovery, rate limits and incomplete upda
   page.closeHealth.click();
   assert.equal(page.healthPanel.open,false);
 });
+test("dated candidate samples stay separate from the feed, counters and saved state",()=>{
+  const upcoming=["Example","Sample","Tools","Later","Unknown"].map((name,i)=>({name,slug:name,source:"Greenhouse",
+    ...(i<4?{url:i===1?"https://job-boards.greenhouse.io.evil.example/t/jobs/1":"https://job-boards.greenhouse.io/"+name+"/jobs/123",
+      reviewed:"2026-12-27",note:"校招线索"}:{})}));
+  const feed={jobs:[jobs[0]],boards:{[jobs[0].board]:jobs[0].company},syncs:{},
+    discovery:{enabled:true,checked:0,tracked:[],upcoming}};
+  const local=new Map(),ui=mount(local,false,feed);
+  assert.equal(ui.candidatePreview.hidden,false);
+  const all=ui.candidatePreview.all(),links=all.filter(n=>n.tag==="a");
+  assert.equal(links.length,3);
+  assert.ok(links.every(a=>a.rel==="noopener noreferrer"&&a.target==="_blank"));
+  assert.equal(links[0].href,upcoming[0].url);
+  assert.ok(all.some(n=>n.textContent.includes("仅有招聘板标识")));
+  assert.ok(all.some(n=>n.textContent.includes("2026-12-27 查阅")));
+  const button=ui.btn("candidatePreview","再看 2 个候选");
+  const rows=ui.candidatePreview.children[2].children;
+  assert.equal(rows.filter(n=>!n.hidden).length,3);
+  button.click();assert.equal(rows.filter(n=>!n.hidden).length,5);
+  assert.equal(button.attrs["aria-expanded"],"true");
+  button.click();assert.equal(rows.filter(n=>!n.hidden).length,3);
+  assert.match(ui.runinfo.textContent,/1 个招聘板 · 1 条记录/);
+  assert.match(ui.directoryTitle.textContent,/已试查 0 个/);
+  assert.equal(local.size,0);
+  for(const change of [{enabled:false},{warning:"无法读取"},{upcoming:[]}]){
+    const other=mount(new Map(),false,{...feed,discovery:{...feed.discovery,...change}});
+    assert.equal(other.candidatePreview.hidden,true);
+    assert.equal(other.candidatePreview.children.length,0);
+  }
+});
 test("daily health keeps supplemental discoveries, failed feeds and current trials separate",()=>{
   const report={day:"2026-12-26",success:1,checked:2,expected:2,seen:50,matched:2,failed:1,duplicates:0,
     end:"2026-12-26T16:09:00Z",events:{new:[jobs[0].key,jobs[1].key],baseline:[jobs[2].key]},

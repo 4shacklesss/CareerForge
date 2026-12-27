@@ -1175,6 +1175,41 @@
       el("small","",item.day+(item.extra?" · 手动扩展":" · 日报")+" · "+item.source+" · "+item.slug+(item.seen?" · "+item.seen+" 条原始职位":"")));
     return row;
   }
+  function showUpcoming(active){
+    const box=$("candidatePreview"),rows=discovery.upcoming||[];
+    box.replaceChildren();
+    box.hidden=!active||!!discovery.warning||!rows.length;
+    if(box.hidden)return;
+    box.append(el("strong","","优先试查的公司 · 尚未接入"),
+      el("p","","以下只列首次试查候选，不计入岗位数。到期复查、自选来源和剩余名额会影响实际顺序。样例可能已关闭，点开前不会联网。"));
+    const list=el("div");
+    list.id="candidateRows";
+    const cards=rows.map(item=>{
+      const line=el("div","candidateRow"),copy=el("div");
+      copy.append(el("strong","",item.name),el("small","",item.source+(item.reviewed?" · "+item.reviewed+" 查阅":" · 仅有招聘板标识")));
+      if(item.note)copy.append(el("div","",item.note));
+      line.append(copy);
+      if(/^https:\/\/(?:job-boards\.greenhouse\.io\/[\w.-]+\/jobs\/[1-9]\d*|jobs\.(?:ashbyhq\.com|lever\.co)\/[\w.-]+\/[a-f0-9-]{36})$/.test(item.url)){
+        const a=el("a","","官网样例 ↗");
+        a.setAttribute("aria-label","查看 "+item.name+" 的官网样例（新窗口）");
+        a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";line.append(a);
+      }
+      list.append(line);
+      return line;
+    });
+    box.append(list);
+    const count=discovery.maxProbes||3;
+    if(cards.length>count){
+      let open=false;
+      const more=btn("","",()=>{open=!open;renderMore();});
+      function renderMore(){
+        for(const row of cards.slice(count))row.hidden=!open;
+        more.textContent=open?"收起其余候选":"再看 "+(cards.length-count)+" 个候选";
+        more.setAttribute("aria-expanded",String(open));
+      }
+      more.setAttribute("aria-controls",list.id);renderMore();box.append(more);
+    }
+  }
   function showDirectory(){
     const checked=discovery.checked||0;
     const active=discovery.enabled!==false;
@@ -1200,6 +1235,7 @@
         draw();
       }));
     }
+    showUpcoming(active);
     $("directoryChecks").replaceChildren();
     for(const item of discovery.recent||[])$("directoryChecks").append(directoryCheck(item));
     $("showDiscovered").hidden=!jobs.some(j=>j.discovered);

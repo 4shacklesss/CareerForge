@@ -4,7 +4,26 @@
 
 [moonie0201/ats-directory 的固定版本](https://github.com/moonie0201/ats-directory/tree/055911218e6e359ef8600f2cd875932dfdfbd90b) 以 [CC0 1.0](https://github.com/moonie0201/ats-directory/blob/055911218e6e359ef8600f2cd875932dfdfbd90b/LICENSE) 公开招聘系统标识。CareerForge 在 2026-12-26 获取其 companies.jsonl.gz 和 blocklist.txt。压缩包的 SHA-256 是 `ff7f35475169bb18c6c8cf502d03f77fb66b05e8fea04a1036e6a7d2fdb607e0`。目录仅用于发现候选。企业职位原文和招聘要求来自各自招聘平台。
 
-原始 1,804 条记录中，按接口、状态、站点、区域和已有招聘板排除后剩 1,048 个候选。跳过标识极短、测试、特定往年和内部邀请等入口后，[data/directory.json](../data/directory.json) 有 1,036 对平台与原始标识，其中 Greenhouse 361、Lever 301、Ashby 374。目录没有个人信息字段或待请求的任意网址。收录不代表企业身份已经核实，也不代表有合适职位。
+原始 1,804 条记录中，按接口、状态、站点、区域和已有招聘板排除后剩 1,048 个候选。跳过标识极短、测试、特定往年和内部邀请等入口后，基础目录有 1,036 对平台与原始标识，其中 Greenhouse 361、Lever 301、Ashby 374。另从下方招聘页补入 7 个入口后，[data/directory.json](../data/directory.json) 共 1,043 个，其中 Greenhouse 367、Lever 301、Ashby 375。该文件仅包含平台与标识。
+
+## 找更多公司
+
+2026-12-27 复核公开招聘页。以下 8 个软件方向样例为首次试查提供排序依据。Cognitiv 原本就在目录中。另 7 个入口来自各自的公开招聘页。Sierra 的动态页面需要运行 JavaScript，方向和地点来自该页的公开索引，需进官网再核实。链接可能关闭或改变。
+
+| 官方职位样例 | 优先查看的原因和限制 |
+| --- | --- |
+| [Perpay](https://job-boards.greenhouse.io/perpay/jobs/4034578007) | 2027 全栈校招，Python / Django，列出 1 至 2 段全栈实习。 |
+| [OpenSesame](https://job-boards.greenhouse.io/opensesame/jobs/8418272) | 美国远程软件实习，接受在读或毕业不超过 12 个月。 |
+| [Sierra](https://jobs.ashbyhq.com/sierra/149f368c-52d5-408f-ba26-ad888f318a00) | 2027 Agent 软件校招，旧金山或纽约，详见动态招聘页。 |
+| [Cognitiv](https://job-boards.greenhouse.io/cognitiv/jobs/4567394009) | 机器学习基础设施，毕业窗口到 2027 年夏，另收近一年毕业生。 |
+| [Moloco](https://job-boards.greenhouse.io/moloco/jobs/8220100003) | 美国后端方向暑期实习，须在实习期间保持在读。 |
+| [SingleStore](https://job-boards.greenhouse.io/singlestore/jobs/8205427) | 2027 数据库引擎校招，旧金山或西雅图。 |
+| [Workshop](https://job-boards.greenhouse.io/workshop/jobs/5237900007) | 2027 软件暑期实习，须能在奥马哈混合办公。 |
+| [The Brattle Group](https://job-boards.greenhouse.io/thebrattlegroup/jobs/4751955005) | 数据与 AI 工程，2027 年 7 月到岗，明确无移民担保。 |
+
+在工作台点击「找更多公司」，默认预览前 3 个未试查入口，可展开到 8 个。跳过主动关注、已暂停、同名及已有试查记录的入口。没有核过样例的只显示招聘板标识和平台。暂停探索或已达接入上限时隐藏预览。查看预览不会访问招聘接口、预留名额、创建岗位或更改投递记录。实际试查还需考虑配额、主动关注和到期复查。只有重新通过官方接口、招聘方身份和岗位规则校验的记录才计入工作台。
+
+`forge.directory.release_pairs` 在打包时统一检查移除名单和已有平台标识。上游目录中被过滤的条目不能借样例重新加入。维护者更新时同时核对 `EXAMPLES`、`REVIEWED` 和本页，停用或已失效的样例应移除。运行时仅使用固定平台模板和职位编号构造样例链接，不读取外部链接配置。
 
 ## 手动扩展
 
@@ -42,6 +61,9 @@ folder = Path(".local/directory-input")
 data = (folder / "companies.jsonl.gz").read_bytes()
 assert hashlib.sha256(data).hexdigest() == "ff7f35475169bb18c6c8cf502d03f77fb66b05e8fea04a1036e6a7d2fdb607e0"
 blocked = (folder / "blocklist.txt").read_text(encoding="utf-8").splitlines()
-pairs = directory.collect(map(json.loads, gzip.decompress(data).splitlines()), blocked)
+rows = list(map(json.loads, gzip.decompress(data).splitlines()))
+base = directory.collect(rows, blocked)
+pairs = directory.release_pairs(rows, blocked)
+assert len(base) == 1036 and len(pairs) == 1043 and set(base) <= set(pairs)
 assert pairs == list(directory.pool().values())
 ```

@@ -85,6 +85,54 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual({p for p,_ in verified.values()},set(directory.PROVIDERS.values()))
         self.assertEqual(set(feeds.PLATFORMS)-set(directory.PROVIDERS.values()),{"sr"})
 
+    def test_curated_examples_do_not_override_exclusions_or_board_case(self):
+        rows=[dict(provider="greenhouse",slug="PerPay",status="ok"),
+              dict(provider="greenhouse",slug="cognitiv",status="dead"),
+              dict(provider="ashby",slug="sierra",status="ok",region="eu"),
+              dict(provider="greenhouse",slug="Fallback",status="ok")]
+        pairs=directory.release_pairs(iter(rows),iter(["GREENHOUSE:MOLOCO","greenhouse:opensesame"]))
+        self.assertEqual(pairs[0],("gh","PerPay"))
+        self.assertEqual(pairs[-1],("gh","Fallback"))
+        self.assertEqual(sum(s.lower()=="perpay" for p,s in pairs),1)
+        self.assertFalse({s.lower() for p,s in pairs}&{"moloco","opensesame","cognitiv","sierra"})
+        self.assertEqual(directory.release_pairs(reversed(rows),["greenhouse:opensesame","greenhouse:moloco"]),pairs)
+
+    def test_untried_preview_matches_first_attempts_without_creating_jobs(self):
+        items=directory.pool()
+        self.assertEqual(list(items.values())[:directory.EXPLORE_BATCH],list(directory.EXAMPLES))
+        before=self.db.total_changes
+        with patch.object(feeds,"get_json",side_effect=AssertionError("network")):
+            snap=catalog.snapshot(self.db)
+            preview=snap["discovery"]["upcoming"]
+            self.assertFalse(directory.summary(self.db,False)["upcoming"])
+        self.assertEqual(self.db.total_changes,before)
+        self.assertFalse(snap["jobs"])
+        self.assertEqual(snap["discovery"]["checked"],0)
+        self.assertEqual(len(preview),directory.EXPLORE_BATCH)
+        for row in preview:
+            self.assertEqual(row["reviewed"],directory.REVIEWED)
+            p,s=watchlist.parse(row["url"])
+            self.assertEqual((s,feeds.PLATFORMS[p]),(row["slug"],row["source"]))
+        self.assertEqual([watchlist.key(*watchlist.parse(r["url"])) for r in preview],
+                         directory.select(self.db,items,self.day,expand=True))
+        self.assertEqual(directory.available(self.db,self.day,False),directory.PROBE_LIMIT)
+        with patch.object(directory,"TRACK_LIMIT",0):
+            self.assertEqual(directory.summary(self.db)["upcoming"],[])
+
+    def test_preview_skips_paused_and_previous_attempts_but_due_retry_keeps_priority(self):
+        items=candidates("CampusJobs","OtherRoles","BadFeed","NextBoard","ExtraBoard","OnHold")
+        self.trial(items)
+        self.db.execute("INSERT INTO watch_sources VALUES(?,?,?,?,NULL)",(candidate("OnHold"),"gh","OnHold",0))
+        rows=directory.preview(self.db,items)
+        self.assertEqual([r["slug"] for r in rows],["NextBoard","ExtraBoard"])
+        self.assertTrue(all("url" not in r and "reviewed" not in r for r in rows))
+        self.assertFalse(directory.select(self.db,items,self.day))
+        self.assertEqual(directory.select(self.db,items,self.day+timedelta(days=14)),
+                         [candidate("BadFeed"),candidate("NextBoard"),candidate("ExtraBoard")])
+        with patch.object(directory,"pool",side_effect=OSError("missing")):
+            snap=catalog.snapshot(self.db)
+            self.assertFalse(snap["discovery"]["upcoming"])
+            self.assertEqual(snap["discovery"]["checked"],3)
     def test_pool_rejects_unknown_hosts_and_duplicates(self):
         f=self.folder/"directory.json"
         for items in [[],[["gh","../x"]],[["gh","stripe"]],[["other","sample"]],[["sr","example"]],
@@ -147,8 +195,12 @@ class DirectoryTests(unittest.TestCase):
         self.assertFalse(snapshot["reports"][0]["events"])
         target=self.folder/"empty.json"
         with patch.object(directory,"pool",return_value=items):
+            # Both sides of the round trip must preview the same candidate pool.
+            expected=catalog.snapshot(self.db)
+            self.assertEqual(expected["jobs"],snapshot["jobs"])
+            self.assertEqual(expected["discovery"]["upcoming"],[])
             daily.export_public(self.db,target)
-            self.assertEqual(daily.check_public(target),snapshot)
+            self.assertEqual(daily.check_public(target),expected)
 
     def test_active_and_paused_personal_boards_take_priority_with_a_shared_limit(self):
         path=self.folder/"Watch.txt"
