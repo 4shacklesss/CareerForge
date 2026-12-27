@@ -97,7 +97,8 @@ def identity(row,slug):
         raise ValueError("wrong employer, ID or job location")
     level=mapping(row.get("experienceLevel")).get("id")
     contract=mapping(row.get("typeOfEmployment")).get("id")
-    if not all(isinstance(v,str) and TOKEN.fullmatch(v) for v in (level,contract)):
+    if (not isinstance(level,str) or not TOKEN.fullmatch(level) or not isinstance(contract,str)
+            or not (TOKEN.fullmatch(contract) or contract in {"part-time","full-time"})):
         raise ValueError("invalid public level fields")
     records.stamp(row.get("releasedDate"))
     return (number(row.get("id")),uid,label(company.get("name")),label(row.get("name")),

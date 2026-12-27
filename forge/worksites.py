@@ -93,10 +93,17 @@ def single_office(post,primary,title,clean):
     return None
 
 
-def resolve(post,title,clean):
+def resolve(post,title,clean,text=""):
     name=(post.get("location") or {}).get("name") or ""
     primary=clean(name)[:180]
     proof=single_office(post,primary,title,clean)
     if proof:
         return proof["office"],proof
+    # Keep the board location intact. A role-specific location in the JD
+    # may name another city. Never infer it from a generic company bio.
+    if post.get("srContract") and is_us(primary):
+        match=re.search(r"(?:^|(?<=\. ))This internship role will be based out of our headquarters in "
+                        r"(?P<office>[A-Z][a-z]+(?: [A-Z][a-z]+){0,2}, California)\.",text)
+        if match and match["office"].split(",")[0].casefold()!=primary.split(",")[0].casefold():
+            return primary,dict(primary=primary,office=match["office"],quote=match.group(),source="description")
     return primary,None

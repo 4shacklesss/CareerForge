@@ -33,6 +33,7 @@ _EXCLUDE = re.compile(
 # Keep a duty verb close to the technology and its object. In particular,
 # 'collaborate with backend engineers' is not a server implementation task.
 _BACK = re.compile(
+    r"\bdevelop APIs, microservices, serverless components\b|"
     r"\bdistributed services that back (?:the|our) model API products\b|"
     r"\bback[ -]?end (?:[\w-]+ ){0,2}(?:applications?|architectures?|code|"
     r"infrastructure|services?|systems?|APIs?|platforms?|components?|features?|workflows?)\b|"
@@ -62,7 +63,7 @@ _CHOICE = re.compile(
     r"we(?:['’]re| are) looking for (?:[\w-]+ and )?full[ -]?stack engineering interns|"
     r"(?:possible |potential )?(?:projects?|teams?|tracks?|assignments?) (?:could|may|can) include)\b", re.I)
 _TEAM = re.compile(
-    r"^(?:(?:backend(?:/infrastructure)?|full[ -]?stack|product|AI product engineering|"
+    r"^(?:(?:back[ -]?end(?:/infrastructure)?|full[ -]?stack|product|AI product engineering|"
     r"machine learning)\s*:\s*)(?P<task>.+)", re.I)
 _PROJECTS = (r"(?:(?:possible|sample|potential|example) (?:projects?|assignments?)|"
              r"(?:projects?|assignments?|teams?) (?:could|may|can) include)")
@@ -79,6 +80,8 @@ def titles(value):
 def _classify(clause, option):
     if _EXCLUDE.search(clause):
         return {}
+    if re.fullmatch(r"full[- ]stack development opportunities for new features\.?",clause,re.I):
+        return {"full":"option"}
     if possible:=_POSSIBLE.match(clause):
         option=True
         clause=possible.group(1)

@@ -16,6 +16,8 @@ DATE_RULES = (
     ("other", "限 2028 届", r"graduating in the 2028 calendar year(?=\.|$)"),
     ("year", "", r"expected graduation date between Spring 2027 and Spring 2028(?=\.|$| - Pursuing\b)"),
     ("dec", "", r"expected graduation date between Dec(?:ember)? 2027 and Summer 2028(?=\.|$)"),
+    ("dec", "", r"graduation date between december 2027\s*[-–—]\s*june 2028"
+                r"(?= must be enrolled in university the semester following your internship\b)"),
     ("dec", "", r"expected graduation date between Dec(?:ember)? 2027\s*[-–—]\s*2029(?=\.|$)"),
     ("other", "限 2028 届", r"college junior with an expected graduation year of 2028(?=, currently pursuing|\.|$)"),
     ("june", "", r"graduation timeframe between May 2026\s*[-–—]\s*June 2027(?=\.|$| You have\b)"),
@@ -51,6 +53,12 @@ WORK_MINIMUM = re.compile(
     r"(?!\w|\s*\()",re.I)
 WORK_HEADING=re.compile(r"\b(?:you have|what you bring|required qualifications|minimum qualifications|"
                         r"minimum requirements|what you need)\b",re.I)
+# Two alternative minimums. Never turn the master's route into a lower
+# minimum for a bachelor's applicant, even when the board says entry-level.
+DEGREE_ROUTES=re.compile(
+    r"\brequired: bachelor['’]s degree in computer science, information systems, engineering, "
+    r"or a related field with ([2-9]) years of relevant experience;\s*or a master['’]s degree "
+    r"with ([2-9]) years of relevant experience\.(?!\s*(?:or\b|alternatively\b|equivalent\b|unless\b))",re.I)
 SPONSOR = re.compile(
     r"\b(?:we do sponsor and take over sponsorship of employment visas for this role\.|"
     r"we['’]re happy to sponsor international candidates \(e\.g\., STEM OPT, OPT, H1B, O1, TN\)\.)",re.I)
@@ -63,6 +71,9 @@ NO_SPONSOR = re.compile(
     r"|this (?:role|position) is not eligible for (?:immigration|visa) sponsorship"
     r"|visa sponsorship is not available for (?:this (?:role|position)|our new grad positions)"
     r"|employment visa sponsorship is not offered for this position"
+    r"|at this time, [A-Za-z][\w-]{1,28} is not considering applicants for this position that require "
+    r"any type of immigration sponsorship \(additional work authorization or permanent work authorization\) "
+    r"now or in the future to work in the United States"
     r"|at this time, [A-Za-z][\w-]{1,28} will not sponsor a new applicant for employment authorization for this position"
     r"|we (?:do not|cannot) (?:provide|offer) (?:visa|immigration) sponsorship for this (?:role|position))"
     r"(?=\.|$| Location:)",re.I)
@@ -109,11 +120,15 @@ def extract(text):
             facts["ruleLimit"]=limit
     elif matches:
         facts["dateConflict"]=True
-    exp=EXPERIENCE.search(text)
+    routes=next((m for m in DEGREE_ROUTES.finditer(text) if not contextual(text,m.start())),None)
+    if routes:
+        facts["experienceQuote"]=routes.group()
+        facts.setdefault("ruleLimit",f"本科需 {routes.group(1)} 年或硕士需 {routes.group(2)} 年相关经验")
+    exp=EXPERIENCE.search(text) if not routes else None
     if exp and not contextual(text,exp.start()):
         facts["experienceQuote"]=exp.group()
         facts.setdefault("ruleLimit",f"毕业后全职经验 ≥ {exp.group(1)} 年")
-    if not exp:
+    if not exp and not routes:
         for work in WORK_MINIMUM.finditer(text):
             before=text[max(0,work.start()-130):work.start()]
             tail=text[work.end():work.end()+80]
@@ -135,6 +150,12 @@ def extract(text):
         facts["visaQuote"]=yes.group()
     elif no and not maybe and not contextual(text,no.start()):
         facts["noSponsorQuote"]=no.group()
+        # Preserve the employer's own examples with the preceding refusal.
+        # The list on its own could have an entirely different meaning.
+        examples=re.match(r"\. This includes, but is not limited to: F1-OPT, F1-CPT, H-1B, TN, L-1, J-1, etc\.",
+                          text[no.end():],re.I)
+        if examples:
+            facts["noSponsorQuote"]+=examples.group()
     auth=AUTH.search(text)
     if auth and not contextual(text,auth.start()):
         facts["authQuote"]=auth.group()

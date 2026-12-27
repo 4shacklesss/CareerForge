@@ -88,13 +88,17 @@ const Preparation=(()=>{
     if(rank>=5||job.dateConflict||job.degree?.status==="conflict")
       add("conditions",job.dateConflict?"毕业时间表述有冲突，请逐项核对。":reason+"，请核对职位要求。");
     if(F.contractReview(job))add("conditions","实习标题和合同类型不同，先确认聘用类型。");
+    if(job.locationEvidence?.source==="description")
+      add("conditions","招聘板写 "+job.location+"，正文写 "+job.locationEvidence.office+"，请确认实际办公城市。");
     if(schedule)add("conditions","原文的开始时间或实习安排需确认。");
     if(job.roleOption)add("conditions","开发工作可能只是可选任务，请确认具体职责。");
+    const listedPrograms=/\bF1-OPT, F1-CPT\b/i.test(job.noSponsorQuote||"");
+    if(listedPrograms)add("conditions","招聘方在限制中列出 F1-OPT 和 F1-CPT，请先复核原文。");
     if(has("transcript"))add("files","准备最新成绩单，和简历一起提交。");
     if(has("pdf"))add("files","按招聘方说明准备最新版 PDF 简历。");
     if(!F.info(state,job.key).resume?.trim())add("files","核实简历中的经历并记下版本。");
     if(rank>0&&rank<5&&!job.dateConflict&&job.degree?.status!=="conflict")add("manual",reason+"。");
-    if(job.noSponsorQuote||job.authQuote||job.visaCaution||job.visaConflict?.length)
+    if(!listedPrograms&&(job.noSponsorQuote||job.authQuote||job.visaCaution||job.visaConflict?.length))
       add("manual","核对招聘方的工作许可和担保原文。");
     if(has("untilFilled"))add("manual","招满可能提前结束，尽快确认申请入口仍然开放。");
     if(!result.steps.length)add("manual","去官网逐项确认岗位、资格和附件，再自行决定是否提交。");

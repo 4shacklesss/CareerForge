@@ -112,7 +112,7 @@ def extract(board, p, text):
     if smart_board and (p.get("summaryOnly") or not p.get("srLevel") or not p.get("srContract") or not text):
         return None
     title = clean(p["title"])[:180]
-    location,location_proof=worksites.resolve(p,title,clean)
+    location,location_proof=worksites.resolve(p,title,clean,text)
     if not worksites.is_us(location) or SENIOR.search(title) or NON_DEVELOPER.search(title):
         return None
     role_quote=role_option=""

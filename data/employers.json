@@ -107,5 +107,8 @@
   ["ash", "lovable", "Lovable"],
   ["sr", "BoschGroup", "Bosch Group"],
   ["sr", "Cahoot", "Cahoot"],
-  ["sr", "WesternDigital", "Western Digital"]
+  ["sr", "WesternDigital", "Western Digital"],
+  ["sr", "WellmarkInc", "Wellmark, Inc."],
+  ["sr", "AbbVie", "AbbVie"],
+  ["sr", "linkedin3", "LinkedIn"]
 ]

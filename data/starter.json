@@ -1951,6 +1951,54 @@
    "2026-12-27T01:56:00+00:00",
    "2026-12-27T01:56:00+00:00",
    null
+  ],
+  [
+   "sr-abbvie",
+   3743990017553036,
+   "{\"board\": \"sr-abbvie\", \"id\": 3743990017553036, \"title\": \"2027 Business Technology Solutions Intern - Data & Software Engineering (Undergraduate)\", \"location\": \"North Chicago, IL, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Node.js\", \"Vue\", \"HTML\", \"Java\", \"JavaScript\", \"SQL\", \"TypeScript\", \"Python\", \"LLM\", \"Spring Boot\"], \"window\": \"dec\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"title\", \"quote\": \"2027 Business Technology Solutions Intern - Data & Software Engineering (Undergraduate)\"}, {\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a Bachelor's degree in Computer Science, Computer Engineering, AI or related majors with a minor or concentration in one of the above fields Graduation date between December\"}]}, \"dateQuote\": \"Graduation date between December 2027 \\u2013 June 2028\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"intern\"}, \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"Node.js\", \"Vue\", \"HTML\", \"Java\", \"JavaScript\", \"SQL\", \"TypeScript\", \"Python\"], \"quote\": \"Software/Application Engineering Track: school or work experience with the following: Front End \\u2014 NodeJS, Vue.js, HTML; Back End \\u2014 Java, JavaScript; Full Stack \\u2014 Java, SQL, TypeScript; APEX or Python; ability to apply generative AI to custom software solutions.\", \"heading\": \"Preferred Qualifications:\"}, {\"kind\": \"preferred\", \"skills\": [\"Java\", \"Python\", \"SQL\"], \"quote\": \"Data Engineering Track: strong programming experience in Java, Python, R, and SQL.\", \"heading\": \"Preferred Qualifications:\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Experience using APIs to extract data and applying large language models or machine learning algorithms\", \"heading\": \"Preferred Qualifications:\"}, {\"kind\": \"mention\", \"skills\": [\"Java\", \"Spring Boot\"], \"quote\": \"Back End: build backend services, APIs, and microservices in Java (Spring Boot); implement server-side logic, workflows, and data pipelines; optimize performance, scalability, and reliability\"}], \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"option\", \"quote\": \"Back End: build backend services, APIs, and microservices in Java (Spring Boot); implement server-side logic, workflows, and data pipelines; optimize performance, scalability, and reliability\"}, {\"area\": \"full\", \"kind\": \"option\", \"quote\": \"Full Stack: own both front-end and back-end components end to end\"}], \"conditions\": [{\"type\": \"education\", \"quote\": \"Must be enrolled in university the semester following your internship and graduate within 1-year post internship\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensation\", \"unit\": \"hour\", \"interval\": \"HOURLY\", \"currency\": \"USD\", \"low\": \"21\", \"high\": \"37.8\"}], \"published\": \"2026-12-20\"}",
+   "2026-12-27T09:15:33+00:00",
+   "2026-12-27T09:15:33+00:00",
+   null
+  ],
+  [
+   "sr-abbvie",
+   3743990017525706,
+   "{\"board\": \"sr-abbvie\", \"id\": 3743990017525706, \"title\": \"Software Engineer, Manufacturing Business Technology Solutions\", \"location\": \"Tempe, AZ, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor's Degree in Computer Science, Information Systems, Engineering, or a related field with 4 years of relevant experience;\"}]}, \"experienceQuote\": \"Required: Bachelor's Degree in Computer Science, Information Systems, Engineering, or a related field with 4 years of relevant experience; or a Master's Degree with 2 years of relevant experience.\", \"ruleLimit\": \"\\u672c\\u79d1\\u9700 4 \\u5e74\\u6216\\u7855\\u58eb\\u9700 2 \\u5e74\\u76f8\\u5173\\u7ecf\\u9a8c\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"experienceLevel.id\", \"quote\": \"entry_level\"}, \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensation\", \"unit\": \"year\", \"interval\": \"YEARLY\", \"currency\": \"USD\", \"low\": \"75000\", \"high\": \"142500\"}], \"published\": \"2026-12-18\"}",
+   "2026-12-27T09:15:33+00:00",
+   "2026-12-27T09:15:33+00:00",
+   null
+  ],
+  [
+   "sr-abbvie",
+   3743990017349656,
+   "{\"board\": \"sr-abbvie\", \"id\": 3743990017349656, \"title\": \"Software Engineer, Facilities and Laboratory Systems\", \"location\": \"Tempe, AZ, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor's Degree in Computer Science, Information Systems, Engineering, or a related field with 4 years of relevant experience;\"}]}, \"experienceQuote\": \"Required: Bachelor's Degree in Computer Science, Information Systems, Engineering, or a related field with 4 years of relevant experience; or a Master's Degree with 2 years of relevant experience.\", \"ruleLimit\": \"\\u672c\\u79d1\\u9700 4 \\u5e74\\u6216\\u7855\\u58eb\\u9700 2 \\u5e74\\u76f8\\u5173\\u7ecf\\u9a8c\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"experienceLevel.id\", \"quote\": \"entry_level\"}, \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensation\", \"unit\": \"year\", \"interval\": \"YEARLY\", \"currency\": \"USD\", \"low\": \"75000\", \"high\": \"142500\"}], \"published\": \"2026-12-09\"}",
+   "2026-12-27T09:15:33+00:00",
+   "2026-12-27T09:15:33+00:00",
+   null
+  ],
+  [
+   "sr-linkedin3",
+   744000166069249,
+   "{\"board\": \"sr-linkedin3\", \"id\": 744000166069249, \"title\": \"Information Security Engineering Intern (Detection & Response), Summer 2027\", \"location\": \"Sunnyvale, CA, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\", \"Go\", \"Bash\", \"Java\", \"Linux\", \"SQL\", \"Azure\", \"AWS\", \"GCP\"], \"window\": \"unknown\", \"reason\": \"\\u804c\\u4f4d\\u6807\\u9898\\u5199\\u5b9e\\u4e60\\uff0c\\u62db\\u8058\\u677f\\u5408\\u540c\\u5b57\\u6bb5\\u5199\\u957f\\u671f\\u804c\\u4f4d\\u3002\\u8bf7\\u5411\\u62db\\u8058\\u65b9\\u6838\\u5bf9\\u7528\\u5de5\\u7c7b\\u578b\\u3001\\u8d77\\u6b62\\u65f6\\u95f4\\u548c\\u5b66\\u7c4d\\u8981\\u6c42\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a BS or MS in Computer Science, Cyber Security, Information Security, or a related technical field\"}]}, \"locationEvidence\": {\"primary\": \"Sunnyvale, CA, United States\", \"office\": \"Mountain View, California\", \"quote\": \"This internship role will be based out of our headquarters in Mountain View, California.\", \"source\": \"description\"}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"permanent\"}, \"roleQuote\": \"Write scripts and automations (Python, Go, or similar) that speed up triage, enrichment, or remediation\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"Go\", \"Bash\", \"Java\"], \"quote\": \"Experience programming in at least one language such as Python, Go, Bash, or Java (coursework, projects, or prior internships count)\"}, {\"kind\": \"choice\", \"skills\": [\"Linux\"], \"quote\": \"Foundational knowledge of operating systems (Linux, Windows, or macOS), networking, and security fundamentals\"}, {\"kind\": \"preferred\", \"skills\": [\"SQL\"], \"quote\": \"Experience with a query language such as SQL, Kusto Query Language (KQL), or Splunk SPL\", \"heading\": \"Preferred Qualifications\"}, {\"kind\": \"preferred\", \"skills\": [\"Azure\", \"AWS\", \"GCP\"], \"quote\": \"Exposure to SIEM, EDR, or public cloud environments (e.g., Microsoft Sentinel/Defender, Splunk, CrowdStrike, Azure, AWS, GCP)\", \"heading\": \"Preferred Qualifications\"}, {\"kind\": \"work\", \"skills\": [\"Python\", \"Go\"], \"quote\": \"Write scripts and automations (Python, Go, or similar) that speed up triage, enrichment, or remediation\", \"heading\": \"What you'll do\"}, {\"kind\": \"work\", \"skills\": [\"SQL\"], \"quote\": \"Query and analyze security telemetry (for example with SQL or Kusto Query Language) to answer investigative questions and measure detection quality\", \"heading\": \"What you'll do\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"this role is hybrid\"}]}, \"pay\": [{\"quote\": \"pay range for this role is $45.00/hour to $60.00/hour\", \"unit\": \"hour\", \"low\": \"45.00\", \"high\": \"60.00\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"Our internships are 12 weeks in length and offer two Summer 2027 session options: May 24, 2027 \\u2013 August 13, 2027 June 14, 2027 \\u2013 September 3, 2027\"}, {\"type\": \"education\", \"quote\": \"Currently pursuing a BS or MS in Computer Science, Cyber Security, Information Security, or a related technical field\"}, {\"type\": \"experience\", \"quote\": \"Experience programming in at least one language such as Python, Go, Bash, or Java (coursework, projects, or prior internships count)\"}], \"fieldsChecked\": true, \"published\": \"2026-12-08\"}",
+   "2026-12-27T09:14:17+00:00",
+   "2026-12-27T09:14:17+00:00",
+   null
+  ],
+  [
+   "sr-wellmarkinc",
+   744000159260670,
+   "{\"board\": \"sr-wellmarkinc\", \"id\": 744000159260670, \"title\": \"Software Engineer Internship \\u2013 AI Platform Team\", \"location\": \"Des Moines, IA, United States\", \"kind\": \"intern\", \"areas\": [\"ai\"], \"skills\": [\"AWS\", \"Python\", \"SQL\", \"Node.js\", \"TypeScript\", \"Git\", \"CI/CD\", \"LLM\", \"RAG\", \"JavaScript\", \"Java\", \"C#\", \"C++\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"noSponsorQuote\": \"At this time, Wellmark is not considering applicants for this position that require any type of immigration sponsorship (additional work authorization or permanent work authorization) now or in the future to work in the United States. This includes, but IS NOT LIMITED TO: F1-OPT, F1-CPT, H-1B, TN, L-1, J-1, etc.\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"AWS\"], \"quote\": \"Exposure to AWS services, serverless or event-driven architecture, S3-based data lakes, lakehouse concepts, or distributed data processing.\"}, {\"kind\": \"choice\", \"skills\": [\"Python\", \"SQL\", \"Node.js\", \"TypeScript\", \"AWS\", \"Git\", \"CI/CD\"], \"quote\": \"Experience with Python, PySpark, SQL, Node.js, TypeScript, AWS Glue, CDK, Iceberg, Parquet, automated testing, Git, or CI/CD practices.\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\", \"RAG\"], \"quote\": \"Exposure to generative AI, LLMs, AI agents, RAG, model evaluation, AI governance, observability, data governance, or data quality concepts.\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Support AI platform capabilities that enable the safe, secure, responsible, observable, and scalable use of generative AI, large language models, agents, or related services.\"}, {\"kind\": \"mention\", \"skills\": [\"CI/CD\"], \"quote\": \"Use infrastructure-as-code and CI/CD practices to make cloud deployments repeatable, reviewable, and maintainable.\"}, {\"kind\": \"mention\", \"skills\": [\"Python\", \"SQL\", \"TypeScript\", \"JavaScript\", \"Java\", \"C#\", \"C++\"], \"quote\": \"Experience through coursework, projects, internships, research, or personal learning with at least one programming or query language such as Python, SQL, TypeScript, JavaScript, Java, .NET/C#, or C++.\"}], \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Develop APIs, microservices, serverless components, or event-driven workflows that connect data and AI capabilities.\"}, {\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"Support AI platform capabilities that enable the safe, secure, responsible, observable, and scalable use of generative AI, large language models, agents, or related services.\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"working a hybrid schedule from our headquarters in Des Moines\"}]}, \"conditions\": [{\"type\": \"education\", \"quote\": \"Current junior, senior, or master\\u2019s student pursuing a degree in Computer Science, Computer Engineering, Management Information Systems, Data Science, Software Engineering, Data Engineering, or a related field\"}, {\"type\": \"schedule\", \"quote\": \"This internship will start in May of 2027\", \"startMonth\": \"2027-05\"}], \"fieldsChecked\": true, \"published\": \"2026-11-02\"}",
+   "2026-12-27T09:13:59+00:00",
+   "2026-12-27T09:13:59+00:00",
+   null
+  ],
+  [
+   "sr-wellmarkinc",
+   744000149684819,
+   "{\"board\": \"sr-wellmarkinc\", \"id\": 744000149684819, \"title\": \"Software Engineer Internship \\u2013 Technology Business Development & Client Solutions\", \"location\": \"Des Moines, IA, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Node.js\", \"Angular\", \"MongoDB\", \"SQL\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"a Bachelor's degree in Computer Science, MIS, or related field\"}]}, \"noSponsorQuote\": \"At this time, Wellmark is not considering applicants for this position that require any type of immigration sponsorship (additional work authorization or permanent work authorization) now or in the future to work in the United States. This includes, but IS NOT LIMITED TO: F1-OPT, F1-CPT, H-1B, TN, L-1, J-1, etc.\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Node.js\", \"Angular\", \"MongoDB\", \"SQL\"], \"quote\": \"Knowledge of software development technologies (NodeJS, Angular, .NET, MongoDB, SQL)\"}], \"areaEvidence\": [{\"area\": \"full\", \"kind\": \"option\", \"quote\": \"Full stack development opportunities for new features\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"working a hybrid schedule from our headquarters in Des Moines\"}]}, \"conditions\": [{\"type\": \"education\", \"quote\": \"Current junior or senior student pursing a Bachelor's degree in Computer Science, MIS, or related field\"}, {\"type\": \"schedule\", \"quote\": \"This internship will start in May of 202 7\", \"issue\": \"review\"}], \"fieldsChecked\": true, \"published\": \"2026-09-15\"}",
+   "2026-12-27T09:13:59+00:00",
+   "2026-12-27T09:13:59+00:00",
+   null
   ]
  ],
  "syncs": [
@@ -2690,6 +2738,24 @@
    "xlv-waabi",
    "2026-12-27T01:56:00+00:00",
    "2026-12-27T01:56:00+00:00",
+   null
+  ],
+  [
+   "sr-abbvie",
+   "2026-12-27T09:15:33+00:00",
+   "2026-12-27T09:15:33+00:00",
+   null
+  ],
+  [
+   "sr-linkedin3",
+   "2026-12-27T09:14:17+00:00",
+   "2026-12-27T09:14:17+00:00",
+   null
+  ],
+  [
+   "sr-wellmarkinc",
+   "2026-12-27T09:13:59+00:00",
+   "2026-12-27T09:13:59+00:00",
    null
   ]
  ],
@@ -4156,6 +4222,42 @@
    "xlv-waabi",
    "480d9d41-33d0-429a-8883-7f9ec305a30f",
    "549c1fbfefd3c9edaa746558d065f4e262f89cf5c0a87f78b15e8844d86cc642",
+   null
+  ],
+  [
+   "sr-abbvie",
+   "3743990017553036",
+   "5e0d7ccef77a6b8e632c117c5d7201d74d6cd1a4cb1034ad446404b634d7cd9f",
+   null
+  ],
+  [
+   "sr-abbvie",
+   "3743990017525706",
+   "f8f8da709f312c418365b8aca19921b78b5fe1a9ba88e63f3251f98d7a579601",
+   null
+  ],
+  [
+   "sr-abbvie",
+   "3743990017349656",
+   "2af6fa23a6c26362bc6893614a975678a77b98edab9a5a7ee8ef8da3cedaa6c3",
+   null
+  ],
+  [
+   "sr-linkedin3",
+   "744000166069249",
+   "83e7f6f109534fe7e5fca14378f445088ee9f8dcf7c459f2c68df46542eda8fc",
+   null
+  ],
+  [
+   "sr-wellmarkinc",
+   "744000159260670",
+   "bf4247cc654fc6b7e8b2107f9d55851ab8013bdf16fcb7a59bd94a7329adf17f",
+   null
+  ],
+  [
+   "sr-wellmarkinc",
+   "744000149684819",
+   "fba6f7ded9bb921b2574b6d15e51455bc0d70d87f29c2aa276e8632c9d068584",
    null
   ]
  ],
@@ -5706,6 +5808,48 @@
    "480d9d41-33d0-429a-8883-7f9ec305a30f",
    "baseline",
    "2026-12-27T01:56:00+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-abbvie",
+   "3743990017553036",
+   "baseline",
+   "2026-12-27T09:15:33+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-abbvie",
+   "3743990017525706",
+   "baseline",
+   "2026-12-27T09:15:33+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-abbvie",
+   "3743990017349656",
+   "baseline",
+   "2026-12-27T09:15:33+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-linkedin3",
+   "744000166069249",
+   "baseline",
+   "2026-12-27T09:14:17+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-wellmarkinc",
+   "744000159260670",
+   "baseline",
+   "2026-12-27T09:13:59+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-wellmarkinc",
+   "744000149684819",
+   "baseline",
+   "2026-12-27T09:13:59+00:00"
   ]
  ],
  "runs": [

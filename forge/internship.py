@@ -12,12 +12,13 @@ PERIOD=re.compile(r"("+DAY+r")\s*(?:[-–—]|through|to)\s*("+DAY+r")",re.I)
 PARTS=re.compile(r"([a-z]+)\.? (\d{1,2})(?:st|nd|rd|th)?(?:,? (20\d\d))?",re.I)
 ANCHOR=re.compile(
     r"\b(?:(?:(?:the|this|our) )?internship(?: program)? (?:will |is scheduled to )?"
-    r"(?:take(?:s)? place|run(?:s)?) from|(?:we offer )?(?P<count>[1-5]|two) internship start dates?:)\s+",re.I)
+    r"(?:take(?:s)? place|run(?:s)?) from|(?:we offer )?(?P<count>[1-5]|two) internship start dates?:|"
+    r"our internships are \d{1,2} weeks in length and offer (?P<sessions>two) summer 20\d\d session options:)\s+",re.I)
 SEP=re.compile(r"(?:,?\s+(?:(?:or|and)\s+)?|\s*[/;]\s*)",re.I)
 UNCERTAIN=re.compile(r"^(?:\s*(?:[,/]\s*)?(?:or\b|unless\b|except\b|depending\b|\?|"+MONTH+r" \d))",re.I)
 OLD=re.compile(r"\b(?:example|prior|previous|last (?:year|summer)|formerly|if|unless|not|tentative)\b",re.I)
-START=re.compile(r"(?:fellowships will begin|must be able to start internship on) ("+MONTH+r") "
-                 r"(?:(\d{1,2}), )?(20\d\d)\.?",re.I)
+START=re.compile(r"(?:fellowships will begin|must be able to start internship on|this internship will start in) "
+                 r"("+MONTH+r") (?:of )?(?:(\d{1,2}), )?(20\d\d)\.?",re.I)
 
 
 def parts(stamp):
@@ -82,7 +83,7 @@ def periods(text):
             position=sep.end()
         if not found and not review:
             continue
-        count=anchor["count"]
+        count=anchor["count"] or anchor["sessions"]
         if count and len(found)!=(2 if count.lower()=="two" else int(count)):
             review=True
         tail=text[position:position+110]

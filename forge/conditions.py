@@ -16,6 +16,7 @@ CUES=[
     ("hybrid",r"\b(?:this (?:is|will be) a hybrid (?:onsite )?(?:internship(?: position)?|role|position|job)"
               r"(?: that requires in-office collaboration [a-z\d]{1,6} days per week)?"
               r"|"+ROLE+r" (?:is|will be) hybrid|(?:in|join) our hybrid early career program"
+              r"|working a hybrid schedule from our headquarters in [A-Za-z]+(?: [A-Za-z]+){0,2}(?=\.)"
               r"|follow(?:ing)? the (?:team|internship)[’']s hybrid schedule)\b"),
     ("remote",r"\b(?:"+ROLE+r" (?:is|will be) (?:fully |100% )?remote"
               r"|this is a (?:fully |100% )?remote (?:role|position|job|internship))\b"),
@@ -76,6 +77,18 @@ US=r"(?:U\.?S\.?|United States)"
 CLEARANCE=r"active (?:Full Scope Poly level )?"+US+r" security clearance"
 ALTERNATIVE=r",? or eligibility and willingness to obtain (?:a "+US+r" security clearance|one)"
 REQUIREMENTS=[
+    ("education",r"must be enrolled in university the semester following your internship "
+                 r"and graduate within 1-year post internship(?= preferred qualifications:|\.|$)"),
+    ("education",r"current junior, senior, or master[’']s student pursuing a degree in computer science, "
+                 r"computer engineering, management information systems, data science, software engineering, "
+                 r"data engineering, or a related field(?=\.|$)"),
+    ("education",r"current junior or senior student purs(?:u)?ing a bachelor[’']s degree in computer science, "
+                 r"MIS, or related field(?= knowledge of|\.|$)"),
+    ("schedule",r"this internship will start in [A-Za-z]{3,9} of 20\d ?\d(?=, working a hybrid schedule)"),
+    ("education",r"currently pursuing a BS or MS in computer science, cyber security, information security, "
+                 r"or a related technical field(?= experience programming in|\.|$)"),
+    ("experience",r"experience programming in at least one language such as Python, Go, Bash, or Java "
+                  r"\(coursework, projects, or prior internships count\)"),
     ("schedule",r"ability to commit to a full-time \(40 hours/week\) schedule for the duration of "
                 r"the 10-week summer program\."),
     ("schedule",r"the duration of the internship is 12 weeks\."),
@@ -186,7 +199,8 @@ def conditions(text):
             if match.group().startswith("Must ") and re.search(r"\b(?:is|are) not required\s+$",before,re.I):
                 negative=None
             if (HEDGE.search(before) or VARIANT.search(after) or negative
-                    or re.match(r"\s*(?:(?:is|are) )?(?:not (?:required|needed)|optional|preferred)\b",after,re.I)):
+                    or re.match(r"\s*(?:(?:is|are) )?(?:not (?:required|needed)|optional|"
+                                r"preferred(?! qualifications:))\b",after,re.I)):
                 continue
             quote=match.group()
             if any(quote.casefold() in result["quote"].casefold() for result in results):
@@ -196,6 +210,8 @@ def conditions(text):
             month=internship.start_month(quote) if kind=="schedule" else None
             if month:
                 row["startMonth"]=month
+            elif kind=="schedule" and re.search(r"\b20\d \d\b",quote):
+                row["issue"]="review"
             results.append(row)
             if len(results)>=8:
                 return results

@@ -586,6 +586,7 @@
       if(j.levelEvidence?.field==="alternative")meta.append(el("span","status","可用项目证明经验"));
       if(j.levelEvidence?.field==="study")meta.append(el("span","status","在职进修"));
       if(j.roleOption)meta.append(el("span","status","开发任务待确认"));
+      if(j.locationEvidence?.source==="description")meta.append(el("span","visa restricted","办公城市待核"));
       if(Forge.contractReview(j))meta.append(el("span","visa restricted","合同类型待核"));
       if(j.visaQuote&&!j.missing&&!j.changed) meta.append(el("span","visa","注明可担保"));
       if(j.noSponsorQuote&&!j.missing) meta.append(el("span","visa restricted","不提供担保"));
@@ -1013,9 +1014,11 @@
     }
     if(j.locationEvidence){
       const proof=j.locationEvidence,block=el("details","officeProof");
-      block.append(el("summary","","办公城市来自招聘板的办公室信息"),
-        el("small","","主地点 · "+(proof.primary||"空白")+"　/　办公室 · "+proof.office),
-        el("small","",(proof.source==="title"?"职位标题":"发布地点")+" · "+proof.quote+"　/　最近见到 "+date(j.last)));
+      const conflict=proof.source==="description";
+      block.append(el("summary",conflict?"verifyFact":"",conflict?"招聘板与正文的办公城市不同 · 请核对":"办公城市来自招聘板的办公室信息"),
+        el("small","","主地点 · "+(proof.primary||"空白")+"　/　"+(conflict?"正文":"办公室")+" · "+proof.office),
+        el("small","",(conflict?"职位正文":proof.source==="title"?"职位标题":"发布地点")+" · "+proof.quote+"　/　最近见到 "+date(j.last)));
+      if(conflict)block.open=true;
       panel.append(block);
     }
     showDeadline(panel,j);
@@ -1105,7 +1108,9 @@
     for(const q of [j.visaQuote,j.noSponsorQuote,j.visaCaution,auth,...(j.visaConflict||[])])
       if(q) visa.append(el("blockquote","",q));
     showConditions(visa,rules);
-    visa.append(el("small","","OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
+    const programs=/\bF1-OPT, F1-CPT\b/i.test(j.noSponsorQuote||"");
+    visa.append(el("small","",programs?"招聘方在这条限制中列出了 F1-OPT 和 F1-CPT。请核对官网的最新说明。":
+      "OPT / STEM OPT 具体条件未核实。以公司原文及个人情况为准。"));
     panel.append(visa);
     if(row.status!=="applied") panel.append(recordForm);
   }

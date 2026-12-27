@@ -31,6 +31,9 @@ RULES=(
     (pattern(r"(?:application |product )?security engineer(?:ing)?|application security"),
      pattern(r"build and improve security tools and automation|"
              r"build and test tooling that uses (?:frontier )?AI models")),
+    (pattern(r"information security engineer(?:ing)?"),
+     pattern(r"write scripts and automations \(Python, Go, or similar\) "
+             r"that speed up triage, enrichment, or remediation")),
     (pattern(r"cybersecurity engineer(?:ing)?"),
      pattern(r"cybersecurity engineers are responsible for developing and using monitoring tools|"
              r"(?:building|developing) tools and automation to streamline, automate, and enhance workflows")),

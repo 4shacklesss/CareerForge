@@ -72,7 +72,7 @@ def evidence(job,post):
     clean=catalog.clean
     text=clean(post.get("content") or "")
     title=clean(post["title"])
-    actual,proof=worksites.resolve(post,job["title"],clean)
+    actual,proof=worksites.resolve(post,job["title"],clean,text)
     fields=post.get("boardFields") or {}
     sections=[(label,clean(body)) for label,body in post.get("sections") or [] if label]
     for key in ("quote","dateQuote","experienceQuote","visaQuote","noSponsorQuote","visaCaution",

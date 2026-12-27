@@ -105,6 +105,7 @@ const Shortlist=(()=>{
       const flags=[];
       if(restrictions.length)flags.push("先核对投递次数或渠道");
       if(F.contractReview(j))flags.push("标题写实习，合同字段为长期");
+      if(j.locationEvidence?.source==="description")flags.push("办公城市另有说法，正文写 "+j.locationEvidence.office);
       if(j.roleOption)flags.push("示例开发任务，实际分工待确认");
       if(schedule)flags.push("核对实际起止时间");
       if(j.degree?.status==="conflict")flags.push("学历条件有冲突");

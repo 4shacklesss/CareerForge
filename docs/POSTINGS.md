@@ -13,6 +13,16 @@
 | [Western Digital · 软件实习](https://jobs.smartrecruiters.com/WesternDigital/744000160975819) 和 [软件工程师](https://jobs.smartrecruiters.com/WesternDigital/744000160973301) | 两个不同的职位编号都写明会同时考虑当前和未来的需求，即时空缺没有保证。 | 两个入口分别保留。勾选显示受限岗位可核对人才储备原文和不同的薪资周期。 |
 | [Bosch Group · 基础模型实习](https://jobs.smartrecruiters.com/BoschGroup/744000154759734) | 资格段把带论文条件的硕士方向和博士方向并列。 | 在研究生方向查看完整引文。 |
 
+### 12 月 27 日补充核对
+
+| 公开职位 | 值得核实的条件 |
+| --- | --- |
+| [Wellmark · AI 平台](https://jobs.smartrecruiters.com/WellmarkInc/744000159260670) 和 [应用开发](https://jobs.smartrecruiters.com/WellmarkInc/744000149684819) | 前者明确涉及 API 和 AI 平台服务，后者提供全栈方向。两份岗位都在担保限制里列出 F1-OPT 与 F1-CPT。应用开发岗位的开始年份中间有空格，保留原文待核。 |
+| [AbbVie · 本科数据和软件实习](https://jobs.smartrecruiters.com/AbbVie/3743990017553036) | 明示毕业区间为 2027 年 12 月至 2028 年 6 月，还要求实习后返校。后端与全栈是可能的方向。 |
+| [AbbVie · 应用系统](https://jobs.smartrecruiters.com/AbbVie/3743990017349656) 和 [制造业务技术](https://jobs.smartrecruiters.com/AbbVie/3743990017525706) | 发布字段写初级。正文分别要求本科加 4 年或硕士加 2 年经验，两条都默认隐藏。 |
+| [LinkedIn · 安全工程实习](https://jobs.smartrecruiters.com/linkedin3/744000166069249) | 包含 Python 或 Go 自动化开发职责，课程与项目可作为编程经验。招聘板写 Sunnyvale，正文写 Mountain View，保留两处地点待查。 |
+
+LinkedIn 在此处代表雇主自己的招聘板。数据从 SmartRecruiters 读取。没有访问 LinkedIn 平台的求职搜索、私信或用户账户。
 ## 接入与完整性
 
 - 依据 [Posting API 官方接口](https://developers.smartrecruiters.com/docs/endpoints) 读取公司公开列表与职位详情。公司标识只用来重建指定域名的请求。详情链接用经核实的编号重建。忽略列表中任意指向站外的链接、联系人及申请参数。

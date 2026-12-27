@@ -78,7 +78,8 @@ const JobComparison=(()=>{
       ["申请截止",brief(text([dateLabel,dates?.zone]),quotes(job.deadline?.evidence),
         dates?.soon||dates?.status==="elapsed"||dates?.status==="review")],
       ["招聘板日期",brief(published?.text,published?[text([job.source,published.field,published.day])]:[],published&&!published.known)],
-      ["工作地点",brief(job.location,[job.locationEvidence?.quote,job.locationEvidence?.office])],
+      ["工作地点",brief(job.location,[job.locationEvidence?.quote,job.locationEvidence?.office],
+        job.locationEvidence?.source==="description")],
       ["办公方式",brief(offices[office?.mode],office?.evidence.map(e=>
         text([{field:"招聘板",location:"地点",description:"正文",tag:"招聘标签"}[e.source],e.quote])),office?.mode==="conflict")],
       ["薪资",brief(amount,salaries,money.review)],

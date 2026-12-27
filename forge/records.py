@@ -19,7 +19,7 @@ JOB={
     "window":{"recent","year","spring","summer","summerTerm","fallTerm","fall","dec","student","winter","june","july","unknown"},
     "reviewed":"day?","published":"day","changed":bool,"indexed":bool,"higher":bool,
     "dateConflict":bool,"visaConflict":[str],"fieldsChecked":bool,
-    "locationEvidence":{"primary":str,"office":str,"quote":str,"source":{"title","metadata"}},
+    "locationEvidence":{"primary":str,"office":str,"quote":str,"source":{"title","metadata","description"}},
     "levelEvidence":{"source":{"metadata","description"},
                      "field":{levels.FIELD,levels.SR_CONTRACT,levels.SR_LEVEL,*levels.DESCRIPTION,*experience.FIELDS},"quote":str},
     "technical":[{"kind":set(technical.KINDS),"quote":str,"heading":str,"headingSource":{"list"},"skills":[str]}],
@@ -133,6 +133,11 @@ def posting(job,board,pid,*,text=local_text):
             type(job["id"]) is type(pid) and job["title"].strip(),"posting")
     for key in job.keys() & OBJECT_FIELDS.keys():
         require(set(OBJECT_FIELDS[key])<=job[key].keys(),"incomplete evidence")
+    if job.get("locationEvidence",{}).get("source")=="description":
+        office=job["locationEvidence"]
+        require(board.startswith(("sr-","xsr-")) and not job.get("changed") and
+                office["primary"]==job["location"] and office["office"].strip() and
+                office["office"] in office["quote"] and len(office["quote"])<=180,"description location")
     if "roleOption" in job:
         require(not job.get("changed") and 0<len(job["roleOption"].strip())<=140 and
                 job.get("roleQuote","").strip(),"incomplete optional role evidence")
