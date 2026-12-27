@@ -5,7 +5,7 @@
   const automated=new Set((discovery.tracked||[]).filter(k=>!Object.hasOwn(custom,k)));
   const storageKey="careerforge:v1";
   const letters={verkada:"V",doordashusa:"DD",gofundme:"G",c3ascend:"C3",authenticinsurance:"A",ziprecruiter:"Z",scaleai:"S"};
-  const kinds={"":"全部",intern:"实习",grad:"校招 / 初级"};
+  const kinds={"":"全部",...Forge.kinds};
   const f={tab:"new",kind:"",area:"",search:"",order:"fit",sponsor:false,more:false};
   const extraFilters=["workMode","payMode","conditionMode","closingMode","publishedMode"];
   const officeNames={remote:"远程",hybrid:"混合办公",onsite:"现场办公",attendance:"有出勤要求",conflict:"办公方式有冲突"};
@@ -277,10 +277,14 @@
       card.append(el("span","",label),el("strong","",n));
       quick.append(card);
     }
-    for(const key of ["new","updated","returned","baseline"]){
-      metric(labels[key],groups[key].size,()=>selectSegment(key,groups));
-    }
     const catalog=Forge.filter(jobs,state,{tab:"new",search:"",order:"fit"});
+    const shortcuts={new:"新增待看",updated:"更新待看",returned:"重新出现",baseline:"新来源待看"};
+    for(const key of ["new","updated","returned","baseline"]){
+      const keys=groups[key];
+      metric(shortcuts[key],catalog.filter(j=>keys.has(j.key)).length,()=>{
+        clearFilters();f.intake={keys,name:daily.day+" · "+shortcuts[key]};selected="";draw();
+      });
+    }
     metric("注明可担保",catalog.filter(j=>j.visaQuote&&!j.changed&&!j.missing).length,()=>{
       clearFilters();f.sponsor=$("sponsor").checked=true;selected="";draw();
     });
@@ -299,8 +303,7 @@
     renderFocus(groups);
     $("reportDetails").hidden=!expandedReport;
     $("reportToggle").setAttribute("aria-expanded",String(expandedReport));
-    $("reportToggle").textContent=expandedReport?"收起变化":groups.new.size?
-      "新增 "+groups.new.size+" · 查看变化":"全部变化";
+    $("reportToggle").textContent=expandedReport?"收起变化":"全部变化";
     $("syncinfo").textContent=status+" · 成功 "+daily.success+"/"+daily.expected+
       " 个招聘板 · 检查 "+daily.seen.toLocaleString("en-US")+" 条"+(daily.failed?" · "+daily.failed+" 个失败":"");
     refreshClock();
@@ -327,7 +330,8 @@
     clearFilters();
     selected=target.key;
     f.tab=Forge.info(state,target.key).status;
-    if(target.limit||target.higher||target.missing) f.more=$("more").checked=true;
+    if(Forge.experienceOpen(target)&&f.tab==="new") f.kind="experience";
+    else if(target.limit||target.higher||target.missing) f.more=$("more").checked=true;
     draw();
     $("list").querySelector?.('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
   }
@@ -438,7 +442,8 @@
     $("nav").replaceChildren();
     $("heading").textContent={new:"岗位发现",saved:"待投清单",applied:"投递记录",later:"暂缓考虑"}[f.tab];
     for(const [key,label] of Object.entries(Forge.tabs)){
-      const count=jobs.filter(j=>Forge.info(state,j.key).status===key && (key!=="new"||f.more||!(j.limit||j.higher||j.missing))).length;
+      const count=jobs.filter(j=>Forge.info(state,j.key).status===key &&
+        (key!=="new"||Forge.inDiscovery(j,{more:f.more}))).length;
       const b=btn(label,"",()=>setTab(key));
       b.append(el("span","count",count));
       b.setAttribute("aria-pressed",String(f.tab===key)); $("nav").append(b);
@@ -446,6 +451,10 @@
     $("kinds").replaceChildren();
     for(const [key,label] of Object.entries(kinds)){
       const b=btn(label,"",()=>{ f.kind=key; selected=""; draw(); });
+      if(key==="experience"){
+        b.dataset.kind=key;
+        b.title="单独查看经验要求从一年起算的岗位。默认发现未计入这些岗位。";
+      }
       b.setAttribute("aria-pressed",String(f.kind===key)); $("kinds").append(b);
     }
   }
@@ -468,6 +477,13 @@
     $("extras").hidden=f.tab!=="new"||!!segment;
     const now=Date.now();
     const filtered=Forge.filter(jobs,state,f,compare,now);
+    const exp=$("experienceNote");
+    exp.hidden=f.kind!=="experience";
+    if(!exp.hidden){
+      const credit=filtered.filter(j=>Forge.experienceOpen(j)&&j.levelEvidence.field==="internCredit").length;
+      exp.textContent="经验拓展 · 默认发现数不含这组岗位。当前结果中 "+credit+
+        " 条明确允许计入实习。其他岗位请核对全职、行业或毕业后的年限要求。";
+    }
     jobComparison.reset(filtered,!!retained);
     const chosen=retained||filtered.find(j=>j.key===selected)||filtered[0];
     selected=chosen?.key||"";
@@ -478,6 +494,7 @@
       filtered.filter(j=>Forge.deadline(j,now)?.soon).length+" 个七天内截止":f.order==="company"?
       new Set(filtered.map(j=>j.company.toLowerCase().trim())).size+" 家公司":f.order==="evidence"?
       basis.active?filtered.filter(j=>compare(j).entries.length).length+" 个有经历依据":"请先填写技能或经历":
+      f.kind==="experience"?new Set(filtered.map(j=>j.company.trim().toLowerCase())).size+" 家公司":
       count+" 个已核对原文");
     $("list").replaceChildren();
     cardEvidence.clear();
@@ -899,7 +916,7 @@
     panel.append(stamps);
     if(j.levelEvidence?.source==="metadata"){
       const proof=j.levelEvidence;
-      panel.append(el("p","place",(j.kind==="intern"?"实习":"校招 / 初级")+"　·　"+
+      panel.append(el("p","place",kinds[j.kind]+"　·　"+
         proof.field+" · "+proof.quote+"　/　"+j.source+" · "+date(j.last)));
     }
     if(j.locationEvidence){
@@ -1133,6 +1150,11 @@
       intake("baseline","首次接入","新招聘板第一次接入时已有的职位。和新增发现分开统计。");
       if(tally.after.keys.size)intake("after","日报后补收","上面两组中，在本批结束后才收录的部分，不要重复相加。");
     }
+    const extra=jobs.filter(j=>Forge.experienceOpen(j)&&Forge.info(state,j.key).status==="new");
+    if(extra.length)actionRow("经验拓展 · 1 年起","这组在默认发现之外。其中 "+
+      extra.filter(j=>j.levelEvidence.field==="internCredit").length+" 条明确允许将实习计入年限。",extra.length,()=>{
+      f.kind="experience";
+    });
     box.append(title("招聘方是否提供签证担保？"));
     actionRow("注明可担保","招聘原文明确写了可提供担保，个人资格还需确认。只在申请表询问是否需要担保的岗位不会计入。",tally.sponsor,()=>{
       f.sponsor=$("sponsor").checked=true;

@@ -2,6 +2,18 @@
 const Forge = (() => {
   const matcher=typeof module!=="undefined"?require("./match.js"):Matching;
   const tabs = {new: "发现", saved: "待投", applied: "已投", later: "暂缓"};
+  const kinds={intern:"实习",grad:"校招 / 初级",experience:"1 年起"};
+  const experienceLabels={internCredit:"明确允许计入实习",workYear:"要求职业、行业或毕业后经验",
+    yearUnclear:"未确认实习能否计入"};
+  function experienceOpen(j){
+    return j.kind==="experience"&&!j.higher&&!j.ruleLimit&&!j.missing&&!j.withdrawn&&!j.paused&&!j.changed&&
+      j.levelEvidence?.source==="description"&&Object.hasOwn(experienceLabels,j.levelEvidence.field);
+  }
+  function inDiscovery(j,filters){
+    if(filters.more)return true;
+    if(j.kind==="experience")return filters.kind==="experience"&&experienceOpen(j);
+    return !(j.limit||j.higher||j.missing);
+  }
   const periods = ["year","spring","summer","fall","dec"];
   const windows = {spring:["spring"],summer:["spring","summer"],summerTerm:["summer"],
                    fall:["fall","dec"],fallTerm:["fall"],dec:["dec"]};
@@ -81,17 +93,18 @@ const Forge = (() => {
   function levelLabel(proof){
     if(!proof)return "";
     if(proof.source!=="description")return proof.field;
+    if(Object.hasOwn(experienceLabels,proof.field))return experienceLabels[proof.field];
     if(proof.field==="experience"&&/^preferred /i.test(proof.quote))return "经验偏好，非硬性门槛";
     return {experience:"经验范围",career:"初级岗位线索",graduation:"毕业时间范围",
       alternative:"允许用学业或项目证明同等经验",study:"面向近期毕业生，需要同时进修",
       temporary:"面向已毕业者的短期岗位，通常约 12 周"}[proof.field]||"岗位正文";
   }
-  function roundRobin(rows,grad){
+  function roundRobin(rows,rank){
     // Work from the already ordered list. Every company gets a first appearance
     // before its second, while known conflicts and old records stay at the end.
     const seen=new Map(),rounds=[],rest=[];
     for(const job of rows){
-      if(fit(job,grad)[0]>=4){rest.push(job);continue;}
+      if(rank(job)>=4){rest.push(job);continue;}
       const name=(job.company||job.board).trim().toLowerCase();
       const count=seen.get(name)||0;
       (rounds[count]??=[]).push(job);
@@ -232,7 +245,8 @@ const Forge = (() => {
     if(f.conditionMode==="education"&&j.degree)return true;
     if(f.conditionMode==="scheduleReview")return !!scheduleStatus(j,now);
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
-    if(f.conditionMode==="experience"&&["experience","alternative"].includes(j.levelEvidence?.field))return true;
+    if(f.conditionMode==="experience"&&(experienceOpen(j)||
+       ["experience","alternative"].includes(j.levelEvidence?.field)))return true;
     if(f.conditionMode==="submission")return !!j.submission?.length;
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
@@ -276,7 +290,7 @@ const Forge = (() => {
       if (f.platform==="directory"&&!j.discovered) return false;
       if (f.platform&&f.platform!=="directory"&&j.source!==f.platform) return false;
       if (f.keys ? !f.keys.has(j.key) : info(state,j.key).status !== f.tab) return false;
-      if (!f.keys && f.tab==="new" && !f.more && (j.limit || j.higher || j.missing)) return false;
+      if (!f.keys && f.tab==="new" && !inDiscovery(j,f)) return false;
       if (f.kind && j.kind!==f.kind) return false;
       if (f.area && !selectedArea(j,f.area)) return false;
       if (f.sponsor && (!j.visaQuote || j.changed || j.missing)) return false;
@@ -291,8 +305,10 @@ const Forge = (() => {
       const info=publication(j,now);
       return [j,info?.known?info.day:""];
     })):null;
+    // Sort within the opt-in pool without lifting its limit in the main feed.
+    const rank=j=>f.kind==="experience"&&experienceOpen(j)?graduation(j,state.grad)[0]:fit(j,state.grad)[0];
     matches.sort((a,b) => {
-      const left=fit(a,state.grad)[0],right=fit(b,state.grad)[0],diff=left-right;
+      const left=rank(a),right=rank(b),diff=left-right;
       const recent=discovered(b)-discovered(a);
       if (f.order==="time") return recent || diff;
       if(published){
@@ -308,9 +324,13 @@ const Forge = (() => {
         if(left>=4||right>=4)return diff||recent;
         return match(a).rank-match(b).rank || diff || recent;
       }
+      if(f.kind==="experience"&&left<4&&right<4&&experienceOpen(a)&&experienceOpen(b)){
+        const priority={internCredit:0,yearUnclear:1,workYear:2};
+        return (priority[a.levelEvidence.field]-priority[b.levelEvidence.field])||diff||recent;
+      }
       return diff || recent;
     });
-    return f.order==="company"?roundRobin(matches,state.grad):matches;
+    return f.order==="company"?roundRobin(matches,rank):matches;
   }
   function update(s,key,patch,today) {
     const row = {...info(s,key),...patch};
@@ -359,7 +379,7 @@ const Forge = (() => {
     let handled=0,hidden=0;
     for(const job of jobs){
       if(info(state,job.key).status!=="new"){handled++;continue;}
-      if(job.limit||job.higher||job.missing){hidden++;continue;}
+      if(!inDiscovery(job,{})){hidden++;continue;}
       visible.push(job);
       companies.add(job.company.trim().toLowerCase());
     }
@@ -381,7 +401,7 @@ const Forge = (() => {
     const groups=changes(report,jobs),options=[];
     for(const job of jobs){
       const status=info(state,job.key).status;
-      if(!["new","saved"].includes(status)||job.paused||syncs[job.board]?.error||report?.drops?.[job.board])continue;
+      if(!["new","saved"].includes(status)||job.kind==="experience"||job.paused||syncs[job.board]?.error||report?.drops?.[job.board])continue;
       const [rank,reason]=fit(job,state.grad);
       if(rank>=4||job.degree?.status==="conflict"||scheduleStatus(job,now)==="past")continue;
       const due=deadline(job,now);
@@ -411,6 +431,6 @@ const Forge = (() => {
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
           read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo,
-          jobHash,linkedJob,clockWindow,levelLabel,breakdown};
+          jobHash,linkedJob,clockWindow,levelLabel,breakdown,kinds,experienceOpen,inDiscovery};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

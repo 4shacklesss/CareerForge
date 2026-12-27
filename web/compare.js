@@ -53,7 +53,8 @@ const JobComparison=(()=>{
     const evidence=match(job);
     const resumeTerms=unique((evidence.versions||[]).flatMap(v=>(v.found||[]).map(n=>n.skill)));
     const skills=unique(groups.filter(g=>g.kind!=="mention").flatMap(g=>g.skills));
-    const experience=unique([job.experienceQuote,["experience","alternative"].includes(job.levelEvidence?.field)?job.levelEvidence.quote:"",
+    const experience=unique([job.experienceQuote,model.experienceOpen(job)||
+      ["experience","alternative"].includes(job.levelEvidence?.field)?job.levelEvidence.quote:"",
       ...quotes(conditions("experience"))]);
     const permit=unique([job.authQuote,...quotes(limitations)]);
     const directions=model.jobAreas(job);
@@ -64,7 +65,7 @@ const JobComparison=(()=>{
     const record=model.info(state,job.key);
     const rows=[
       ["我的进度",brief(model.tabs[record.status])],
-      ["岗位类型",brief(job.kind==="intern"?"实习":"校招 / 初级",
+      ["岗位类型",brief(model.kinds[job.kind],
         job.levelEvidence?[text([model.levelLabel(job.levelEvidence),job.levelEvidence.quote])]:[])],
       ["岗位方向",brief(text([directions.map(d=>model.areaNames[d.area]+" · "+model.areaKinds[d.kind]).join("\n"),
         job.roleOption?"开发任务待确认":""]),
@@ -239,7 +240,7 @@ const JobComparison=(()=>{
         const reason=job.paused?"来源已暂停":job.indexed?"仅有索引":why;
         const status=model.info(state,job.key).status;
         main.append(el("strong","",job.company+" · "+job.title),
-          el("small","",text([job.location,job.kind==="intern"?"实习":"校招 / 初级",status!=="new"?model.tabs[status]:"",
+          el("small","",text([job.location,model.kinds[job.kind],status!=="new"?model.tabs[status]:"",
             "#"+job.id])),el("span",rank>=4||job.paused||job.indexed?"candidateAlert":"candidateHint",reason));
         item.append(main,el("span","candidateAdd","＋ 加入"));
         list.append(item);

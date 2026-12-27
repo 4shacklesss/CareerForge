@@ -1,7 +1,7 @@
 """Separate the contract type from the job title and graduation eligibility."""
 import re
 
-from . import eligibility
+from . import eligibility, experience
 
 
 INTERN=re.compile(r"\bintern(?:ship)?s?\b",re.I)
@@ -131,4 +131,8 @@ def resolve(title,post,text=""):
     proof=description(text) if not RESEARCH.search(title) else None
     if proof and proof["field"]=="temporary" and not re.search(r"\bassociate\b",title,re.I):
         return None,None
+    if not proof and not RESEARCH.search(title):
+        extra=experience.find(title,text)
+        if extra:
+            return "experience",extra
     return ("grad" if proof else None),proof

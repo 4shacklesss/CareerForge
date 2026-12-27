@@ -10,6 +10,27 @@ const {jobs}=require("../data/public.json");
 const byId=id=>jobs.find(j=>j.id===id);
 const blank=Forge.blank();
 const today="2026-12-23";
+test("one-year openings stay opt-in, credit sorts first and saved openings remain accessible",()=>{
+  const example=(id,field,patch={})=>({...jobs[0],key:"example:"+id,id,board:"example",title:"Software Engineer",
+    first:"2026-12-01",limit:"经验 1 年起",higher:false,changed:false,missing:null,window:"unknown",
+    kind:"experience",levelEvidence:{source:"description",field,quote:"1 year"},...patch});
+  const rows=[example(1,"workYear"),example(2,"yearUnclear"),example(3,"internCredit"),
+    example(4,"internCredit",{missing:"2026-12-24"}),example(5,"yearUnclear",{paused:true}),
+    example(6,"yearUnclear",{changed:true}),example(7,"yearUnclear",{higher:true})];
+  const options={tab:"new",search:"",order:"fit"};
+  const pick=(extra,state=blank)=>Forge.filter(rows,state,{...options,...extra}).map(row=>row.id);
+  assert.deepEqual(pick({}),[]);
+  assert.deepEqual(pick({kind:"grad"}),[]);
+  assert.deepEqual(pick({kind:"experience"}),[3,2,1]);
+  assert.deepEqual(pick({kind:"experience",conditionMode:"experience"}),[3,2,1]);
+  assert.equal(pick({more:true}).length,rows.length);
+  assert.equal(Forge.breakdown(rows,blank,null).visible,0);
+  assert.match(Forge.levelLabel(rows[2].levelEvidence),/允许计入实习/);
+  const saved=Forge.update(blank,"example:3",{status:"saved"},today);
+  assert.deepEqual(pick({kind:"experience"},saved),[2,1]);
+  assert.deepEqual(pick({tab:"saved"},saved),[3]);
+  assert.equal(Forge.focus(rows,saved,null).length,0);
+});
 test("clock redraws only on a civil day or exact upcoming and expiry boundaries",()=>{
   const due=new Date(2027,0,21,13,11,35).getTime();
   const week=7*86400000;

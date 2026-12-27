@@ -317,6 +317,52 @@ async function verifyPostingDays(browser){
     console.log(JSON.stringify({publicationDates:known.length,pendingPublication:active.length-known.length}));
   }finally{await context.close();}
 }
+async function verifyExperience(browser){
+  const context=await browser.newContext({viewport:{width:1280,height:900}});
+  try{
+    const page=await context.newPage(),errors=[];
+    page.setDefaultTimeout(5000);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+    await page.goto(url);
+    const q=sel=>page.locator(sel),cards=q("#list .card"),initial=await cards.count();
+    const data=JSON.parse(await q("#feed").textContent());
+    const extra=data.jobs.filter(j=>j.kind==="experience"&&!j.paused&&!j.missing&&!j.changed&&!j.higher);
+    if(!extra.length)return;
+    const keys=new Set(extra.map(j=>j.key));
+    const displayed=()=>cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.job));
+    assert.ok((await displayed()).every(key=>!keys.has(key)));
+    for(const item of await q("#quickChanges button").all()){
+      const name=await item.innerText();
+      if(!name.includes("待看"))continue;
+      const count=Number(await item.locator("strong").innerText());
+      await item.click();
+      assert.equal(await cards.count(),count);
+      assert.ok((await displayed()).every(key=>!keys.has(key)));
+      await q("#activeFilters .clearOne").first().click();
+      assert.equal(await cards.count(),initial);
+    }
+    const tab=q("#kinds [data-kind=experience]");
+    await tab.click();
+    assert.deepEqual(new Set(await displayed()),keys);
+    const first=(await displayed())[0];
+    const credit=extra.filter(j=>j.levelEvidence.field==="internCredit");
+    if(credit.length)assert.ok(credit.some(j=>j.key===first));
+    for(const width of [1280,851,740,390,320]){
+      await page.setViewportSize({width,height:800});
+      assert.ok(await q("#kinds").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    }
+    const last=extra.at(-1);
+    await page.goto(url+"#job="+encodeURIComponent(last.key));
+    await page.waitForFunction(link=>document.querySelector("#detail a.primary")?.href===link,last.url);
+    assert.equal(await tab.getAttribute("aria-pressed"),"true");
+    assert.ok((await q("#detail").textContent()).includes(last.levelEvidence.quote));
+    await q("#kinds button").first().click();
+    assert.equal(await cards.count(),initial);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({experience:extra.length,internshipCredit:credit.length}));
+  }finally{await context.close();}
+}
 async function verifyJobAreas(browser){
   const context=await browser.newContext({viewport:{width:1440,height:960}});
   const errors=[],outbound=[];
@@ -1087,6 +1133,7 @@ async function run(){
     await verifyPostingDays(browser);
     await verifyLocalLinks(browser);
     await verifyJobAreas(browser);
+    await verifyExperience(browser);
     await verifyJobComparison(browser);
     await verifyBoardFields(browser);
     await verifyEducation(browser);

@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               duties, lab, levels, records, technical, tracks, watchlist, worksites)
+               duties, experience, lab, levels, records, technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,6 +161,11 @@ def extract(board, p, text):
     if facts.get("dateConflict"):
         job["quote"]=""
         job["check"]="原文包含多种毕业时间要求，暂不判断，请核对适用条件。"
+    if kind=="experience":
+        if higher or facts.get("dateConflict") or facts.get("ruleLimit") or restriction(title,location,degree):
+            return None
+        job["reason"]="招聘方写明了从一年起算的经验条件。请核对年限、经验类型和实习能否计入。"
+        job["check"]="此岗位单列在经验拓展中，仍需核对学历、可入职时间和工作许可。"
     technical.enrich(job,p,text)
     tracks.enrich(job,p,text)
     conditions.enrich(job,text)
@@ -174,7 +179,7 @@ def is_target(board, post):
     if not (ROLE.search(post["title"]) or duties.TITLE.search(post["title"])):
         return False
     job=extract(board,post,clean(post.get("content") or ""))
-    return bool(job and not (job["higher"] or job.get("ruleLimit") or
+    return bool(job and job["kind"]!="experience" and not (job["higher"] or job.get("ruleLimit") or
                              restriction(job["title"],job["location"],job.get("degree"))))
 
 
@@ -375,6 +380,9 @@ def snapshot(db, directory_enabled=True):
         if degree and degree["status"] in ("advanced","conflict"):
             record["higher"]=degree["status"]=="advanced"
         record["limit"]=restriction(record["title"],record["location"],degree) or record.get("ruleLimit","")
+        if record["kind"]=="experience" and not record["limit"]:
+            field=record.get("levelEvidence",{}).get("field")
+            record["limit"]=experience.LIMITS.get(field,"经验条件待重新核对")
         if b in automatic:
             record["discovered"]=True
         if custom.get(b) is False or (b in automatic and not directory_enabled):

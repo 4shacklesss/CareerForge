@@ -714,3 +714,10 @@ td.cmpWarn{background:#fff9ee;color:#784309}
   .compareTop h2{font-size:18px}
   #compareHint{font-size:12px}
 }
+#experienceNote{font-size:13px;line-height:1.6;color:var(--muted);margin:14px 0 0}
+#kinds button[data-kind=experience]{color:#366553}
+@media(max-width:570px){
+  #kinds button{font-size:12px;min-width:0;padding-inline:4px;white-space:nowrap}
+  #kinds button:nth-child(3){flex:1.55}
+  #kinds button[data-kind=experience]{flex:1.3}
+}

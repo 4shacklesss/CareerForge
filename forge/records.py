@@ -7,20 +7,20 @@ from datetime import date, datetime
 import json
 import re
 
-from . import board_fields, levels, submission, technical, tracks
+from . import board_fields, experience, levels, submission, technical, tracks
 
 MAX_PAYLOAD=131072
 MODE={"attendance","hybrid","onsite","remote","conflict"}
 JOB={
     **dict.fromkeys(("board title location reason check quote dateQuote experienceQuote roleQuote roleOption "
                      "visaQuote noSponsorQuote visaCaution authQuote ruleLimit sourceTitle sourceLocation").split(),str),
-    "id":"id","kind":{"intern","grad"},"areas":[set(tracks.AREAS)],"skills":[str],
+    "id":"id","kind":{"intern","grad","experience"},"areas":[set(tracks.AREAS)],"skills":[str],
     "areaEvidence":[{"area":set(tracks.AREAS),"kind":set(tracks.KINDS),"quote":str,"lead":str}],
     "window":{"recent","year","spring","summer","summerTerm","fallTerm","fall","dec","student","winter","june","july","unknown"},
     "reviewed":"day?","published":"day","changed":bool,"indexed":bool,"higher":bool,
     "dateConflict":bool,"visaConflict":[str],"fieldsChecked":bool,
     "locationEvidence":{"primary":str,"office":str,"quote":str,"source":{"title","metadata"}},
-    "levelEvidence":{"source":{"metadata","description"},"field":{levels.FIELD,*levels.DESCRIPTION},"quote":str},
+    "levelEvidence":{"source":{"metadata","description"},"field":{levels.FIELD,*levels.DESCRIPTION,*experience.FIELDS},"quote":str},
     "technical":[{"kind":set(technical.KINDS),"quote":str,"heading":str,"headingSource":{"list"},"skills":[str]}],
     "boardPay":[{"source":{"salaryRange","compensationTiers","summaryComponents"},"tier":str,
                  "low":str,"high":str,"interval":str,"currency":{"USD"},"unit":{"hour","month","year"}}],
@@ -135,12 +135,17 @@ def posting(job,board,pid,*,text=local_text):
     if "roleOption" in job:
         require(not job.get("changed") and 0<len(job["roleOption"].strip())<=140 and
                 job.get("roleQuote","").strip(),"incomplete optional role evidence")
+    if job["kind"]=="experience" and not job.get("changed"):
+        require("levelEvidence" in job and not job.get("higher") and not job.get("ruleLimit"),"experience opening")
     if "levelEvidence" in job:
         proof=job["levelEvidence"]
         require(not job.get("changed") and len(proof["quote"])<=220,"stale or excessive level proof")
         if proof["source"]=="metadata":
             require(type(pid) is int and not board.startswith(("lv-","xlv-","ash-","xash-")) and
                     proof["field"]==levels.FIELD and levels.TYPES.get(proof["quote"])==job["kind"],"employment type")
+        elif job["kind"]=="experience":
+            require(proof["field"] in experience.FIELDS and
+                    experience.classify(proof["quote"])==proof["field"],"experience passage")
         else:
             rule=levels.DESCRIPTION.get(proof["field"])
             require(job["kind"]=="grad" and rule and rule.fullmatch(proof["quote"]),"entry passage")
