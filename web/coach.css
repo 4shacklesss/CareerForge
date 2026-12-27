@@ -59,6 +59,12 @@ blockquote{margin-block:10px 5px;background:var(--soft);border-left:3px solid #7
 .line:hover{background:#234a40}
 .line.active,.line.active span{background:var(--lime);color:var(--ink)}
 .preview .fine{color:#b2c8bf;padding:12px 18px;margin:0;border-top:1px solid #34534a}
+.preview.paired #preview{max-height:410px}
+#second{border-top:1px solid #456459}
+#secondPreview{max-height:310px}
+#linkHint{display:block;margin-top:5px}
+#options{margin-top:7px}
+#inspectOther{margin-top:4px}
 .chat{overflow:hidden}
 .chat>.row{padding:18px 23px;border-bottom:1px solid var(--border)}
 #dialogue{max-height:49vh;min-height:200px;overflow:auto;padding:21px 23px;scrollbar-gutter:stable}

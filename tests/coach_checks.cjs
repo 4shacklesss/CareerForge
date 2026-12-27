@@ -10,6 +10,29 @@ const example=()=>c.begin(part,"a".repeat(64),3,null,1234);
 const job={key:"demo:1",area:"backend",date:"2026-12-27",quote:"Build database clients."};
 const demo=c.excerpt({path:"forge/smart.py",text:fs.readFileSync(path.join(__dirname,"../forge/smart.py"),"utf8")},127,32);
 
+test("pairing uses local call sites and definitions with separate certified excerpt fingerprints",async()=>{
+  const files=[src,{path:"demo/service.py",text:"def start(items):\n    return find(items)\n"},
+    {path:"demo/notes.py",text:"# find(items)\n"}];
+  const index=c.indexFiles(files);
+  const linked=c.links(index,part);
+  assert.deepEqual(linked.map(p=>p.id),["demo/service.py:2"]);
+  const b=linked[0].part;
+  assert.deepEqual(c.links(index,b).map(p=>p.id),["demo/api.py:1"]);
+  const s=example();s.claim="I wrote the selector.";s.angle="failure";
+  s.related={path:b.path,start:b.start,end:b.end,digest:await c.fingerprint(b)};
+  c.record(s,"open","How does this call handle empty data?",-2);
+  const req=c.request(s,{...part,related:b},job,"open");
+  assert.equal(req.related.snippet,b.snippet);
+  assert.equal(req.angle,"failure");
+  assert.equal(req.claim,s.claim);
+  const serialize=()=>JSON.stringify({version:1,current:s.at,sessions:[s]});
+  assert.ok(!serialize().includes("return find"));
+  assert.deepEqual(c.restore(serialize()).sessions[0],s);
+  s.turns[0].line=-999;assert.throws(()=>c.restore(serialize()));
+  s.turns[0].line=-2;s.related=null;
+  assert.throws(()=>c.restore(serialize()));
+});
+
 test("project picker filters sensitive paths before reading, ignores suspected secrets and never runs files",async()=>{
   const good=["main.py","project/src/item.go","client/index.tsx","java/Example.java","app/内容.cpp"];
   const bad=[".env","settings.py","private/ok.go","dist/app.js","item.bundle.js","src/.git/hook.py",
@@ -80,6 +103,7 @@ test("the built-in check separates missing data from duplicates, then changes do
   const one=c.control(s,demo,"transfer");
   assert.match(one.text,/inventory feed/);
   c.record(s,one.kind,one.text,one.line);
+  assert.equal(c.questionInfo(s,2),"迁移 · 首答 · 未用帮助");
   assert.notEqual(c.control(s,demo,"transfer").text,one.text);
   assert.equal(c.control(s,demo,"diagnose"),null);
   c.record(s,"read","查看旧答");

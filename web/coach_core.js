@@ -8,6 +8,7 @@ const CoachCore=(()=>{
     student:"我的回答",lab:"本机实验",read:"查看旧答",check:"依据核对 · 项目对照",scenario:"换个场景 · 项目对照题"};
   const transfer=t=>t.kind==="transfer"||t.kind==="scenario";
   const jobs={backend:"后端",full:"全栈",ai:"AI 应用",data:"数据工程"};
+  const angles={flow:"代码怎样工作",choice:"设计取舍",failure:"异常与恢复",test:"如何验证效果"};
   const caps={draft:1600,thought:800,did:800,cause:800,fix:1200,proof:800};
   const sources=/\.(?:py|js|jsx|ts|tsx|mjs|cjs|java|go|rs|rb|cs|kt|swift|c|h|cc|cpp|hpp|php|sql)$/i;
   const skip=/^(?:node_modules|venv|__pycache__|vendor|third_party|target|dist|build|out|coverage|private|generated|cache|secrets?)$/i;
@@ -48,17 +49,77 @@ const CoachCore=(()=>{
     }
     return marks;
   }
-  function excerpt(file,start,count=32){
+  function excerpt(file,start,count=32,max=3600){
     if(!Number.isInteger(start)||start<1||start>500000||!Number.isInteger(count)||count<1||count>48)return null;
     const all=file.text.replace(/\r\n?/g,"\n").split("\n");
     const lines=[];
     let size=0;
     for(const s of all.slice(start-1,start-1+count)){
-      if(s.length>350||size+s.length+1>3600)break;
+      if(s.length>350||size+s.length+1>max)break;
       lines.push(s);size+=s.length+1;
     }
     if(!lines.join("").trim())return null;
     return {path:file.path,start,end:start+lines.length-1,snippet:lines.join("\n")};
+  }
+  // Search for call-shaped references, not runtime edges. A common name
+  // can have several definitions. The learner previews and chooses the match.
+  function indexFiles(files){
+    const definitions=new Map(),uses=new Map();
+    function add(table,key,entry){
+      if(!table.has(key))table.set(key,[]);
+      const group=table.get(key);
+      if(group.length<80)group.push(entry);
+    }
+    const scans=files.map(file=>{
+      const lines=file.text.split(/\r\n?|\n/),marks=symbols(lines);
+      for(const item of marks)add(definitions,item.name,{file,line:item.line,name:item.name});
+      return {file,lines,marks};
+    });
+    for(const {file,lines,marks} of scans){
+      const start=new Map(marks.map(m=>[m.line,m.name]));
+      for(let i=0;i<lines.length;i++){
+        const row=lines[i].trim();
+        if(row.length>350||/^(?:#|\/\/|\/\*|\*)/.test(row))continue;
+        for(const hit of row.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)){
+          const name=hit[1];
+          if(!definitions.has(name)||start.get(i+1)===name)continue;
+          add(uses,name,{file,line:i+1,name});
+        }
+      }
+    }
+    return {definitions,uses,scans};
+  }
+  function links(index,code){
+    if(!code)return [];
+    const results=[],seen=new Set();
+    function add(entry,kind){
+      const {name,file,line}=entry;
+      if(file.path===code.path&&line>=code.start&&line<=code.end)return;
+      const id=file.path+":"+line;
+      if(seen.has(id)||results.length>=18)return;
+      const part=excerpt(file,kind==="use"?Math.max(1,line-3):line,14,1400);
+      if(!part||part.end<line)return;
+      seen.add(id);
+      results.push({id,part,label:(kind==="use"?"引用 ":"定义 ")+name+"　·　"+file.path+" L"+line});
+    }
+    const scan=index.scans.find(f=>f.file.path===code.path);
+    if(!scan)return [];
+    const marks=scan.marks.filter(m=>m.line>=code.start&&m.line<=code.end);
+    for(const m of marks.slice(0,3)){
+      const uses=index.uses.get(m.name)||[];
+      for(const entry of uses.filter(u=>u.file!==scan.file).slice(0,4))add(entry,"use");
+      for(const entry of uses.filter(u=>u.file===scan.file).slice(0,2))add(entry,"use");
+    }
+    const names=new Set();
+    for(const line of code.snippet.split("\n")){
+      if(/^\s*(?:#|\/\/|\*|\/\*)/.test(line))continue;
+      for(const m of line.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g))names.add(m[1]);
+    }
+    for(const name of names){
+      if(marks.some(m=>m.name===name))continue;
+      for(const entry of (index.definitions.get(name)||[]).slice(0,3))add(entry,"definition");
+    }
+    return results;
   }
   async function fingerprint(code){
     const bytes=new TextEncoder().encode(JSON.stringify([code.path,code.start,code.snippet]));
@@ -67,7 +128,7 @@ const CoachCore=(()=>{
   }
   const blank=()=>({version:1,current:0,sessions:[]});
   function begin(code,digest,level,job,at=Date.now()){
-    return {at,path:code.path,start:code.start,end:code.end,digest,level,
+    return {at,path:code.path,start:code.start,end:code.end,digest,level,related:null,angle:"flow",claim:"",
       job:job?.key||"",area:job?.area||"",date:job?.date||"",turns:[],
       draft:"",thought:"",did:"",cause:"",fix:"",proof:"",confirmed:false};
   }
@@ -86,7 +147,7 @@ const CoachCore=(()=>{
     const from=prior.findLastIndex(transfer);
     const scope=prior.slice(Math.max(0,from));
     const first=!scope.some(t=>t.kind==="student");
-    const helped=scope.some(t=>!["open","student","follow","transfer"].includes(t.kind));
+    const helped=scope.some(t=>!["open","student","follow","transfer","scenario"].includes(t.kind));
     return (from>=0?"迁移 · ":"")+(first?"首答":"再答")+(helped?" · 已看帮助":" · 未用帮助");
   }
   // Human-authored controls only for a verified excerpt of the built-in project.
@@ -148,7 +209,10 @@ const CoachCore=(()=>{
     return rows;
   }
   function request(s,code,job,action){
+    const related=code.related;
     return {action,level:s.level,path:code.path,start:code.start,snippet:code.snippet,
+      angle:s.angle,claim:s.claim,
+      related:related?{path:related.path,start:related.start,snippet:related.snippet}:null,
       scenario:action!=="transfer"&&s.turns.some(transfer),
       job:job?(jobs[job.area]+" "+(job.optional?"可选方向 ":"")+job.quote).slice(0,600).replace(/[\ud800-\udbff]$/,""):"",
       history:history(s,action)};
@@ -157,22 +221,35 @@ const CoachCore=(()=>{
     Object.keys(x).sort().join(" ")===keys.split(" ").sort().join(" ");
   const level=x=>Number.isInteger(x)&&x>=1&&x<=5;
   function validSession(s){
-    if(!exact(s,"at path start end digest level job area date turns draft thought did cause fix proof confirmed")||
+    if(!exact(s,"at path start end digest level job area date turns draft thought did cause fix proof confirmed related angle claim")||
       !Number.isSafeInteger(s.at)||s.at<=0||s.at>8640000000000000||!allowed(s.path)||!level(s.level)||
       !Number.isInteger(s.start)||s.start<1||s.start>500000||!Number.isInteger(s.end)||s.end<s.start||s.end-s.start>=48||
       !validText(s.digest,64)||!/^[a-f0-9]{64}$/.test(s.digest)||
-      !validText(s.job,150)||!validText(s.date,10)||!validText(s.area,12)||
+      !validText(s.job,150)||!validText(s.date,10)||!validText(s.area,12)||!validText(s.claim,450)||
+      typeof s.angle!=="string"||!Object.hasOwn(angles,s.angle)||
       (s.job?!Object.hasOwn(jobs,s.area)||!/^\d{4}-\d\d-\d\d$/.test(s.date):s.area!==""||s.date!=="")||
       !Object.entries(caps).every(([k,n])=>validText(s[k],n))||!Array.isArray(s.turns)||
       typeof s.confirmed!=="boolean"||(s.confirmed&&(!s.cause.trim()||!s.fix.trim()||!s.proof.trim())))return false;
-    return s.turns.every(t=>exact(t,"kind text line level thought did")&&level(t.level)&&
+    const b=s.related;
+    if(b!==null&&(!exact(b,"path start end digest")||!allowed(b.path)||!Number.isInteger(b.start)||b.start<1||
+       b.start>500000||!Number.isInteger(b.end)||b.end<b.start||b.end-b.start>=14||
+       !validText(b.digest,64)||!/^[a-f0-9]{64}$/.test(b.digest)))return false;
+    const firstScenario=s.turns.findIndex(transfer);
+    return s.turns.every((t,i)=>exact(t,"kind text line level thought did")&&level(t.level)&&
       typeof t.kind==="string"&&Object.hasOwn(labels,t.kind)&&validText(t.text,1600)&&t.text.trim()&&
       validText(t.thought,800)&&validText(t.did,800)&&Number.isInteger(t.line)&&
-      (["student","read","lab"].includes(t.kind)?t.line===0:t.line>=s.start&&t.line<=s.end));
+      (["student","read","lab"].includes(t.kind)?t.line===0:
+        t.line>=s.start&&t.line<=s.end||b&&-t.line>=b.start&&-t.line<=b.end||
+        firstScenario>=0&&i>firstScenario&&t.line===0));
   }
   function restore(raw){
     if(typeof raw!=="string"||raw.length>4000000)throw Error("记录过大");
     const book=JSON.parse(raw);
+    if(book?.version===1&&Array.isArray(book.sessions)){
+      for(const s of book.sessions){
+        if(!Object.hasOwn(s,"related"))Object.assign(s,{related:null,angle:"flow",claim:""});
+      }
+    }
     if(!exact(book,"version current sessions")||book.version!==1||!Array.isArray(book.sessions)||
        !book.sessions.every(validSession)||new Set(book.sessions.map(s=>s.at)).size!==book.sessions.length||
        (book.current!==0&&!book.sessions.some(s=>s.at===book.current)))throw Error("记录格式错误");
@@ -192,7 +269,7 @@ const CoachCore=(()=>{
       storage.setItem(key,raw);previous=raw;
     }};
   }
-  return {key,levels,labels,jobs,caps,allowed,safeCode,read,symbols,excerpt,fingerprint,begin,
+  return {key,levels,labels,jobs,angles,caps,allowed,safeCode,read,symbols,excerpt,indexFiles,links,fingerprint,begin,
           record,questionInfo,history,request,restore,notebook,control,transfer};
 })();
 if(typeof module!=="undefined")module.exports=CoachCore;

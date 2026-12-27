@@ -21,6 +21,33 @@ def turn():
 
 
 class Inference(unittest.TestCase):
+    def test_linked_code_uses_distinct_anchors_and_unverified_claims(self):
+        req=dict(turn(),angle="failure",claim="I wrote the API.",
+                 related={"path":"other.py","start":20,"snippet":"entries = fetch()\nprint(choose(entries))"})
+        msg,schema=model.prompt(req)
+        self.assertIn("unverifiedCandidateClaim",msg)
+        self.assertIn("other.py",msg)
+        self.assertEqual(schema["properties"]["line"]["enum"],["A20","A22","B20","B21"])
+        for key,expected in (("A20",20),("B20",-20),("B21",-21)):
+            item=model.parse(json.dumps({"line":key,"text":"What if the input is empty?"}),schema,req)
+            self.assertEqual(item["line"],expected)
+        for key in ("A21","B22","C20",20):
+            with self.assertRaises(model.Unavailable):
+                model.parse(json.dumps({"line":key,"text":"Why?"}),schema,req)
+        for unrelated in [{"related":{"path":"p"}},{"related":{"path":"p","start":1,"snippet":"a\n"*15}},
+                          {"angle":"auto"},{"claim":"a"*451}]:
+            with self.assertRaises(ValueError):
+                model.prompt(dict(req,**unrelated))
+
+    def test_transfer_contains_only_the_new_problem_and_new_answer(self):
+        req=dict(turn(),scenario=True)
+        req["history"][0]["text"]="How do we verify a crate of oranges?"
+        msg,schema=model.prompt(req)
+        self.assertIn("crate of oranges",msg)
+        for snippet in ("example.py","We build APIs","def choose","records[0]"):
+            self.assertNotIn(snippet,msg)
+        self.assertEqual(schema["properties"]["line"]["enum"],[0])
+
     def test_only_visible_lines_can_be_evidence(self):
         req=turn()
         msg,schema=model.prompt(req)

@@ -12,7 +12,7 @@
   const nonce=document.querySelector('meta[name="session"]').content;
   const store=(()=>{try{return localStorage;}catch{return null;}})();
   const journal=c.notebook(store),book=journal.book;
-  let data,files=[],chosen,code,session,activeJob,working=false,relink=false;
+  let data,files=[],index,pairs=[],chosen,code,session,activeJob,working=false,relink=false;
   const findJob=s=>data.jobs.find(j=>j.key===s.job&&j.area===s.area&&j.date===s.date);
   const label=j=>j.company+" · "+c.jobs[j.area]+(j.optional?"（可选）":"")+" · "+j.title;
   const quote=j=>j.source+" · "+j.date+(j.optional?" · 可选团队":"")+"\n"+j.quote;
@@ -59,10 +59,28 @@
     if(current)box.scrollTop+=current.getBoundingClientRect().top-box.getBoundingClientRect().top-
       (box.clientHeight-current.offsetHeight)/2;
   }
+  function pickPair(){
+    const related=pairs.find(p=>p.id===$("related").value)?.part;
+    if(chosen)chosen.related=related||null;
+    $("second").hidden=!related;
+    $("preview").parentElement.classList.toggle("paired",!!related);
+    $("secondLabel").textContent=related?"B　"+related.path:"";
+    $("secondRange").textContent=related?"L"+related.start+"–"+related.end:"";
+    $("fileLabel").textContent=(related?"A　":"")+(chosen?.path||"未选择片段");
+    showCode("secondPreview",related);
+  }
   function preview(){
     const f=files[Number($("source").value)];
     chosen=f&&c.excerpt(f,$("from").valueAsNumber,$("span").valueAsNumber);
-    $("fileLabel").textContent=f?.path||"未选择文件";
+    const previous=$("related").value;
+    pairs=c.links(index,chosen);
+    $("related").replaceChildren();
+    opt($("related"),"",pairs.length?"仅使用主片段":"未找到同名调用或定义");
+    for(const pair of pairs)opt($("related"),pair.id,pair.label);
+    if(pairs.some(p=>p.id===previous))$("related").value=previous;
+    $("related").disabled=working||!pairs.length;
+    $("linkHint").textContent=pairs.length?"按函数名找到 "+pairs.length+" 处线索，请核对是否真的有关联。":"";
+    pickPair();
     $("range").textContent=chosen?"L"+chosen.start+"–"+chosen.end:"";
     showCode("preview",chosen);$("preview").scrollTop=0;
     $("limit").textContent=chosen?
@@ -73,6 +91,7 @@
   function selectFile(){
     const f=files[Number($("source").value)];
     if(!f)return;
+    $("related").value="";
     const lines=f.text.split(/\r\n?|\n/);
     const symbols=c.symbols(lines);
     $("symbol").replaceChildren();opt($("symbol"),"","手动选择行号");
@@ -85,10 +104,11 @@
     preview();
   }
   function loadFiles(rows,total){
-    files=rows;
+    files=rows;index=c.indexFiles(files);
+    $("claim").value="";
     $("demo").setAttribute("aria-pressed",String(rows===data.files));
     $("fileStats").textContent=rows===data.files?"从实际的翻页检查、数据写入或简历保存逻辑入手。":
-      "读到 "+rows.length+" 份源码，跳过 "+(total-rows.length)+" 份。只在本页暂存。";
+      "读到 "+rows.length+" 份源码，"+index.definitions.size+" 个函数或类名，跳过 "+(total-rows.length)+" 份。只在本页暂存。";
     $("source").replaceChildren();
     rows.forEach((r,i)=>opt($("source"),i,r.path));
     selectFile();
@@ -123,7 +143,8 @@
   function busy(on){
     working=on;
     for(const id of ["new","history","send","try","run","finish","currentLevel","bind","bindFolder","begin",
-        "demo","folderPick","filePick","source","symbol","from","span","role","level","quality","prediction","inspect"])$(id).disabled=on;
+        "demo","folderPick","filePick","source","symbol","from","span","role","level","quality","prediction",
+        "angle","claim","related","inspect","inspectOther"])$(id).disabled=on;
     if(session){
       const answers=session.turns.some(t=>t.kind==="student");
       for(const button of modes){
@@ -136,9 +157,11 @@
     }
     if(!on&&data)preview();
   }
-  function inspect(line){
+  function inspect(line=0,other=false){
     $("evidence").hidden=false;
-    showCode("evidence",code,line);
+    const secondary=other||line<0;
+    showCode("evidence",secondary?code.related:code,Math.abs(line));
+    $("evidence").dataset.source=secondary?"B":"A";
     $("inspect").textContent="收起代码";
     $("evidence").scrollIntoView({block:"nearest"});
   }
@@ -148,7 +171,7 @@
     const title=node("div","","author");
     title.append(node("span",own?c.questionInfo(session,i):c.labels[t.kind]));
     if(t.line&&code&&!session.turns.slice(0,i+1).some(c.transfer)){
-      const ref=node("button","L"+t.line,"ref");
+      const ref=node("button",(session.related?(t.line<0?"B":"A"):"L")+Math.abs(t.line),"ref");
       ref.title="查看这行代码";
       ref.onclick=()=>inspect(t.line);title.append(ref);
     }
@@ -195,10 +218,13 @@
     $("setup").hidden=true;$("new").hidden=false;$("practice").hidden=false;$("lab").hidden=true;
     $("topic").textContent="PROJECT DEEP DIVE　/　"+(activeJob?c.jobs[s.area]:"软件工程")+"　·　"+stamp(s.at);
     $("focus").textContent=code?c.symbols(code.snippet.split("\n"))[0]?.name||s.path.split("/").pop():s.path;
-    $("target").textContent=activeJob?label(activeJob):s.job?"岗位原文已变化，继续时只用源码。":"根据所选片段模拟追问";
+    $("target").textContent=c.angles[s.angle]+"　·　"+(activeJob?label(activeJob):s.job?"岗位原文已变化，继续时只用源码。":"根据所选片段模拟追问");
     $("jobDetail").hidden=!activeJob;
     $("jobQuote").textContent=activeJob?quote(activeJob):"";
-    $("location").textContent=where(s);
+    $("location").textContent=(s.related?"A　":"")+where(s);
+    $("myClaim").hidden=!s.claim;$("claimText").textContent=s.claim;
+    $("inspectOther").hidden=!code?.related;
+    note("secondLocation",s.related?"B　"+where(s.related):"");
     $("evidence").hidden=true;$("evidence").replaceChildren();$("inspect").textContent="查看代码";
     $("unbound").hidden=!!code;
     $("currentLevel").value=s.level;$("confirmed").checked=s.confirmed;
@@ -223,10 +249,16 @@
     finally{input.value="";busy(false);}
   }
   async function matchCode(s,options){
-    const f=options.find(r=>r.path===s.path);
-    if(!f)return null;
-    const part=c.excerpt(f,s.start,s.end-s.start+1);
-    return part&&await c.fingerprint(part)===s.digest?part:null;
+    for(const f of options.filter(r=>r.path===s.path)){
+      const part=c.excerpt(f,s.start,s.end-s.start+1);
+      if(!part||await c.fingerprint(part)!==s.digest)continue;
+      if(s.related){
+        part.related=await matchCode(s.related,options);
+        if(!part.related)return null;
+      }
+      return part;
+    }
+    return null;
   }
   async function ask(mode){
     if(working||!session||!code)return;
@@ -249,6 +281,11 @@
     try{
       const digest=await c.fingerprint(chosen);
       const s=c.begin(chosen,digest,Number($("level").value),data.jobs[$("role").value]);
+      s.angle=$("angle").value;s.claim=$("claim").value;
+      if(chosen.related){
+        const {path,start,end}=chosen.related;
+        s.related={path,start,end,digest:await c.fingerprint(chosen.related)};
+      }
       book.sessions.unshift(s);showSession(s,chosen);save();
       await ask(s.level===1?"teach":"open");
     }catch(err){issue(err.message);busy(false);}
@@ -306,12 +343,14 @@
   }
   function pick(id,bind=false){relink=bind;$(id).click();}
   function wire(){
+    for(const [k,v] of Object.entries(c.angles))opt($("angle"),k,v);
     for(const id of ["level","currentLevel"]){
       c.levels.forEach((item,i)=>{if(i)opt($(id),i,i+"　"+item);});
       $(id).value=3;
     }
     $("level").onchange=changeLevel;changeLevel();
     $("source").onchange=selectFile;
+    $("related").onchange=pickPair;
     $("symbol").onchange=()=>{if($("symbol").value)$("from").value=$("symbol").value;preview();};
     $("from").oninput=()=>{$("symbol").value="";preview();};
     $("span").oninput=preview;
@@ -344,7 +383,11 @@
     for(const button of modes)button.onclick=()=>ask(button.dataset.mode);
     $("try").onclick=()=>{if(!isLab())return ask("experiment");$("lab").hidden=!$("lab").hidden;};
     $("run").onclick=runLab;
+    $("inspectOther").onclick=()=>inspect(0,true);
     $("inspect").onclick=()=>{
+      if(!$("evidence").hidden&&$("evidence").dataset.source==="B"){
+        inspect();return;
+      }
       if(!$("evidence").hidden){$("evidence").hidden=true;$("inspect").textContent="查看代码";return;}
       inspect();
     };

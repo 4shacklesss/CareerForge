@@ -45,18 +45,32 @@
           <div><label for="from">起始行</label><input id="from" type="number" min="1" max="500000"></div>
           <div><label for="span">读取行数</label><input id="span" type="number" min="1" max="48" value="32"></div>
         </div>
-        <p class="fine">仅读取选中的本地源码，不运行导入的项目。模型只看右侧预览、所选职责和本轮对话。请自行检查敏感信息。</p>
+        <label for="related">关联代码 <small>选填</small></label>
+        <select id="related"></select>
+        <small id="linkHint"></small>
+        <p class="fine">导入的项目不会被执行。请先核对预览，避免带入敏感内容。</p>
         <div class="cap split">02　/　选一个起点</div>
         <label for="role">岗位职责 <small>选填</small></label><select id="role"></select>
         <blockquote id="duty" hidden></blockquote>
         <label for="level">我对这段代码的理解</label><select id="level"></select>
         <p id="plan" class="fine"></p>
+        <details id="options">
+          <summary>选择提问角度，带入一条项目经历</summary>
+          <label for="angle">我想练什么</label><select id="angle"></select>
+          <label for="claim">我在项目中做了什么 <small>选填</small></label>
+          <textarea rows="3" id="claim" maxlength="450" placeholder="例如，我负责处理分页失败，防止把仍在招聘的岗位判为下架。"></textarea>
+          <p class="fine">只写你愿意交给本机模型的内容。这句话会与面试一起保存，不会读取简历文件。</p>
+        </details>
         <button id="begin" class="primary wide">开始面试　→</button>
       </div>
       <div class="card preview">
         <div class="codeHead"><strong id="fileLabel"></strong><small id="range"></small></div>
         <div class="code" tabindex="0" id="preview" aria-label="即将用于面试的源码"></div>
         <p class="fine" id="limit"></p>
+        <div id="second" hidden>
+          <div class="codeHead"><strong id="secondLabel"></strong><small id="secondRange"></small></div>
+          <div class="code" tabindex="0" id="secondPreview" aria-label="关联片段预览"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -108,10 +122,13 @@
         <div class="card side">
           <div class="row"><h2>面试依据</h2><button id="inspect">查看代码</button></div>
           <p class="mono" id="location"></p>
+          <button id="inspectOther" hidden>查看关联代码</button>
+          <p class="mono" id="secondLocation" hidden></p>
           <div class="code" tabindex="0" id="evidence" hidden></div>
+          <details id="myClaim"><summary>我的项目描述</summary><blockquote id="claimText"></blockquote></details>
           <details id="jobDetail"><summary>岗位职责原文</summary><blockquote id="jobQuote"></blockquote></details>
           <label for="currentLevel">当前理解</label><select id="currentLevel"></select>
-          <p class="fine">行号来自所选片段，模型对代码的解释可能有误。能否讲通，由你对照证据判断。</p>
+          <p class="fine">行号只定位代码。模型可能误解分支或假设，解释请对照原文与实验核实。</p>
         </div>
         <div class="card side">
           <div class="row"><h2>这次学到了什么</h2></div>

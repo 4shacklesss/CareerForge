@@ -10,6 +10,8 @@ from forge import coach
 def fixture(request):
     _,schema=coach.coach_model.prompt(request)
     line=schema["properties"]["line"]["enum"][0]
+    if isinstance(line,str):
+        line=-request["related"]["start"]
     action=request["action"]
     if action=="follow" and request["history"][-1]["text"]=="Fail this turn":
         raise coach.coach_model.Unavailable("模拟失败，原话已保留。")

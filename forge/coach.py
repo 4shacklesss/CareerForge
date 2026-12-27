@@ -15,7 +15,8 @@ from . import __version__, catalog, coach_model, daily, sync_lab
 ROOT=Path(__file__).resolve().parents[1]
 HOST="127.0.0.1"
 PORT=18427
-FILES=("forge/smart.py","forge/catalog.py","forge/screening.py","web/profile.js","web/shortlist.js")
+FILES=("forge/smart.py","forge/catalog.py","forge/screening.py","web/profile.js",
+       "web/shortlist.js","forge/feeds.py","forge/sync_lab.py","tests/test_smart.py")
 ASSETS=("/coach.js","/coach.css","/coach_core.js")
 MAX_BYTES=48000
 IDLE=60*60
