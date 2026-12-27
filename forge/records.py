@@ -12,7 +12,7 @@ from . import board_fields, levels, submission, technical, tracks
 MAX_PAYLOAD=131072
 MODE={"attendance","hybrid","onsite","remote","conflict"}
 JOB={
-    **dict.fromkeys(("board title location reason check quote dateQuote experienceQuote roleQuote "
+    **dict.fromkeys(("board title location reason check quote dateQuote experienceQuote roleQuote roleOption "
                      "visaQuote noSponsorQuote visaCaution authQuote ruleLimit sourceTitle sourceLocation").split(),str),
     "id":"id","kind":{"intern","grad"},"areas":[set(tracks.AREAS)],"skills":[str],
     "areaEvidence":[{"area":set(tracks.AREAS),"kind":set(tracks.KINDS),"quote":str,"lead":str}],
@@ -132,6 +132,9 @@ def posting(job,board,pid,*,text=local_text):
             type(job["id"]) is type(pid) and job["title"].strip(),"posting")
     for key in job.keys() & OBJECT_FIELDS.keys():
         require(set(OBJECT_FIELDS[key])<=job[key].keys(),"incomplete evidence")
+    if "roleOption" in job:
+        require(not job.get("changed") and 0<len(job["roleOption"].strip())<=140 and
+                job.get("roleQuote","").strip(),"incomplete optional role evidence")
     if "levelEvidence" in job:
         proof=job["levelEvidence"]
         require(not job.get("changed") and len(proof["quote"])<=220,"stale or excessive level proof")

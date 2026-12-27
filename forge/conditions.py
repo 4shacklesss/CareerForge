@@ -76,6 +76,21 @@ US=r"(?:U\.?S\.?|United States)"
 CLEARANCE=r"active (?:Full Scope Poly level )?"+US+r" security clearance"
 ALTERNATIVE=r",? or eligibility and willingness to obtain (?:a "+US+r" security clearance|one)"
 REQUIREMENTS=[
+    ("authorization",r"this position requires U\.S\. citizenship and a willingness and ability to "
+                     r"obtain and maintain a security clearance\."),
+    ("education",r"complete your master['’]s degree in Computer Science while gaining professional "
+                 r"software development experience\."),
+    ("education",r"(?:with )?one academic year or less remaining after the internship\b"),
+    ("education",r"enrolled at an accredited college or university throughout the internship\b"),
+    ("experience",r"demonstrated experience \(coursework, projects, or internships\) building AI agents "
+                  r"or working with agentic frameworks, or a strong ability and eagerness to ramp up quickly\."),
+    ("experience",r"have demonstrable programming experience through undergraduate projects, internships, "
+                  r"or similar experience\."),
+    ("schedule",r"available for a \d{1,2}-week summer internship \(June[-–]August 2027\) and able to "
+                r"work in person at our New York City office\b"),
+    ("schedule",r"able to commit to a full-time, 12-week internship beginning in May/June 2027\b"),
+    ("schedule",r"December 2026 graduates will also be considered, though the anticipated start date "
+                r"for this role is late Spring/early Summer 2027\b"),
     ("authorization",r"U\.S\. Citizenship, Lawful Permanent Residency, or Refugee/Asylee Status Required "
                      r"\(To comply with U\.S\. Government space technology export regulations, applicant must be "
                      r"a U\.S\. citizen, lawful permanent resident of the United States, or other protected "

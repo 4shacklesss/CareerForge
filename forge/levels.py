@@ -18,6 +18,16 @@ TYPES={"Summer Internship":"intern","Intern":"intern","Internship":"intern","Ful
 # says nothing about the level of this particular vacancy. Keep the whole
 # qualifying phrase, including preferred qualifications and experience credits.
 DESCRIPTION={
+    # Keep the complete alternative. A stray mention of personal projects
+    # elsewhere in the listing says nothing about a years-of-work minimum.
+    "alternative":re.compile(
+        r"\b[12]\+ years (?:in an infrastructure, SRE, operations, DevOps, or technical-support role|"
+        r"of (?:professional )?software (?:development|engineering) experience) "
+        r"[-–—] or equivalent experience from a computer[- ]science (?:\(or related\) )?degree, "
+        r"a bootcamp, or substantial personal/open-source projects\b",re.I),
+    "study":re.compile(
+        r"\bthis position is specifically designed for recent graduates who are ready to continue "
+        r"their education while beginning their professional software development careers\b",re.I),
     "experience":re.compile(
         r"\b(?:0\+ years of professional software development experience|"
         r"0\s*[-–—]\s*[12] years? of (?:(?:software|product) development experience|experience(?=\.|;|$))"
@@ -31,9 +41,14 @@ DESCRIPTION={
     "graduation":re.compile(
         r"\b(?:graduation timeframe between May 2026\s*[-–—]\s*June 2027|"
         r"current university student graduating between September 2026\s*[-–—]\s*July 2027)\b",re.I),
-    "temporary":re.compile(r"\btypically last for twelve weeks, and are salaried roles designed for new grads "
-                           r"who have graduated from a four-year university\b",re.I),
+    "temporary":re.compile(r"\btypically last for twelve weeks, and are salaried roles designed for "
+                           r"(?:new grads who have graduated from a four-year university\b|"
+                           r"students who have already received a bachelor['’]s degree "
+                           r"\(or who will have done so before working at [\w-]+\))",re.I),
 }
+STUDY_OUTCOME=re.compile(
+    r"\bby the time you complete your degree, you['’]ll have also gained approximately "
+    r"three years of professional experience developing open source software\b",re.I)
 CONFLICT=re.compile(
     r"(?<![-–—])(?<![-–—] )\b(?:[1-9]\d+|[2-9])\s*(?:\+|[-–—]\s*\d+)?\s*(?:years?|yrs?) (?:of |in )"
     r"(?:[\w-]+ ){0,4}(?:experience|engineering|development)\b|"
@@ -57,8 +72,19 @@ def description(text):
                 continue
             if field=="graduation" and eligibility.extract(text).get("dateQuote")!=hit.group():
                 continue
+            if field=="alternative" and re.search(
+                    r"\b(?:projects?|bootcamps?|degrees?) (?:alone )?(?:are not|do not|cannot|will not|"
+                    r"aren['’]t|won['’]t|don['’]t)\b|\b(?:professional experience (?:is )?required|"
+                    r"(?:minimum of |at least )?(?:\d+\+?|one|two) years? of (?:paid|professional) work)\b",
+                    text[:hit.start()]+" "+text[hit.end():],re.I):
+                continue
             # A range ending in 2 years must not conflict with its own upper bound.
-            if CONFLICT.search(text[:hit.start()]) or CONFLICT.search(text[hit.end():]):
+            before_hit,after_hit=text[:hit.start()],text[hit.end():]
+            if field=="study":
+                # Credit earned by graduation is not an entry requirement.
+                before_hit=STUDY_OUTCOME.sub("",before_hit)
+                after_hit=STUDY_OUTCOME.sub("",after_hit)
+            if len(hit.group())>220 or CONFLICT.search(before_hit) or CONFLICT.search(after_hit):
                 return None
             return dict(source="description",field=field,quote=hit.group())
     return None

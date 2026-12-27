@@ -499,6 +499,9 @@
       if(segment) meta.append(el("span","status",Forge.tabs[Forge.info(state,j.key).status]));
       if(j.related?.length) meta.append(el("span","status","可能重复"));
       if(j.levelEvidence?.field==="temporary")meta.append(el("span","status","短期 · 约 12 周"));
+      if(j.levelEvidence?.field==="alternative")meta.append(el("span","status","可用项目证明经验"));
+      if(j.levelEvidence?.field==="study")meta.append(el("span","status","在职进修"));
+      if(j.roleOption)meta.append(el("span","status","开发任务待确认"));
       if(j.visaQuote&&!j.missing&&!j.changed) meta.append(el("span","visa","注明可担保"));
       if(j.noSponsorQuote&&!j.missing) meta.append(el("span","visa restricted","不提供担保"));
       if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
@@ -959,7 +962,12 @@
       defaults.textContent="使用默认简历 · "+profile.primary;
     };
     refreshProfile();
-    if(j.roleQuote)evidence.append(el("small","","软件开发职责依据"),el("blockquote","",j.roleQuote));
+    if(j.roleQuote){
+      evidence.append(el("small","",(j.roleOption?"可能的团队或项目，具体分配待核":"软件开发职责依据")+
+        " · 岗位正文 · "+date(j.last)));
+      if(j.roleOption)evidence.append(el("blockquote","",j.roleOption));
+      evidence.append(el("blockquote","",j.roleQuote));
+    }
     if(j.levelEvidence?.source==="description"&&j.levelEvidence.quote!==j.dateQuote){
       evidence.append(el("small","",Forge.levelLabel(j.levelEvidence)+" · 岗位正文 · "+date(j.last)),
         el("blockquote","",j.levelEvidence.quote));

@@ -53,7 +53,7 @@ const JobComparison=(()=>{
     const evidence=match(job);
     const resumeTerms=unique((evidence.versions||[]).flatMap(v=>(v.found||[]).map(n=>n.skill)));
     const skills=unique(groups.filter(g=>g.kind!=="mention").flatMap(g=>g.skills));
-    const experience=unique([job.experienceQuote,job.levelEvidence?.field==="experience"?job.levelEvidence.quote:"",
+    const experience=unique([job.experienceQuote,["experience","alternative"].includes(job.levelEvidence?.field)?job.levelEvidence.quote:"",
       ...quotes(conditions("experience"))]);
     const permit=unique([job.authQuote,...quotes(limitations)]);
     const directions=model.jobAreas(job);
@@ -66,8 +66,10 @@ const JobComparison=(()=>{
       ["我的进度",brief(model.tabs[record.status])],
       ["岗位类型",brief(job.kind==="intern"?"实习":"校招 / 初级",
         job.levelEvidence?[text([model.levelLabel(job.levelEvidence),job.levelEvidence.quote])]:[])],
-      ["岗位方向",brief(directions.map(d=>model.areaNames[d.area]+" · "+model.areaKinds[d.kind]).join("\n"),
-        model.areaGroups(directions).filter(d=>d.quote).map(d=>text([d.names.join("、"),d.lead,d.quote])))],
+      ["岗位方向",brief(text([directions.map(d=>model.areaNames[d.area]+" · "+model.areaKinds[d.kind]).join("\n"),
+        job.roleOption?"开发任务待确认":""]),
+        unique([job.roleOption,job.roleQuote,...model.areaGroups(directions).filter(d=>d.quote)
+          .map(d=>text([d.names.join("、"),d.lead,d.quote]))]))],
       ["初筛限制",brief(restriction||"—",[],restriction)],
       ["毕业窗口",brief(job.dateConflict?"毕业条件待复核":fit,[job.dateQuote,job.quote],rank>=2||job.dateConflict)],
       ["学历与在读",brief(text([schools[study?.status],assess?"另有硕博偏好":"",

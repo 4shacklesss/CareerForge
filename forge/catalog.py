@@ -111,9 +111,11 @@ def extract(board, p, text):
     location,location_proof=worksites.resolve(p,title,clean)
     if not worksites.is_us(location) or SENIOR.search(title) or NON_DEVELOPER.search(title):
         return None
-    role_quote=""
+    role_quote=role_option=""
     if not ROLE.search(title):
         role_quote=duties.evidence(title,text)
+        if not role_quote:
+            role_option,role_quote=duties.option(title,text)
         if not role_quote:
             return None
     kind,level_proof=levels.resolve(title,p,text)
@@ -151,6 +153,8 @@ def extract(board, p, text):
                        "岗位正文包含初级招聘线索。请核对经验要求、毕业时间和实际工作内容。")
     if role_quote:
         job["roleQuote"]=role_quote
+    if role_option:
+        job["roleOption"]=role_option
     if facts.get("dateQuote") and not higher:
         job["quote"]=""
         job["reason"]="已从岗位描述中提取毕业条件，请对照原文确认学期和时间范围。"
@@ -238,7 +242,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES, *, outer_transactio
             if job.get("changed"):
                 # Old provider fields and the evidence derived from them must
                 # be invalidated together, even when extraction no longer matches.
-                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","roleQuote","deadline",
+                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","roleQuote","roleOption","deadline",
                               "degree","boardPay","fieldsChecked",*conditions.FIELDS):
                     job.pop(field,None)
             # Keep legacy content digests stable while tracking structured
@@ -360,7 +364,7 @@ def snapshot(db, directory_enabled=True):
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
-            for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
+            for field in ("ruleLimit","experienceQuote","roleQuote","roleOption","noSponsorQuote","visaCaution",
                           "visaConflict","dateConflict","technical","areaEvidence","locationEvidence","levelEvidence","deadline","degree","boardPay",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),

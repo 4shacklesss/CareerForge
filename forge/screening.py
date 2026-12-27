@@ -76,7 +76,7 @@ def evidence(job,post):
     fields=post.get("boardFields") or {}
     sections=[(label,clean(body)) for label,body in post.get("sections") or [] if label]
     for key in ("quote","dateQuote","experienceQuote","visaQuote","noSponsorQuote","visaCaution",
-                "authQuote","roleQuote"):
+                "authQuote","roleQuote","roleOption"):
         value=job.get(key)
         if value:
             yield key,clean(value).casefold() in text.casefold() if job.get("reviewed") else value in text

@@ -56,8 +56,12 @@ test("midyear cutoffs preserve the exact month while summer is unresolved",()=>{
   }
   const proof={source:"description",field:"experience",quote:"Preferred qualifications 0- 2 years"};
   assert.match(Forge.levelLabel(proof),/偏好/);
+  const alternative={...proof,field:"alternative"};
+  assert.match(Forge.levelLabel(alternative),/项目/);
+  assert.match(Forge.levelLabel({...proof,field:"study"}),/进修/);
   const a={...jobs[0],limit:"",higher:false,missing:null,levelEvidence:proof};
   assert.equal(Forge.filter([a],blank,{...opt,conditionMode:"experience"}).length,1);
+  assert.equal(Forge.filter([{...a,levelEvidence:alternative}],blank,{...opt,conditionMode:"experience"}).length,1);
 });
 
 test("differences use source evidence while omitting personal text, dated activity and stale conditions",()=>{

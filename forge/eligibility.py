@@ -10,6 +10,9 @@ DATE_RULES = (
     ("other", "需在 2026 年底前毕业",
      r"(?:you need to|must) graduate (?:in|by) dec(?:ember)? 2026(?= and be able to start|\.|$)"),
     ("year", "", r"must be (?:planning on )?graduating in 2027(?=\.|$)"),
+    ("spring", "", r"be completing a bachelor['’]s degree in Computer Science(?: or Computer Engineering)? "
+                   r"in Spring 2027(?=\s*\.|$)"),
+    ("other", "限 2028 届", r"graduating in the 2028 calendar year(?=\.|$)"),
     ("year", "", r"expected graduation date between Spring 2027 and Spring 2028(?=\.|$| - Pursuing\b)"),
     ("dec", "", r"expected graduation date between Dec(?:ember)? 2027 and Summer 2028(?=\.|$)"),
     ("other", "限 2028 届", r"college junior with an expected graduation year of 2028(?=, currently pursuing|\.|$)"),
@@ -49,6 +52,7 @@ NO_SPONSOR = re.compile(
     r"is not available for this position at this time"
     r"|this (?:role|position) is not eligible for (?:immigration|visa) sponsorship"
     r"|visa sponsorship is not available for (?:this (?:role|position)|our new grad positions)"
+    r"|employment visa sponsorship is not offered for this position"
     r"|we (?:do not|cannot) (?:provide|offer) (?:visa|immigration) sponsorship for this (?:role|position))"
     r"(?=\.|$| Location:)",re.I)
 CAUTION = re.compile(r"\bthe company may not be able to employ candidates\b.{0,160}?"

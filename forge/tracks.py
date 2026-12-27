@@ -34,11 +34,12 @@ _EXCLUDE = re.compile(
 # 'collaborate with backend engineers' is not a server implementation task.
 _BACK = re.compile(
     r"\bback[ -]?end (?:[\w-]+ ){0,2}(?:applications?|architectures?|code|"
-    r"infrastructure|services?|systems?|APIs?|platforms?|components?|features?)\b|"
+    r"infrastructure|services?|systems?|APIs?|platforms?|components?|features?|workflows?)\b|"
     r"\b(?:frontend|front-end)\b.{0,72}\b(?:and|to) (?:[\w/.-]+ ){0,3}back[ -]?end\b", re.I)
 _FULL = re.compile(r"\bfull[ -]?stack (?:[\w-]+ ){0,3}(?:features?|software|products?|"
                    r"development|applications?|services?|experiences?|systems?|solutions?)\b|"
-                   r"\bacross (?:the |our )?full[ -]?stack\b", re.I)
+                   r"\bacross (?:the |our )?full[ -]?stack\b|"
+                   r"\bUI components and back[- ]?end workflows\b", re.I)
 _AI = re.compile(r"\b(?:agentic (?:AI )?(?:applications?|solutions?|workflows?|services?)|"
                  r"LLM[- ](?:based |powered )?(?:workflows?|integrations?|applications?|features?|pipelines?)|"
                  r"(?:AI|model)[- ]powered (?:features?|applications?|experiences?)|"
@@ -163,11 +164,24 @@ def enrich(job,post,text):
     duty=job.get("roleQuote","")
     if duty and duty in text and len(duty)<=MAX_QUOTE:
         for area,pattern in (
-            ("ai",r"^(?:co-architect and co-)?build (?:production(?:-ready)? )?(?:AI )?agents\b"),
-            ("data",r"^(?:(?:you['’]ll |you will )?write code to ingest and transform data|develop ETL pipelines in Python|develop ETL pipelines and algorithms in Python)\b"),
+            ("ai",r"^(?:(?:design and |co-architect and co-)?build (?:production(?:-ready)? )?(?:AI )?agents|"
+                  r"build and test tooling that uses (?:frontier )?AI models)\b"),
+            ("data",r"^(?:(?:you['’]ll |you will )?write code to ingest and transform data|develop ETL pipelines in Python|"
+                    r"develop ETL pipelines and algorithms in Python|write (?:well-tested |production )?data pipeline code|"
+                    r"enterprise data & AI: builds data pipelines)\b"),
+            ("backend",r"^(?:design and )?implement UI components and back[- ]?end workflows\b"),
+            ("full",r"^(?:design and )?implement UI components and back[- ]?end workflows\b"),
         ):
             if re.search(pattern,duty,re.I) and not any(e["area"]==area and e["kind"]=="work" for e in evidence):
                 evidence=[e for e in evidence if e["area"]!=area]
                 evidence.append(dict(area=area,kind="work",quote=duty))
+    if job.get("roleOption"):
+        # Team placement is unresolved. A declarative sentence under a possible
+        # team name does not make that assignment a guaranteed job duty.
+        for row in evidence:
+            row["kind"]="option"
+            prefix=job["roleOption"]
+            if prefix in text and len(prefix)<=90:
+                row.setdefault("lead",prefix)
     if evidence:
         job["areaEvidence"]=evidence

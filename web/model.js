@@ -83,6 +83,7 @@ const Forge = (() => {
     if(proof.source!=="description")return proof.field;
     if(proof.field==="experience"&&/^preferred /i.test(proof.quote))return "经验偏好，非硬性门槛";
     return {experience:"经验范围",career:"初级岗位线索",graduation:"毕业时间范围",
+      alternative:"允许用学业或项目证明同等经验",study:"面向近期毕业生，需要同时进修",
       temporary:"面向已毕业者的短期岗位，通常约 12 周"}[proof.field]||"岗位正文";
   }
   function roundRobin(rows,grad){
@@ -231,7 +232,7 @@ const Forge = (() => {
     if(f.conditionMode==="education"&&j.degree)return true;
     if(f.conditionMode==="scheduleReview")return !!scheduleStatus(j,now);
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
-    if(f.conditionMode==="experience"&&j.levelEvidence?.field==="experience")return true;
+    if(f.conditionMode==="experience"&&["experience","alternative"].includes(j.levelEvidence?.field))return true;
     if(f.conditionMode==="submission")return !!j.submission?.length;
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);

@@ -9,6 +9,20 @@ def pattern(value):
 # Both the title and a matching duty are required. Generic phrases such as
 # 'our engineers build software' or a list of preferred languages do not suffice.
 RULES=(
+    (pattern(r"analytics data product|analytics engineer(?:ing)?|data product engineer(?:ing)?"),
+     pattern(r"(?:design and )?build AI agents that automate (?:data |analytics )?workflows"
+             r"(?:, including scanning, validating, and reconciling downstream dashboard metrics against upstream log data)?")),
+    (pattern(r"mission applications?|web applications?"),
+     pattern(r"(?:design and )?implement UI components and back[- ]?end workflows "
+             r"of (?:[\w-]+ ){1,5}software")),
+    (pattern(r"IT engineer(?:ing)?"),
+     pattern(r"you will work on meaningful projects and frequently ship code")),
+    (pattern(r"(?:application |product )?security engineer(?:ing)?|application security"),
+     pattern(r"build and improve security tools and automation|"
+             r"build and test tooling that uses (?:frontier )?AI models")),
+    (pattern(r"cybersecurity engineer(?:ing)?"),
+     pattern(r"cybersecurity engineers are responsible for developing and using monitoring tools|"
+             r"(?:building|developing) tools and automation to streamline, automate, and enhance workflows")),
     (pattern(r"analytics engineer(?:ing)?"),
      pattern(r"(?:you['’]ll )?build conversational analytics chatbots, automate data pipelines, "
              r"and create detection agents")),
@@ -17,7 +31,8 @@ RULES=(
              r"and developer workflows")),
     (pattern(r"data engineer(?:ing)?|quant performance engineer"),
      pattern(r"(?:you['’]ll |you will )?write code to (?:ingest|transform|process) and (?:transform|validate|monitor) data"
-             r"(?: and to monitor its quality)?|develop ETL pipelines and algorithms in Python")),
+             r"(?: and to monitor its quality)?|develop ETL pipelines and algorithms in Python|"
+             r"write (?:well-tested |production )?data pipeline code(?: and contribute to process improvements)?")),
     (pattern(r"associate engineer"),
      pattern(r"software engineers to join our engineering teams in designing, coding, and testing "
              r"(?:[\w-]+ ){0,8}(?:applications|software|systems)")),
@@ -32,7 +47,20 @@ RULES=(
      pattern(r"(?:develop|build|deploy|implement) (?:production )?(?:ML|machine learning) "
              r"(?:systems|models|pipelines|services)")),
 )
-TITLE=re.compile("|".join(title.pattern for title,_ in RULES),re.I)
+# For these roles software development is one team or project option. Keep
+# the qualifying introduction as well as the verbatim task, never just the task.
+OPTIONS=(
+    (pattern(r"information technology (?:&|and) applications"),
+     r"interns in this pipeline may be considered for opportunities across a range of teams, including:",
+     pattern(r"enterprise data & AI: builds data pipelines, monitoring and production-ready dashboards"
+             r"(?: on the company data platform using Airflow, Databricks and Streamlit)?")),
+    (pattern(r"Linux engineer(?:ing)?"),r"that might mean:",
+     pattern(r"building (?:the )?in-house tools and systems that make up our platform")),
+    (pattern(r"Linux engineer(?:ing)?"),r"(?:this (?:might|could) mean|projects (?:might|could) include|"
+             r"projects could involve|on any given day, we might be|you (?:may|might|could) (?:find yourself|be))\b",
+     pattern(r"building robust automation to tackle a previously manual workflow")),
+)
+TITLE=re.compile("|".join(t.pattern for t,*_ in RULES+OPTIONS),re.I)
 IRRELEVANT=pattern(r"manufacturing|semiconductor|hardware|sales development|mechanical|electrical|support")
 
 
@@ -45,7 +73,32 @@ def evidence(title,text):
         for match in action.finditer(text):
             before=text[max(0,match.start()-76):match.start()].rsplit(".",1)[-1]
             if re.search(r"\b(?:not|no|never|without|don['’]t|do not|experience|"
-                         r"our (?:team|engineers)|preferred|ability|familiarity|marketing)\b",before,re.I):
+                         r"our (?:team|engineers)|preferred|ability|familiarity|marketing|"
+                         r"past interns|optionally|previously|instead of|opportunity to|"
+                         r"you may|you might|former interns|other (?:teams|jobs)|"
+                         r"preferred qualifications|example projects?)\b",before,re.I):
+                continue
+            if re.match(r"\s*(?:(?:is not|isn['’]t|is optional|not required|only if|unless)\b|\?)",
+                        text[match.end():match.end()+38],re.I):
                 continue
             return match.group()
     return ""
+
+
+def option(title,text):
+    if not IRRELEVANT.search(title):
+        for role,lead,action in OPTIONS:
+            if not role.search(title):
+                continue
+            for intro in re.finditer(r"\b"+lead,text,re.I):
+                start=intro.end()
+                prefix=text[max(0,intro.start()-55):intro.start()].rsplit(".",1)[-1]
+                if re.search(r"\b(?:not|never|example|ignore|other (?:jobs|teams))\b",prefix,re.I):
+                    continue
+                if m:=action.search(text,start,start+430):
+                    between=text[start:m.start()]
+                    if not re.search(r"\b(?:not|no|never|without|skills required|qualifications|"
+                                     r"previously|instead of|other positions|other roles?)\b",between,re.I) and not re.match(
+                            r"\s*(?:(?:is not|isn['’]t|not required|unless)\b|\?)",text[m.end():m.end()+38],re.I):
+                        return intro.group(),m.group()
+    return "",""
