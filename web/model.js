@@ -270,6 +270,7 @@ const Forge = (() => {
   function filter(jobs,state,f,match=()=>({rank:4,entries:[],overlap:[]}),now=Date.now()){
     const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
+      if(f.intake&&!f.intake.keys.has(j.key))return false;
       if(f.extraBoards&&!f.extraBoards.has(j.board))return false;
       if (f.platform==="directory"&&!j.discovered) return false;
       if (f.platform&&f.platform!=="directory"&&j.source!==f.platform) return false;
@@ -351,6 +352,28 @@ const Forge = (() => {
       related:new Set(jobs.filter(j=>j.related?.length&&!j.missing).map(j=>j.key))
     };
   }
+  function breakdown(jobs,state,report){
+    // Account for each snapshot row once. An applied role can also be missing.
+    const visible=[],companies=new Set();
+    let handled=0,hidden=0;
+    for(const job of jobs){
+      if(info(state,job.key).status!=="new"){handled++;continue;}
+      if(job.limit||job.higher||job.missing){hidden++;continue;}
+      visible.push(job);
+      companies.add(job.company.trim().toLowerCase());
+    }
+    const groups=changes(report,jobs);
+    const precise=value=>typeof value==="string"&&/T\d\d:\d\d.*(?:Z|[+-]\d\d:\d\d)$/.test(value)?Date.parse(value):NaN;
+    const end=precise(report?.end);
+    // A supplement can overlap both intake groups. Never derive a time
+    // ordering from a release or report containing only the calendar day.
+    const after=new Set(jobs.filter(j=>(groups.new.has(j.key)||groups.baseline.has(j.key))&&
+      precise(j.first)>end).map(j=>j.key));
+    const subset=keys=>({keys,count:visible.filter(j=>keys.has(j.key)).length});
+    return {visible:visible.length,companies:companies.size,handled,hidden,
+      new:subset(groups.new),baseline:subset(groups.baseline),after:subset(after),
+      sponsor:visible.filter(j=>j.visaQuote&&!j.changed).length};
+  }
   // The overview is a shortcut, not an application status or an eligibility
   // score. Do not surface unavailable sources or roles the user put aside.
   function focus(jobs,state,report,syncs={},now=Date.now()){
@@ -387,6 +410,6 @@ const Forge = (() => {
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
           read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo,
-          jobHash,linkedJob,clockWindow,levelLabel};
+          jobHash,linkedJob,clockWindow,levelLabel,breakdown};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

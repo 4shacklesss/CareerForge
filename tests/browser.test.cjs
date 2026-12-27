@@ -1314,7 +1314,11 @@ test("watchlist distinguishes candidates and paused boards from verified sources
     syncs:{"xgh-demo.co":{success:"2027-01-02"},b:{error:"TimeoutError"},c:{success:"2027-01-01"}},
     watchInfo:{rejected:2,duplicates:1}
   });
-  assert.match(ui.runinfo.textContent,/1 家内置公司 \+ 1 个自选招聘板/);
+  assert.match(ui.runinfo.textContent,/2 个招聘板/);
+  ui.btn("runinfo","看懂数字").click();
+  assert.match(ui.numbersContent.all().map(n=>n.textContent).join(" "),/自带 1 个公开招聘板.*自选并验证 1 个/);
+  assert.equal(ui.numbersContent.all().filter(n=>n.className==="numbersRow").length,1);
+  ui.numbersClose.click();
   assert.match(ui.watchState.textContent,/待验证 1 个，已暂停 1 个/);
   assert.match(ui.watchState.textContent,/未识别 2 行/);
   const state=Forge.visit(Forge.blank(),"xgh-demo.co:777",999);
@@ -1390,7 +1394,10 @@ test("directory probes, adopted boards and built-ins have separate counts and fi
       {name:"Campus",slug:"Discovered",source:"Greenhouse",day:"2027-01-10",seen:50,matches:1,result:"tracked"},
       {name:"Unknown",slug:"other",source:"Lever",day:"2027-01-10",result:"error",note:"limit"}]}};
   const ui=mount(new Map(),false,feed);
-  assert.match(ui.runinfo.textContent,/1 家内置公司 \+ 1 个自动发现/);
+  assert.match(ui.runinfo.textContent,/2 个招聘板/);
+  ui.btn("runinfo","看懂数字").click();
+  assert.match(ui.numbersContent.all().map(n=>n.textContent).join(" "),/自带 1 个公开招聘板.*后续发现并验证 1 个/);
+  ui.numbersClose.click();
   assert.match(ui.directoryTitle.textContent,/已接入 1 个招聘板 · 已试查 2 个/);
   assert.ok(ui.directoryChecks.all().some(n=>n.textContent.includes("接口限流")));
   ui.showDiscovered.click();
@@ -1405,6 +1412,69 @@ test("directory probes, adopted boards and built-ins have separate counts and fi
   paused.showDiscovered.click();
   assert.equal(paused.detail.hidden,false);
   assert.ok(paused.detail.all().some(n=>n.textContent.includes("历史资料")));
+});
+
+test("catalog math subtracts handled jobs first, then restrictions, without double counting",()=>{
+  const rows=Array.from({length:8},(_,i)=>sampleJD({key:"test:"+String(i+1),id:i+1,company:i?"Alpha":" ALPHA ",
+    higher:i===3,limit:i===4||i===5?"restricted":"",missing:i===5||i===6?"2026-12-24":"",
+    visaQuote:i<=1?"support":null,changed:i===1}));
+  const state={...Forge.blank(),records:{"test:6":{status:"saved"},"test:8":{status:"applied"}}};
+  const totals=Forge.breakdown(rows,state);
+  assert.equal(totals.handled,2);
+  assert.equal(totals.hidden,3);
+  assert.equal(totals.visible,3);
+  assert.equal(totals.companies,1);
+  assert.equal(totals.sponsor,1);
+  assert.equal(totals.visible,Forge.filter(rows,state,opt).length);
+  assert.equal(totals.after.count,0);
+});
+test("supplemental discoveries need both an intake event and a precise time following the batch",()=>{
+  const times=["2026-12-26T08:00:01-08:00","2026-12-26T16:00:00Z","2026-12-26",
+    "2026-12-26T18:00:00","2026-12-26T16:00:01+00:00","2026-12-26T20:00:00Z"];
+  const rows=times.map((first,i)=>sampleJD({key:"sample:"+String(i+1),id:i+1,first,limit:i===4?"restricted":""}));
+  const keys=rows.map(j=>j.key);
+  const report={end:"2026-12-26T16:00:00Z",events:{new:[keys[0],keys[0],keys[1],keys[2]],baseline:[keys[3],keys[4]],updated:[keys[5]]}};
+  const parts=Forge.breakdown(rows,blank,report);
+  assert.equal(parts.new.keys.size,3);assert.equal(parts.new.count,3);
+  assert.equal(parts.baseline.count,1);
+  assert.deepEqual([...parts.after.keys],[keys[0],keys[4]]);
+  assert.equal(parts.after.count,1);
+  for(const end of [null,"2026-12-26","bad","2026-12-26T16:00:00"]){
+    assert.equal(Forge.breakdown(rows,blank,{...report,end}).after.keys.size,0);
+  }
+  assert.equal(Forge.filter(rows,blank,{...opt,intake:parts.after}).length,1);
+  assert.equal(Forge.filter(rows,blank,{...opt,intake:parts.after,more:true}).length,2);
+  assert.equal(Forge.filter(rows,blank,{...opt,intake:parts.after,search:"no-match"}).length,0);
+});
+test("number guide links to unhandled discoveries, respects active filters and recomputes after saving",()=>{
+  const first="2026-12-26T17:00:00Z";
+  const rows=[0,1,2,3].map(i=>sampleJD({id:10+i,key:"sample:"+(10+i),first,company:"Demo",kind:i?"grad":"intern",
+    limit:i===2?"restricted":"",visaQuote:i===1?"can sponsor":null}));
+  const day={day:"2026-12-26",checked:1,success:1,expected:1,seen:25,failed:0,duplicates:0,
+    end:"2026-12-26T16:00:00Z",events:{new:rows.slice(0,3).map(j=>j.key),baseline:[rows[3].key]}};
+  const store=new Map();
+  const ui=mount(store,false,{jobs:rows,boards:{sample:"Demo"},syncs:{},reports:[day]});
+  const open=()=>ui.btn("runinfo","看懂数字").click();
+  const show=label=>ui.numbersContent.all().find(n=>n.tag==="button"&&n.attrs["aria-label"]?.startsWith(label));
+  open();assert.equal(ui.numbersPanel.open,true);
+  assert.equal(show("新增发现").textContent,"查看 2 条");
+  assert.equal(show("日报后补收").textContent,"查看 3 条");
+  show("新增发现").click();
+  assert.equal(ui.numbersPanel.open,false);
+  assert.equal(ui.list.children.length,2);
+  ui.btn("kinds","实习").click();assert.equal(ui.list.children.length,1);
+  assert.equal(store.size,0);
+  ui.btn("detail","加入待投").click();
+  assert.equal(ui.list.children[0].className,"empty");
+  assert.equal(ui.detail.hidden,true);
+  open();assert.equal(show("新增发现").textContent,"查看 1 条");
+  show("首次接入").click();
+  assert.equal(ui.list.children[0].attrs["data-job"],rows[3].key);
+  open();show("注明可担保").click();
+  assert.equal(ui.list.children.length,1);
+  assert.equal(ui.list.children[0].attrs["data-job"],rows[1].key);
+  ui.activeFilters.children[0].click();
+  assert.equal(ui.list.children.length,2);
 });
 
 const Dive=require("../web/dive.js");

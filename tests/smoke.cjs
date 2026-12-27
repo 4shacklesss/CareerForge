@@ -845,6 +845,42 @@ async function verifyTimezones(browser){
   }
   console.log(JSON.stringify(results));
 }
+async function verifyNumbers(browser){
+  const context=await browser.newContext({viewport:{width:1280,height:900}});
+  try{
+    const page=await context.newPage(),errors=[];
+    page.setDefaultTimeout(5000);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+    await page.goto(url);
+    const q=sel=>page.locator(sel),open=()=>q("#numbersOpen").click();
+    const count=()=>q("#list .card").count(),initial=await count();
+    await open();
+    assert.ok((await q(".numbersHero").innerText()).includes("发现 "+initial+" 个岗位"));
+    const choices=await q(".numbersRow button").allTextContents();
+    assert.ok(choices.length>=1);
+    for(const width of [1280,860,620,480,390,320]){
+      await page.setViewportSize({width,height:840});
+      assert.ok(await q("#numbersPanel").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+      if(width===390)await shot(page,"numbers-mobile");
+    }
+    await q("#numbersClose").click();
+    for(const [index,text] of choices.entries()){
+      await open();
+      const action=q(".numbersRow button").nth(index),expected=Number(text.match(/\d+/)[0]);
+      if(!expected){
+        assert.ok(await action.isDisabled());await q("#numbersClose").click();continue;
+      }
+      await action.click();
+      assert.equal(await count(),expected);
+      await q("#activeFilters .clearOne").first().click();
+      assert.equal(await count(),initial);
+    }
+    assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),[]);
+    assert.deepEqual(errors,[]);
+  }finally{await context.close();}
+}
+
 async function verifyOverview(page){
   const el=id=>page.locator("#"+id);
   for(const width of [390,320]){
@@ -859,7 +895,7 @@ async function verifyOverview(page){
     await el("sponsor").check();
     await el("filtersToggle").click();
     assert.ok(await el("sponsor").isHidden());
-    await el("activeFilters").getByRole("button",{name:"取消筛选 明确担保"}).click();
+    await el("activeFilters").getByRole("button",{name:"取消筛选 注明可担保"}).click();
     assert.ok(await el("activeFilters").isHidden());
     await el("reportToggle").click();
     await layout(page,width);
@@ -1056,6 +1092,7 @@ async function run(){
     await verifyEducation(browser);
     await verifySnapshotClock(browser);
     await verifyDeepDive(browser);
+    await verifyNumbers(browser);
     await verifyLiveDeadline(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);

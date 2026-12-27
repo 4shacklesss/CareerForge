@@ -281,7 +281,7 @@
       metric(labels[key],groups[key].size,()=>selectSegment(key,groups));
     }
     const catalog=Forge.filter(jobs,state,{tab:"new",search:"",order:"fit"});
-    metric("明确担保",catalog.filter(j=>j.visaQuote&&!j.changed&&!j.missing).length,()=>{
+    metric("注明可担保",catalog.filter(j=>j.visaQuote&&!j.changed&&!j.missing).length,()=>{
       clearFilters();f.sponsor=$("sponsor").checked=true;selected="";draw();
     });
     metric("公司轮看",new Set(catalog.map(j=>j.company.toLowerCase().trim())).size,()=>{
@@ -406,7 +406,7 @@
   }
   function clearFilters(){
     resetConditions();
-    segment=""; f.keys=null; f.extraBoards=null; f.platform=$("platform").value="";
+    segment=""; f.keys=null; f.intake=null; f.extraBoards=null; f.platform=$("platform").value="";
     f.matchMode=$("matchMode").value="";
     f.kind=""; f.search=$("search").value=""; f.area=$("area").value="";
     f.sponsor=$("sponsor").checked=false; f.more=$("more").checked=false;
@@ -423,9 +423,10 @@
       panel.append(action);
     };
     if(segment)chip(labels[segment],()=>{segment="";f.keys=null;});
+    if(f.intake)chip(f.intake.name,()=>{f.intake=null;});
     if(f.extraBoards)chip("手动扩展 · "+discovery.lastExplore.day,()=>{f.extraBoards=null;});
     if(f.kind)chip(kinds[f.kind],()=>{f.kind="";});
-    if(f.sponsor)chip("明确担保",()=>{f.sponsor=$("sponsor").checked=false;});
+    if(f.sponsor)chip("注明可担保",()=>{f.sponsor=$("sponsor").checked=false;});
     for(const id of ["area","platform","matchMode",...extraFilters]){
       if(f[id])chip($(id).selectedOptions?.[0]?.textContent||f[id],()=>{f[id]=$(id).value="";});
     }
@@ -498,16 +499,16 @@
       if(segment) meta.append(el("span","status",Forge.tabs[Forge.info(state,j.key).status]));
       if(j.related?.length) meta.append(el("span","status","可能重复"));
       if(j.levelEvidence?.field==="temporary")meta.append(el("span","status","短期 · 约 12 周"));
-      if(j.visaQuote&&!j.missing) meta.append(el("span","visa","明确担保"));
+      if(j.visaQuote&&!j.missing&&!j.changed) meta.append(el("span","visa","注明可担保"));
       if(j.noSponsorQuote&&!j.missing) meta.append(el("span","visa restricted","不提供担保"));
       if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
       if(f.tab==="applied") meta.append(el("span","applied",Forge.info(state,j.key).date));
       b.append(head,el("strong","role",j.title),meta);
       const factsForRow=terms(j);
-      if(f.publishedMode||["published","time"].includes(f.order)||segment==="new"){
+      if(f.publishedMode||["published","time"].includes(f.order)||segment==="new"||f.intake){
         const pub=Forge.publication(j,now);
         factsForRow.unshift([pub?.text||"发布日待核",!pub?.known]);
-        if(f.order==="time"||segment==="new")factsForRow.unshift(["首次发现 "+date(j.first),false]);
+        if(f.order==="time"||segment==="new"||f.intake)factsForRow.unshift(["首次发现 "+date(j.first),false]);
       }
       const track=f.area&&Forge.selectedArea(j,f.area);
       if(track)factsForRow.unshift([Forge.areaNames[track.area]+" · "+Forge.areaKinds[track.kind],track.kind==="option"]);
@@ -1080,6 +1081,57 @@
       draw();
     };
   }
+  function showNumbers(base,found,passed){
+    const panel=$("numbersPanel"),box=$("numbersContent");
+    const tally=Forge.breakdown(jobs,state,daily);
+    const note=text=>el("p","",text);
+    const title=text=>el("h3","",text);
+    function go(action){
+      panel.close();clearFilters();selected="";f.tab="new";
+      action();draw();
+      $("summary").scrollIntoView?.({block:"nearest"});
+    }
+    box.replaceChildren();
+    const overview=el("div","numbersHero");
+    overview.append(el("strong","","发现 "+tally.visible+" 个岗位 · "+tally.companies+" 家公司"),
+      note("按当前求职进度计算，暂不套用搜索和筛选条件。每个招聘板的职位编号单独计数，仍需核对个人资格。"));
+    const totals=el("div","numbersGrid");
+    for(const [name,n] of [["库内记录",jobs.length],["已处理",tally.handled],["默认隐藏",tally.hidden]]){
+      const cell=el("div","");
+      cell.append(el("small","",name),el("strong","",n));totals.append(cell);
+    }
+    box.append(overview,totals,note("已处理包括待投、已投和暂缓。其余记录中，受限、要求研究生学历或暂未列出的岗位默认隐藏。"),
+      title("从哪里找岗位？"),
+      note("项目自带 "+base+" 个公开招聘板，后续发现并验证 "+found+" 个，自选并验证 "+passed+" 个。有的公司有多个招聘板，也有公司暂时没有合适的岗位。"));
+    if(daily)box.append(title(daily.day+" 的日报"),
+      note("该批检查 "+(daily.checked??daily.success+daily.failed)+" / "+daily.expected+" 个招聘板。批次结束后接入的来源不会改写当时的检查数量。下方按钮只看仍在默认「发现」里的岗位。"));
+    const actionRow=(name,body,count,apply)=>{
+      const line=el("div","numbersRow"),copy=el("div","");
+      copy.append(el("strong","",name),note(body));
+      const open=btn("查看 "+count+" 条","",()=>go(apply));
+      open.disabled=!count;
+      open.setAttribute("aria-label",name+"，查看 "+count+" 条");
+      line.append(copy,open);box.append(line);
+    };
+    function intake(key,name,text){
+      const {keys,count}=tally[key];
+      const excluded=keys.size-count;
+      actionRow(name+" · "+keys.size,text+(excluded?" 其中 "+excluded+" 条已处理或不在默认列表。":""),count,()=>{
+        f.intake={keys,name:daily.day+" · "+name};
+      });
+    }
+    if(daily){
+      intake("new","新增发现","这天才从已有招聘板找到的职位。可能早已发布，也可能是修复漏报后才找到的。");
+      intake("baseline","首次接入","新招聘板第一次接入时已有的职位。和新增发现分开统计。");
+      if(tally.after.keys.size)intake("after","日报后补收","上面两组中，在本批结束后才收录的部分，不要重复相加。");
+    }
+    box.append(title("招聘方是否提供签证担保？"));
+    actionRow("注明可担保","招聘原文明确写了可提供担保，个人资格还需确认。只在申请表询问是否需要担保的岗位不会计入。",tally.sponsor,()=>{
+      f.sponsor=$("sponsor").checked=true;
+    });
+    panel.showModal();panel.scrollTop=0;
+  }
+  $("numbersClose").onclick=()=>$("numbersPanel").close();
   function sources(){
     const dates=Object.values(syncs).map(s=>s.success).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b));
     const paused=key=>custom[key]===false||(automated.has(key)&&discovery.enabled===false);
@@ -1088,7 +1140,10 @@
     const found=discovery.enabled===false?0:[...automated].filter(k=>syncs[k]?.success).length;
     const active=Object.keys(custom).filter(k=>custom[k]);
     const passed=active.filter(k=>syncs[k]?.success).length;
-    $("runinfo").textContent=base+" 家内置公司"+(found?" + "+found+" 个自动发现":"")+(passed?" + "+passed+" 个自选招聘板":"")+" · "+jobs.length+" 条记录 · 最近数据 "+date(dates.at(-1))+(failed?" · "+failed+" 个来源失败":"");
+    $("runinfo").textContent=(base+found+passed)+" 个招聘板 · "+jobs.length+" 条记录 · 最近数据 "+date(dates.at(-1))+(failed?" · "+failed+" 个来源失败":"");
+    const explain=btn("看懂数字","exploreGuide",()=>showNumbers(base,found,passed));
+    explain.id="numbersOpen";explain.setAttribute("aria-haspopup","dialog");
+    explain.setAttribute("aria-controls","numbersPanel");
     const how=btn("找更多公司","exploreGuide",()=>{
       $("settings").click();
       const section=$("directoryTitle").parentElement;
@@ -1097,7 +1152,7 @@
       section.scrollIntoView({block:"start"});
     });
     how.setAttribute("aria-haspopup","dialog");
-    $("runinfo").append(how);
+    $("runinfo").append(explain,how);
     $("watchState").textContent=watchInfo.warning||("自选招聘板 · 已通过 "+passed+" 个，待验证 "+(active.length-passed)+" 个，已暂停 "+(Object.keys(custom).length-active.length)+" 个。"+
       (watchInfo.duplicates?"已跳过重复链接 "+watchInfo.duplicates+" 条。":"")+(watchInfo.rejected?"未识别 "+watchInfo.rejected+" 行，请核对 Watch.txt。":""));
     $("sources").replaceChildren();

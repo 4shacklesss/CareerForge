@@ -76,7 +76,7 @@
         </optgroup>
       </select>
       <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
-      <label class="check"><input type="checkbox" id="sponsor">明确提供担保</label>
+      <label class="check" title="招聘原文明确提到可提供签证担保，仍需核对个人条件"><input type="checkbox" id="sponsor">注明可担保</label>
     </div>
     <button id="filtersToggle" aria-controls="basicOptions filtersPanel" aria-expanded="false">更多筛选</button>
   </div>
@@ -278,6 +278,10 @@
   </details>
   <p id="watchState"></p>
   <input id="findSource" type="search" aria-label="查找公司来源" placeholder="搜索公司、平台或更新失败"><div id="sources"></div>
+</dialog>
+<dialog id="numbersPanel" aria-labelledby="numbersTitle">
+  <div class="line"><h2 id="numbersTitle">看懂岗位数字</h2><button id="numbersClose" class="quiet">关闭</button></div>
+  <div id="numbersContent"></div>
 </dialog>
 <dialog id="dive" aria-labelledby="diveTitle">
   <div class="labBar">
