@@ -28,6 +28,15 @@ class Catalog(unittest.TestCase):
         self.assertEqual(sum(bool(j.get("visaQuote")) for j in jobs),2)
         self.assertTrue(all(j["url"].endswith(str(j["id"])) for j in jobs))
 
+    def test_sync_row_order_does_not_change_rendered_feed(self):
+        now="2026-12-21T08:00:00+00:00"
+        entries=[(key,now,now,None) for key in ("stripe","affirm")]
+        sql="INSERT OR REPLACE INTO syncs VALUES(?,?,?,?)"
+        self.db.executemany(sql,entries)
+        first=json.dumps(snapshot(self.db))
+        self.db.executemany(sql,reversed(entries))
+        self.assertEqual(first,json.dumps(snapshot(self.db)))
+
     def test_complete_response_only(self):
         for bad in [board(),{},dict(jobs=[post()],meta={"total":3}),board(post(),post(title="different")),board(post(pid=True))]:
             with self.assertRaises(ValueError):

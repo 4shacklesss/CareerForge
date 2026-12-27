@@ -381,7 +381,9 @@ def snapshot(db, directory_enabled=True):
             record["paused"]=True
             record["limit"]="该来源已暂停"
         jobs.append(record)
-    syncs = {b:{"checked":t,"success":s,"error":e} for b,t,s,e in db.execute("SELECT * FROM syncs")}
+    # REPLACE can move an unchanged board to the end of the table. A restored
+    # public catalog and an in-place refresh must still render identical bytes.
+    syncs = {b:{"checked":t,"success":s,"error":e} for b,t,s,e in db.execute("SELECT * FROM syncs ORDER BY board")}
     changes.related(jobs)
     audits=json.loads((ROOT/"docs/source-audit.json").read_text(encoding="utf8"))
     verified={v["board"]:dict(checked=v["checked"],count=v["count"]) for v in audits
