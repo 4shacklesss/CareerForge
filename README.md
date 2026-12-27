@@ -1,4 +1,4 @@
-# CareerForge V0.34 · 2027 届美国软件工程求职工作台
+# CareerForge V0.35 · 2027 届美国软件工程求职工作台
 
 先看求职日报，再从符合毕业时间、技术方向的岗位中选出今天要投的机会。资料和投递记录保存在浏览器，自选招聘板由本地项目维护。无需账号、API Key 或付费模型。
 
@@ -38,6 +38,8 @@
 打开本机链接时，工作台会按当前进度进入对应标签，并保留历史或受限岗位的提示。页面不会因此访问招聘官网、改变投递进度或新增浏览记录。链接只适用于对应路径和带有该编号的快照。
 
 ### 区分发布和发现
+
+SmartRecruiters 读取 [Posting API](https://developers.smartrecruiters.com/docs/endpoints) 的 `releasedDate`，标为「平台发布」。该日期不能说明空缺是否仍然紧急。标题写实习但合同字段写长期职位时，卡片上会出现「合同类型待核」。看到「人才储备」时，投递前核对当前是否有具体空缺。
 
 “最近发布优先”按招聘板提供的日期排列。Greenhouse 取 [first_published](https://docs.greenhouse.io/job-board.html)，Ashby 取 [publishedAt](https://developers.ashbyhq.com/docs/public-job-posting-api)，后者是最近一次发布时间。Lever 的创建日期不作为发布日期。信息缺失或日期待核的岗位保留在列表里。“最近发现优先”则按工作台首次见到岗位的时刻排序。
 
@@ -187,11 +189,13 @@
 
 #### 手动关注
 
-每行粘贴一个公开招聘板或职位的 HTTPS 链接。支持 job-boards.greenhouse.io、boards.greenhouse.io、jobs.lever.co、jobs.ashbyhq.com。使用 UTF-8 保存，最大 512 KiB，# 开头的行视为注释。相同平台和招聘板去重。只从链接提取平台和招聘板标识，再访问对应公开 API。请使用无个人参数的链接，原始文本会留在 Watch.txt。
+每行粘贴一个公开招聘板或职位的 HTTPS 链接。支持 job-boards.greenhouse.io、boards.greenhouse.io、jobs.lever.co、jobs.ashbyhq.com、jobs.smartrecruiters.com。SmartRecruiters 也支持 careers.smartrecruiters.com 的公司根页，只读取美国职位。使用 UTF-8 保存，最大 512 KiB，# 开头的行视为注释。相同平台和招聘板去重。只从链接提取平台和招聘板标识，再访问对应公开 API。请使用无个人参数的链接，原始文本会留在 Watch.txt。
 
 每个本地日与自动发现共享 5 个试查名额，自选来源优先。自选来源首次验证失败至少等 7 天，验证通过的板每轮继续更新。在“数据与备份”查看通过数、尚待验证数、错误与暂停状态。删除某行或移走 Watch.txt 会在下次构建时暂停对应自选来源，保留历史。空列表无法证明接口完整，暂不通过。自选来源使用招聘板标识展示，同公司跨平台可能重复。重新生成的个人 HTML 包含自选来源及岗位，分发请使用干净的发布包。
 
 ## 公开岗位快照和验证边界
+
+V0.35 加入 Bosch Group、Cahoot 和 Western Digital 的美国公开招聘板。122 个来源共保留 237 条，空白进度默认可见 148 条（79 条实习、69 条校招或初级），覆盖 49 家公司。另有 30 条一年经验拓展。查看 [SmartRecruiters 验证范围和实际例子](docs/POSTINGS.md)。
 
 V0.34 于 12 月 27 日零点复核 24 个候选入口。3 个接入，15 个没有通过初筛的岗位，1 个重复，2 个返回 404，3 个列表为空。当前共 119 个来源，232 条库内记录，默认 146 条（实习 77、校招或初级 69），来自 47 家公司。另有 30 条经验拓展。新增公司有 Appian、Boson AI 与 Woven by Toyota。受限记录中保留学历、工作经验等条件供复查。
 
