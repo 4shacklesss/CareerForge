@@ -204,3 +204,19 @@ class SmartPostings(unittest.TestCase):
             self.assertEqual(education.classify("Intern",text)["status"],"advanced")
             self.assertNotEqual((education.classify("Intern","Preferred: "+text) or {}).get("status"),"advanced")
 
+    def test_partial_detail_failure_survives_refresh_and_recovery(self):
+        with closing(catalog.connect(":memory:")) as db:
+            def run(when,reader):
+                catalog.refresh(db,[BOARD],loader=lambda key:feeds.fetch(key,reader),now=when)
+                return catalog.snapshot(db)
+            original=run(START,fixture())
+            self.assertEqual(len(original["jobs"]),1)
+            broken=run(END,fixture(items=[row(2),row(3)],edit_detail=lambda d:d.update(active=d["id"]!=str(ID+2))))
+            self.assertTrue(broken["syncs"][BOARD]["error"])
+            self.assertEqual(broken["jobs"],original["jobs"])
+            recovered=run("2026-12-22T12:00:00+00:00",fixture(items=[row(),row(2)]))
+            self.assertFalse(recovered["syncs"][BOARD]["error"])
+            self.assertEqual(len(recovered["jobs"]),2)
+            same=next(j for j in recovered["jobs"] if j["id"]==ID)
+            self.assertEqual(same["first"],START)
+            self.assertFalse(same["missing"])
