@@ -7,7 +7,7 @@ from datetime import date, datetime
 import json
 import re
 
-from . import board_fields, submission, technical, tracks
+from . import board_fields, levels, submission, technical, tracks
 
 MAX_PAYLOAD=131072
 MODE={"attendance","hybrid","onsite","remote","conflict"}
@@ -20,6 +20,7 @@ JOB={
     "reviewed":"day?","published":"day","changed":bool,"indexed":bool,"higher":bool,
     "dateConflict":bool,"visaConflict":[str],"fieldsChecked":bool,
     "locationEvidence":{"primary":str,"office":str,"quote":str,"source":{"title","metadata"}},
+    "levelEvidence":{"source":{"metadata"},"field":{levels.FIELD},"quote":set(levels.TYPES)},
     "technical":[{"kind":set(technical.KINDS),"quote":str,"heading":str,"headingSource":{"list"},"skills":[str]}],
     "boardPay":[{"source":{"salaryRange","compensationTiers","summaryComponents"},"tier":str,
                  "low":str,"high":str,"interval":str,"currency":{"USD"},"unit":{"hour","month","year"}}],
@@ -38,7 +39,7 @@ JOB={
 BASE=set("board id title location kind areas skills window reason check quote".split())
 OBJECT_FIELDS={
     "workplace":("mode","evidence"),"degree":("status","evidence"),"deadline":("kind","when","evidence"),
-    "locationEvidence":("primary","office","source","quote")
+    "locationEvidence":("primary","office","source","quote"),"levelEvidence":("source","field","quote")
 }
 ROW_FIELDS={
     "areaEvidence":("area","kind","quote"),
@@ -131,6 +132,9 @@ def posting(job,board,pid,*,text=local_text):
             type(job["id"]) is type(pid) and job["title"].strip(),"posting")
     for key in job.keys() & OBJECT_FIELDS.keys():
         require(set(OBJECT_FIELDS[key])<=job[key].keys(),"incomplete evidence")
+    if "levelEvidence" in job:
+        require(type(pid) is int and not board.startswith(("lv-","xlv-","ash-","xash-")) and
+                not job.get("changed") and levels.TYPES[job["levelEvidence"]["quote"]]==job["kind"],"employment type")
     for key in job.keys() & ROW_FIELDS.keys():
         rows=job[key]["evidence"] if key in OBJECT_FIELDS else job[key]
         require(rows and all(set(ROW_FIELDS[key])<=r.keys() and r["quote"].strip() for r in rows),"incomplete passage")

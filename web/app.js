@@ -888,6 +888,11 @@
     detailClock.push(()=>{published.textContent=Forge.publication(j)?.text||"发布日待核";});
     stamps.append(published,el("span","","首次发现 "+date(j.first)),el("span","","最近见到 "+date(j.last)));
     panel.append(stamps);
+    if(j.levelEvidence){
+      const proof=j.levelEvidence;
+      panel.append(el("p","place",(j.kind==="intern"?"实习":"校招 / 初级")+"　·　"+
+        proof.field+" · "+proof.quote+"　/　"+j.source+" · "+date(j.last)));
+    }
     if(j.locationEvidence){
       const proof=j.locationEvidence,block=el("details","officeProof");
       block.append(el("summary","","办公城市来自招聘板的办公室信息"),

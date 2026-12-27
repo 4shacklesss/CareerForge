@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-from . import catalog, feeds, public_data, worksites
+from . import catalog, feeds, levels, public_data, worksites
 
 
 # A deliberately broader shortlist for human review. These patterns do NOT
@@ -28,7 +28,7 @@ def excluded(post):
     raw=post["title"]
     title=catalog.clean(raw)[:180]
     relevant=bool(catalog.ROLE.search(raw) and catalog.ROLE.search(title))
-    early=bool(post.get("internship") or catalog.LEVEL.search(title))
+    early=bool(levels.resolve(title,post)[0])
     if catalog.SENIOR.search(title):
         return "senior",None
     if not relevant:
@@ -37,7 +37,7 @@ def excluded(post):
         reason="level"
     else:
         reason="location"
-    if not (early or EARLY.search(title)) or not (TECHNICAL.search(title) and BUILD.search(title)):
+    if not (early or EARLY.search(title) or levels.employment(post) in levels.TYPES) or not (TECHNICAL.search(title) and BUILD.search(title)):
         return reason,None
     location,_=worksites.resolve(post,title,catalog.clean)
     if not worksites.is_us(location):
@@ -106,6 +106,9 @@ def evidence(job,post):
         yield "boardPay",row in fields.get("pay",[])
     if proof or job.get("locationEvidence"):
         yield "locationEvidence",actual==job["location"] and proof==job.get("locationEvidence")
+    if job.get("levelEvidence"):
+        kind,proof=levels.resolve(title,post)
+        yield "levelEvidence",kind==job.get("kind") and proof==job["levelEvidence"]
 
 
 def inspect(board,site,batch):

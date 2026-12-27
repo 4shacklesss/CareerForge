@@ -60,6 +60,11 @@ test("differences use source evidence while omitting personal text, dated activi
   assert.doesNotMatch(JSON.stringify(resume),/private-|second-draft/);
   assert.ok(!full.rows.some(row=>["初筛限制","简历提及"].includes(row.label)));
   assert.deepEqual(cell(full,"办公方式").proof,["招聘板 · OnSite"]);
+  const types=JobComparison.table([
+    {...base,kind:"intern",levelEvidence:{field:"Employment Type",quote:"Summer Internship"}},
+    {...other,kind:"grad",levelEvidence:{field:"Employment Type",quote:"Full-Time: New Grad"}}],context,true);
+  assert.deepEqual(cell(types,"岗位类型").proof,["Employment Type · Summer Internship"]);
+  assert.deepEqual(cell(types,"岗位类型",1).proof,["Employment Type · Full-Time: New Grad"]);
   assert.deepEqual(JobComparison.table([base,other],context,true).rows,[]);
   const extra={...other,degree:{...other.degree,evidence:[{kind:"bachelor",quote:"Bachelor in EE"}]}};
   const only=JobComparison.table([base,extra],context,true);

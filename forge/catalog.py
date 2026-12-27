@@ -12,7 +12,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               records, technical, tracks, watchlist, worksites)
+               levels, records, technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +32,7 @@ ROLE = re.compile("|".join(rule.pattern for rule in (CORE_ROLE, DEPLOYED, SPECIA
 BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
                             r"(?:(?:build|develop|implement)(?:ing)?|writ(?:e|ing)|ship(?:ping)?) (?:\w+ ){0,3}"
                             r"(?:software|code|APIs?|applications?))\b", re.I)
-LEVEL = re.compile(r"\b(?:interns?|internships?|new grad\w*|university grad\w*|college grad\w*|early career|entry[ -]level|engineer I|graduate 2027)\b", re.I)
+LEVEL = levels.LEVEL
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
 
 
@@ -104,7 +104,10 @@ def clean(value):
 def extract(board, p, text):
     title = clean(p["title"])[:180]
     location,location_proof=worksites.resolve(p,title,clean)
-    if not (worksites.is_us(location) and ROLE.search(title) and (LEVEL.search(title) or p.get("internship"))) or SENIOR.search(title):
+    if not worksites.is_us(location) or not ROLE.search(title) or SENIOR.search(title):
+        return None
+    kind,level_proof=levels.resolve(title,p)
+    if not kind:
         return None
     role_quote=""
     if DEPLOYED.search(title) and not re.search(r"\bsoftware\b",title,re.I):
@@ -115,7 +118,6 @@ def extract(board, p, text):
                   activity.start()-80)
         end=text.find(". ",activity.end())
         role_quote=text[start:min(end+1 if end>=0 else len(text),activity.end()+100)].strip()
-    kind = "intern" if p.get("internship") or re.search(r"\bintern(?:ship)?s?\b",title,re.I) else "grad"
     areas = tracks.titles(title)
     degree=education.classify(title,text)
     higher=bool(degree and degree["status"]=="advanced")
@@ -133,6 +135,9 @@ def extract(board, p, text):
     job.update(facts)
     if location_proof:
         job["locationEvidence"]=location_proof
+    if level_proof:
+        job["levelEvidence"]=level_proof
+        job["reason"]="岗位类型来自招聘板的招聘类型字段，请另行核对毕业时间与任职条件。"
     if role_quote:
         job["roleQuote"]=role_quote
     if facts.get("dateQuote") and not higher:
@@ -185,6 +190,13 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
                                   or not clean(p["title"]).casefold().startswith(job["title"].casefold()))
                 if job.get("visaQuote") and (eligibility.NO_SPONSOR.search(text) or eligibility.CAUTION.search(text)):
                     job["changed"]=True
+                job.pop("levelEvidence",None)
+                if levels.employment(p):
+                    kind,proof=levels.resolve(clean(p["title"])[:180],p)
+                    if kind!=job["kind"]:
+                        job["changed"]=True
+                    elif proof:
+                        job["levelEvidence"]=proof
                 if job["changed"]:
                     job["sourceTitle"] = clean(p["title"])[:180]
                     job["sourceLocation"] = clean((p.get("location") or {}).get("name") or "")[:180]
@@ -213,12 +225,14 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
             if job.get("changed"):
                 # Old provider fields and the evidence derived from them must
                 # be invalidated together, even when extraction no longer matches.
-                for field in ("areaEvidence","technical","locationEvidence","deadline",
+                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","deadline",
                               "degree","boardPay","fieldsChecked",*conditions.FIELDS):
                     job.pop(field,None)
             # Keep legacy content digests stable while tracking structured
             # fields that can change independently of the location label.
             extra_changed=bool(previous and (board_fields.changed(previous,job) or
+                (previous.get("levelEvidence") and previous["levelEvidence"]!=job.get("levelEvidence")) or
+                previous["kind"]!=job["kind"] or previous.get("changed",False)!=job.get("changed",False) or
                 any(previous.get(k)!=job.get(k) for k in ("locationEvidence","deadline"))))
             published=publication_day(p,sites[board][0])
             job.pop("published",None)
@@ -334,7 +348,7 @@ def snapshot(db, directory_enabled=True):
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","noSponsorQuote","visaCaution",
-                          "visaConflict","dateConflict","technical","areaEvidence","locationEvidence","deadline","degree","boardPay",*conditions.FIELDS):
+                          "visaConflict","dateConflict","technical","areaEvidence","locationEvidence","levelEvidence","deadline","degree","boardPay",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),
                           location=record.get("sourceLocation") or "地点待核对",skills=[],areas=[],

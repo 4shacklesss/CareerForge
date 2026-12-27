@@ -105,7 +105,7 @@ def related(jobs):
     groups=defaultdict(list)
     for row in jobs:
         if row["location"] and not row.get("changed"):
-            groups[(row["board"],norm(row["title"]),norm(row["location"]))].append(row)
+            groups[(row["board"],row["kind"],norm(row["title"]),norm(row["location"]))].append(row)
     for group in groups.values():
         if len(group)>1 and any(not j["missing"] for j in group):
             for row in group:
