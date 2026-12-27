@@ -14,6 +14,7 @@ class SyncLab(unittest.TestCase):
         expected={
             "scan":["hold","missing","withdrawn"],"boundary":["hold","hold","returned"],
             "roster":["hold","returned","missing"],"shelf":["withdrawn","hold","returned"],
+            "delivery":["hold","returned","hold"],"recheck":["hold","hold","returned"],
             "rescan":["returned","hold","missing"],"repeat":["hold","withdrawn","hold"]}
         original=catalog.connect
         def check_db(path):

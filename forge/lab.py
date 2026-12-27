@@ -53,6 +53,17 @@ CASES={
             item(102,"Python Developer",SEA,[GRAD,SUMMER],"字段冲突","存在两个招聘类型，不能靠顺序选择。"),
             item(103,"Software Engineer I",SEA,[],"校招信号","字段缺失，但标题有初级职级 I。"),
         ]),
+    "handoff":dict(
+        provider="gh",name="接手另一支团队的数据，该怎么判断？",source="迁移练习 · 模拟软件岗位",
+        task="三条岗位都在美国。对照职级和招聘类型，分别预测当前规则会把它们送到哪里。",
+        hint="先单独用标题分类。再把合同字段加回来，两次结论有什么差别？",
+        counter="如果要求招聘方在岗位标题中写清所有条件，哪些可用的结构化字段会被浪费？",
+        takeaway="分别读取标题和招聘方字段。清楚的应届类型能补上缺失的职级，但与标题矛盾的实习类型需要复核。经验要求不会因为职责相关而消失。",
+        rows=[
+            item(701,"Backend Engineer I",SEA,[SUMMER],"字段冲突","标题是初级全职信号，字段却是暑期实习，当前规则暂停收录。"),
+            item(702,"Python Developer",NY,[GRAD],"校招信号","标题没有职级，原始字段明确标记应届全职。"),
+            item(703,"Full Stack Software Engineer",SEA,[EXPERIENCED],"经验门槛","工作方向相关，但这一条明确要求有经验。"),
+        ]),
     "transfer":dict(
         provider="ash",name="换一个平台，还能用原来的规则吗？",source="迁移练习 · 模拟 Ashby 职位",
         task="现在收到另一种接口。全部职位都来自同一家公司，请独立判断各自的类别与保留条件。",

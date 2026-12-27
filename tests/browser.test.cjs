@@ -518,6 +518,7 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined,hash="")
     replaceChildren(...children){this.children=children;}
     setAttribute(k,v){this.attrs[k]=v;}
     click(){return this.onclick?.();}
+    focus(){document.activeElement=this;}
     remove(){}
     showModal(){this.open=true;}
     close(){this.open=false;}
@@ -1776,7 +1777,79 @@ function archiveLab(book,at=Date.now()){
   book.active.correction="store the job number separately from the label";
   assert.equal(Dive.finish(book,at),"");
 }
-test("all 108 browser observations match Python for their inputs, independent of the answer key",()=>{
+test("every initial or boundary condition occurs in a different transfer and every tag has delayed coverage",()=>{
+  for(const topic of ["screen","sync"]){
+    const ids=Dive.sets.filter(id=>Dive.topic(id)===topic);
+    const tags=which=>new Set(which.flatMap(id=>cases[id].rows.map(r=>r.tag)));
+    const reviews=ids.filter(id=>Dive.reviews.includes(id));
+    const transfers=ids.filter(id=>Dive.transfers.includes(id));
+    const initial=ids.filter(id=>!reviews.includes(id)&&!transfers.includes(id));
+    for(const tag of tags(initial))assert.ok(tags(transfers).has(tag),tag);
+    assert.deepEqual(tags(reviews),tags(ids));
+  }
+});
+test("a repeated original, assisted and revised answers cannot fill an independent delayed or transfer slot",()=>{
+  const book=Dive.empty(),t=Date.UTC(2026,11,27,6);
+  const s=Dive.start(book,cases,3,"origin",t);
+  s.draft.actions="looked at the title only";
+  submitLab(s,["intern","grad","grad"],"the title must imply junior",t+1);
+  Dive.run(s,cases.origin,"original",t+2);
+  submitLab(s,s.expected,"read the level",t+3);archiveLab(book,t+4);
+  const repeated=Dive.start(book,cases,3,"origin",t+5);
+  submitLab(repeated,repeated.expected,"remembered",t+6);archiveLab(book,t+7);
+  const helped=Dive.start(book,cases,5,"transfer",t+8);
+  Dive.help(helped,"answer",t+9);submitLab(helped,helped.expected,"saw answer",t+10);archiveLab(book,t+11);
+  let r=Dive.learning(book.history,cases);
+  assert.deepEqual([r.unseen,r.repeat],[{total:1,correct:0},{total:1,correct:1}]);
+  assert.deepEqual([r.helped,r.revised,r.afterAnswer],[1,1,1]);
+  assert.equal(r.chains[0].transfer,null);assert.equal(r.chains[0].delayed,null);
+  assert.equal(r.chains[0].initial.entry.attempts[0].actions,"looked at the title only");
+  assert.equal(Dive.nextTransfer(book,"screen",cases),"handoff");
+  const other=Dive.start(book,cases,5,"handoff",t+12);
+  submitLab(other,other.expected,"checked a new one",t+13);archiveLab(book,t+14);
+  const later=Dive.dueAt(book),x=Dive.start(book,cases,3,"review",later);
+  submitLab(x,["grad","intern","skip"],"wrong again",later+1);
+  submitLab(x,x.expected,"corrected",later+2);archiveLab(book,later+3);
+  r=Dive.learning(book.history,cases);
+  const path=r.chains[0];
+  assert.equal(path.tag,"经验门槛");assert.deepEqual(path.transfer.wrong,[]);
+  assert.deepEqual(path.delayed.wrong,[0]);assert.equal(path.delayed.entry.attempts[0].reason,"wrong again");
+  assert.equal(r.revised,2);assert.equal(r.afterAnswer,1);
+  const clone=JSON.parse(JSON.stringify(book));clone.history.at(-1).opened=t+50;
+  assert.equal(Dive.learning(clone.history,cases).chains[0].delayed,null);
+});
+test("partial pages and duplicate removals are routed to a previously unseen delayed exercise",()=>{
+  for(const [id,index] of [["roster",0],["shelf",1]]){
+    const book=Dive.empty(),s=Dive.start(book,cases,5,id);
+    const answers=s.expected.slice();answers[index]="withdrawn";
+    submitLab(s,answers);submitLab(s);archiveLab(book);
+    assert.equal(Dive.reviewCase(book,cases,"sync"),"recheck");
+    const next=Dive.start(book,cases,3,"recheck",Dive.dueAt(book,"sync"));
+    submitLab(next,next.expected,"new exercise",next.opened+1);archiveLab(book,next.opened+2);
+    const r=Dive.learning(book.history,cases);
+    assert.ok(r.chains[0].delayed);assert.equal(r.chains[0].transfer,null);
+    assert.deepEqual(r.chains[0].delayed.wrong,[]);
+  }
+});
+test("same-tag mistakes are grouped without merging evidence or contaminating a clean retest",()=>{
+  const book=Dive.empty(),s=Dive.start(book,cases,4,"conflict");
+  submitLab(s,["grad","grad","grad"]);submitLab(s);archiveLab(book);
+  assert.equal(Dive.nextTransfer(book,"screen",cases),"handoff");
+  const result=Dive.learning(book.history,cases);
+  assert.equal(result.chains.length,1);assert.deepEqual(result.chains[0].initial.wrong,[0,1]);
+  const ui=mount(new Map([[Dive.key,JSON.stringify(book)]]));
+  ui.diveOpen.click();ui.diveHistory.click();
+  const details=ui.diveBody.all().find(n=>n.className==="labChain");
+  details.open=true;details.ontoggle();
+  const text=details.all().map(n=>n.textContent).join(" ");
+  for(const phrase of ["checked the fields","Backend Engineer Intern","Python Developer","compared two runs"])assert.ok(text.includes(phrase));
+  const live=Dive.start(book,cases,5,"handoff");
+  const storage=new Map([[Dive.key,JSON.stringify(book)]]);
+  const screen=mount(storage);screen.diveOpen.click();screen.diveHistory.click();
+  assert.equal(screen.diveBody.all().find(n=>n.className==="labChain"),undefined);
+  assert.deepEqual(JSON.parse(storage.get(Dive.key)).active.helps,live.helps);
+});
+test("all 135 browser observations match Python for their inputs, independent of the answer key",()=>{
   assert.deepEqual(Object.keys(cases).sort(),[...Dive.sets].sort());
   let count=0;
   for(const g of Object.values(cases))for(const mode of Dive.modes){
@@ -1785,7 +1858,7 @@ test("all 108 browser observations match Python for their inputs, independent of
       count++;
     }
   }
-  assert.equal(count,108);
+  assert.equal(count,135);
   const syncCopy=structuredClone(cases.scan);
   syncCopy.rows[0].reference.original="returned";
   assert.equal(Dive.experiment(syncCopy,"original")[0].result,"hold");
@@ -1857,7 +1930,8 @@ test("help before answering, peeking at history and repeat transfer cases never 
   const next=Dive.start(book,cases,5);
   assert.equal(next.id,"alternate");
   submitLab(next);archiveLab(book);
-  const repeat=Dive.start(book,cases,5);
+  assert.equal(Dive.nextTransfer(book),"handoff");
+  const repeat=Dive.start(book,cases,5,"transfer");
   assert.equal(repeat.fresh,false);
   submitLab(repeat);archiveLab(book);
   assert.deepEqual(Dive.stats(book).transfer,{total:1,correct:1});

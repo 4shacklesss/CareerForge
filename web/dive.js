@@ -4,8 +4,8 @@
 const DiveLab=(()=>{
   const key="careerforge:deepdive:v1",day=86400000,maxText=2400;
   const tracks={
-    screen:{main:"origin",edge:"conflict",transfer:["transfer","alternate"],review:["recall","review"]},
-    sync:{main:"scan",edge:"boundary",transfer:["roster","shelf"],review:["rescan","repeat"]}
+    screen:{main:"origin",edge:"conflict",transfer:["transfer","alternate","handoff"],review:["recall","review"]},
+    sync:{main:"scan",edge:"boundary",transfer:["roster","shelf","delivery"],review:["rescan","repeat","recheck"]}
   };
   const reviews=Object.values(tracks).flatMap(t=>t.review);
   const sets=Object.values(tracks).flatMap(t=>[t.main,t.edge,...t.transfer,...t.review]);
@@ -34,13 +34,11 @@ const DiveLab=(()=>{
   const firstHelp=s=>s.helps.filter(h=>h.before===0);
   const independent=s=>!!first(s)&&firstHelp(s).length===0;
   const fresh=(book,id)=>!book.history.some(s=>s.id===id);
-  function nextTransfer(book,track="screen"){
-    const routes=[...tracks[track].transfer];
-    return routes.find(id=>fresh(book,id))||routes.sort((a,b)=>
-      book.history.filter(s=>s.id===a).length-book.history.filter(s=>s.id===b).length)[0];
+  function nextTransfer(book,track="screen",cases){
+    return suggest(book,cases,track,"transfer");
   }
-  function route(book,level,track="screen"){
-    return level===5?nextTransfer(book,track):level===4?tracks[track].edge:tracks[track].main;
+  function route(book,level,track="screen",cases){
+    return level===5?nextTransfer(book,track,cases):level===4?tracks[track].edge:tracks[track].main;
   }
   function dueAt(book,track="screen"){
     const history=book.history.filter(s=>topic(s.id)===track);
@@ -58,12 +56,64 @@ const DiveLab=(()=>{
     }
     return result;
   }
+  // Keep the user's actual first explanation. A later, assisted correction,
+  // or seeing the same exercise twice, cannot prove transfer to a new case.
+  function learning(history,cases){
+    const chains=new Map(),seen=new Set();
+    const unseen={correct:0,total:0},repeat={correct:0,total:0};
+    let helped=0,revised=0,afterAnswer=0;
+    for(const entry of history){
+      const fresh=entry.fresh&&!seen.has(entry.id);
+      seen.add(entry.id);
+      if(!first(entry))continue;
+      if(!independent(entry)){helped++;continue;}
+      const stats=fresh?unseen:repeat;
+      stats.total++;
+      if(score(entry)===3)stats.correct++;
+      else{
+        const fixed=entry.attempts.findIndex((a,i)=>i>0&&score(entry,i)===3);
+        if(fixed>0){
+          revised++;
+          if(entry.helps.some(h=>["answer","experiment"].includes(h.type)&&h.before<=fixed))afterAnswer++;
+        }
+      }
+      // One condition can occur twice in the same set. Test the condition
+      // once per set and keep all contributing rows for review.
+      const tagged=new Map();
+      for(const [i,row] of cases[entry.id].rows.entries()){
+        if(!tagged.has(row.tag))tagged.set(row.tag,[]);
+        tagged.get(row.tag).push(i);
+      }
+      for(const [tag,rows] of tagged){
+        const wrong=rows.filter(i=>first(entry).answers[i]!==entry.expected[i]);
+        const item={entry,rows,wrong};
+        let chain=chains.get(tag);
+        if(chain&&fresh&&chain.initial.entry.id!==entry.id){
+          if(entry.delayed&&entry.opened>=chain.initial.entry.end+day)chain.delayed=item;
+          if(transfers.includes(entry.id))chain.transfer=item;
+        }
+        if(wrong.length&&!chain){
+          chain={tag,initial:item,transfer:null,delayed:null};
+          chains.set(tag,chain);
+        }
+      }
+    }
+    return {unseen,repeat,helped,revised,afterAnswer,chains:[...chains.values()]};
+  }
+  function suggest(book,cases,track,kind){
+    const history=book.history.filter(s=>topic(s.id)===track);
+    const pool=tracks[track][kind];
+    const paths=cases?learning(history,cases).chains:[];
+    const used=id=>history.filter(s=>s.id===id).length;
+    const weight=id=>paths.reduce((n,p)=>{
+      if(!cases[id].rows.some(r=>r.tag===p.tag))return n;
+      const last=kind==="review"?p.delayed:p.transfer;
+      return n+(!last||last.wrong.length?2:1);
+    },0);
+    return [...pool].sort((a,b)=>used(a)-used(b)||weight(b)-weight(a))[0];
+  }
   function reviewCase(book,cases,track="screen"){
-    // Prefer unseen tests. Within that pool, exercise the user's prior errors.
-    const missed=misses(book.history,cases);
-    const weight=id=>cases[id].rows.reduce((n,r)=>n+(missed.get(r.tag)||0),0);
-    const used=id=>book.history.filter(s=>s.id===id).length;
-    return [...tracks[track].review].sort((a,b)=>used(a)-used(b)||weight(b)-weight(a))[0];
+    return suggest(book,cases,track,"review");
   }
   function revisit(history,cases){
     let tested=0,repeated=0;
@@ -106,7 +156,7 @@ const DiveLab=(()=>{
   }
   function start(book,cases,level,id,now=Date.now()){
     if(book.active||!Number.isInteger(level)||!levels[level])throw Error("invalid start");
-    id=id||route(book,level);
+    id=id||route(book,level,"screen",cases);
     if(!sets.includes(id))throw Error("invalid case");
     const due=dueAt(book,topic(id));
     if(reviews.includes(id)&&(!due||now<due))throw Error("retest not due");
@@ -295,6 +345,6 @@ const DiveLab=(()=>{
   }
   return {key,day,maxText,sets,reviews,choices,modes,names,levels,assistance,predictions,predictChange,empty,
     route,nextTransfer,dueAt,help,misses,reviewCase,revisit,prompt,transfers,topic,options,predictSync,probeOptions,
-    score,independent,firstHelp,start,check,finish,predict,experiment,run,stats,parse,notebook};
+    score,independent,firstHelp,start,check,finish,predict,experiment,run,stats,learning,parse,notebook};
 })();
 if(typeof module!=="undefined")module.exports=DiveLab;

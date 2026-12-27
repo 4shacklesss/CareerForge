@@ -74,6 +74,23 @@
 #dive .labProbe .labOriginal{white-space:pre-wrap;border-left:3px solid #a6c6ad;padding-left:10px}
 #dive .labProbe select{width:100%}
 #dive .labDue{background:var(--paper);border-color:var(--line);margin-bottom:0;font-size:14px}
+#dive .labLearning{margin:16px 0;padding:15px;border-radius:13px;background:#f2f6f2;overflow-wrap:anywhere}
+#dive .labLearning h4{margin:16px 0 0}
+#dive .labChain{border-top:1px solid #d6e2da;margin-top:9px}
+#dive .labChain>summary{display:grid;gap:7px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding:9px 0 0;cursor:pointer}
+#dive .labChain>summary strong{font-size:14px;color:var(--green)}
+#dive .labChain>summary strong::before{content:"＋ ";color:var(--muted)}
+#dive .labChain[open]>summary strong::before{content:"− "}
+#dive .labChain>summary span{font-size:12px;padding:4px 8px;border-radius:7px}
+#dive .labChain .matched{background:#dbeee1;color:#14573f}
+#dive .labChain .pending{background:white;color:var(--muted)}
+#dive .labChain .missed{background:#ffebd9;color:#803f14}
+#dive .labChain .labQuote strong{display:block;margin-top:9px;color:var(--green);font-size:13px}
+@media(max-width:520px){
+  #dive .labChain>summary{grid-template-columns:auto auto;justify-content:start}
+  #dive .labChain>summary strong{grid-column:1/-1}
+  #dive .labLearning{padding:11px}
+}
 #dive .labMetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #dive .labMetrics>div{margin:10px 0;padding:12px 15px}
 #dive .labMetrics strong{font-size:18px}

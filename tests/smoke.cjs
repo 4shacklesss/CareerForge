@@ -66,6 +66,19 @@ async function verifyDeepDive(browser){
     await b("复盘记录").click();
     const views=await q('.labMetrics').textContent();
     assert(views.includes("1 / 2"));assert(views.includes("1 / 1"));assert(views.includes("暂无记录"));
+    const chain=q(".labChain").filter({hasText:"经验门槛"});
+    assert.equal(await q(".labChain").count(),3);
+    await chain.locator("summary").click();
+    await chain.locator(".labQuote").first().waitFor();
+    assert.match(await chain.innerText(),/换题 · 相符/);
+    assert.match(await chain.innerText(),/间隔 · 待测/);
+    assert.ok((await chain.innerText()).includes(note));
+    assert.match(await chain.innerText(),/只检查了标题/);
+    for(const width of [320,390,700,1360]){
+      await page.setViewportSize({width,height:840});
+      assert.ok(await q("#diveBody,.labChain,.labQuote").evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+    }
+    await chain.locator("summary").click();
     await q('.labEntry summary').filter({hasText:"三条同名"}).first().click();
     assert.equal(await q('#diveBody svg').count(),0);
     assert((await q('#diveBody').innerText()).includes(note));
@@ -98,6 +111,12 @@ async function verifyDeepDive(browser){
     await q("#diveEvidence").fill('检查了三组输入。');await q('#diveCorrection').fill('依据合同类型、职级和地点。');await q("#diveFinish").click();
     await b("复盘记录").click();
     assert.equal((await q('.labMetrics strong').last().innerText()),'1 / 1');
+    assert.match(await chain.innerText(),/间隔 · 相符/);
+    await chain.locator("summary").click();
+    await chain.locator(".labQuote").nth(2).waitFor();
+    assert.equal(await chain.locator(".labQuote").count(),3);
+    assert.match(await chain.innerText(),/新场景仍需证据/);
+    await shot(page,"lab-evidence");
     await close();
     const keys=await page.evaluate(()=>Object.keys(localStorage));
     assert.deepEqual(keys.filter(k=>k!==practiceKey),base);

@@ -30,7 +30,7 @@ function practicePanel({$,el,btn,download,today}){
   }
   function begin(level,id){
     try{
-      const s=d.start(book,sets,level,id||d.route(book,level,track));
+      const s=d.start(book,sets,level,id||d.route(book,level,track,sets));
       track=d.topic(s.id);
       page="learn";completed=null;intro=level<=2;
       aid=level<=2?s.helps[0].type:"";
@@ -73,7 +73,7 @@ function practicePanel({$,el,btn,download,today}){
       note("选择后直接开始。中途可以随时补基础、要提示或看答案。"));
     const paths=["","看完整例子，再合上复述","给一个小例子，剩下的自己试","先保留原始推理，独立排查",
       track==="sync"?"先处理岗位数量骤降的边界条件":"先处理证据矛盾的边界条件",
-      track==="sync"?"换到课程或库存目录，独立推演":"换一个招聘平台，独立推演"];
+      track==="sync"?"换到课程、库存或配送站目录，独立推演":"换一份招聘数据，独立推演"];
     const list=el("div","labLevels");
     for(const n of [5,4,3,2,1]){
       const pick=btn("","labLevel",()=>begin(n));
@@ -369,11 +369,60 @@ function practicePanel({$,el,btn,download,today}){
     const review=el("details","labMemory");
     review.append(el("summary","","对照最初的思路与现在的解释"));
     trace(review,s);target.append(review);
-    const next=d.nextTransfer(book,track);
+    const next=d.nextTransfer(book,track,sets);
     const title=book.history.some(h=>h.id===next)?(track==="sync"?"再练一组迁移题":"再练一组平台题"):"换一组陌生题";
     target.append(group(btn(title,"primary",()=>begin(5,next)),btn("选择练习起点","",()=>{completed=null;paint();}),
       btn("查看复盘记录","quiet",()=>{page="history";paint();})));
     body.append(target);retest(body);
+  }
+  function compareMistakes(history){
+    const report=d.learning(history,sets);
+    const section=el("section","labLearning");
+    const ratio=r=>r.total?r.correct+" / "+r.total:"暂无记录";
+    section.append(el("strong","","首次见题和重做分开看"),
+      note("独立首答　新题 "+ratio(report.unseen)+"　·　重做 "+ratio(report.repeat)),
+      note("首答前用过帮助 "+report.helped+" 组。独立首答后改对 "+report.revised+" 组，其中 "+report.afterAnswer+" 组在改对前看过实验或答案。"));
+    if(report.chains.length&&!book.active){
+      section.append(el("h4","","当时怎么想，换题后怎样？"),
+        note("从首次独立判断有误的条件开始，分别看最近一次新迁移题和间隔新题。只看本组首答前没用帮助的记录。"));
+      for(const path of report.chains){
+        const box=el("details","labChain"),summary=el("summary");
+        const label=item=>!item?"待测":item.wrong.length?"仍有误":"相符";
+        const status=(name,item)=>el("span",!item?"pending":item.wrong.length?"missed":"matched",name+" · "+label(item));
+        summary.append(el("strong","",path.tag),status("换题",path.transfer),status("间隔",path.delayed));
+        box.append(summary);
+        box.ontoggle=()=>{
+          if(!box.open||box.children.length>1)return;
+          const render=(heading,item,origin=false)=>{
+            if(!item)return;
+            const s=item.entry,first=s.attempts[0],g=sets[s.id];
+            const block=el("div","labQuote");
+            const text=(name,value)=>{
+              if(value?.trim())block.append(el("strong","",name),el("p","",value));
+            };
+            block.append(el("small","",heading+"　·　"+at(first.at)+"　/　"+g.name));
+            for(const i of (origin?item.wrong:item.rows)){
+              const row=g.rows[i];
+              block.append(el("p","",caseNo(i)+"　"+row.title+"　·　"+values(row.values)),
+                el("p","", "我选了「"+d.names[first.answers[i]]+"」　实测「"+d.names[s.expected[i]]+"」"),
+                note(row.why));
+            }
+            text("首答原话",first.reason);
+            text("当时的尝试",first.actions);
+            text("我的证据",s.evidence);text("我的解释",s.correction);
+            const support=[...new Set(s.helps.map(h=>d.assistance[h.type]))];
+            if(support.length)block.append(note("交卷后用过　"+support.join(" · ")));
+            box.append(block);
+          };
+          render("最早的不同判断",path.initial,true);
+          render("换题独立首答",path.transfer);render("间隔独立首答",path.delayed);
+          if(!path.transfer||!path.delayed)box.append(note("待测表示暂时没有对应的新题独立记录。重做原题和查看帮助后的答案不填补这一项。"));
+        };
+        section.append(box);
+      }
+    }
+    section.append(note("本页只核对判断结果，不能验证自由表述、记忆保持或面试表现。"));
+    body.append(section);
   }
   function history(){
     topicTabs();
@@ -422,9 +471,10 @@ function practicePanel({$,el,btn,download,today}){
       }
       return;
     }
+    compareMistakes(history);
     const miss=d.misses(history,sets);
     const repeat=d.revisit(history,sets);
-    if(miss.size)body.append(el("p","labFirst","独立首答中判断不同的记录　"+
+    if(!book.active&&miss.size)body.append(note("按行累计的独立首答错误　"+
       [...miss].sort((a,b)=>b[1]-a[1]).map(([t,n])=>t+" "+n+" 条").join("　")));
     if(repeat.tested)body.append(note("独立间隔复测中，"+repeat.tested+" 条记录涉及以前出错的条件，其中 "+
       repeat.repeated+" 条再次判断不同。按题目涉及的条件归类，具体原因以你的复盘原话为准。"));

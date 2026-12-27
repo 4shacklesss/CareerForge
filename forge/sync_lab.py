@@ -161,6 +161,20 @@ CASES={
             situation("gone",21,9),{"listed":True},{"prior":"earlier"}),
         row("条目丙","重新出现","目标首次未见后，今天稍晚又被确实读到。同一天也能记录重新出现。",
             situation("today",17,14,True),{"quality":"page"},{"listed":False})]),
+    "delivery":("换到配送站目录，什么时候通知用户？","配送站点","把同一套观察规则用于配送站。站点列表每天更新，订阅者只关心自己的站点编号。",[
+        row("站点甲","详情失败","列表里有目标编号，但另一个站点的详情校验失败。未完成整批校验，旧状态保持不变。",
+            situation("gone",37,26,True,"detail"),{"quality":"ok"},{"listed":False}),
+        row("站点乙","总量骤降","44 条变成 11 条，达到四分之一保护阈值。保护机制限制的是负面推断，已取回相同编号仍能证明重新出现。",
+            situation("earlier",44,11,True),{"listed":False},{"quality":"page"}),
+        row("站点丙","重复检查","上午已经记录过首次未见，下午的成功检查不会把同一天算成第二天。",
+            situation("today",28,15),{"prior":"earlier"},{"listed":True})]),
+    "recheck":("复测 · 接口恢复后的三条记录","招聘板","逐行判断本轮是否应发出新事件。先解释哪些事实足以改变之前的状态。",[
+        row("条目甲","列表缺页","目标编号曾经可见，但本轮实际条数少于声明值。无法确认是目标消失还是分页缺失。",
+            situation("live",29,22,False,"page"),{"quality":"ok"},{"listed":True}),
+        row("条目乙","重复下架","此前已标记下架，本轮依然不在完整列表里，不能再次生成下架事件。",
+            situation("gone",26,19),{"prior":"earlier"},{"listed":True}),
+        row("条目丙","重新出现","本轮完整取回相同编号，之前已下架的岗位可以重新出现。",
+            situation("gone",27,17,True),{"quality":"detail"},{"listed":False})]),
     "rescan":("复测 · 一个失败和两次重查","招聘板","只依据三段观察记录，预测新增事件。",[
         row("重查甲","重新出现","此前未见，这次完整数据里读到了相同编号。无需等待新的一天即可记录重新出现。",
             situation("earlier",40,25,True),{"quality":"detail"},{"listed":False}),

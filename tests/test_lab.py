@@ -10,10 +10,11 @@ from forge import catalog, feeds, lab, sync_lab
 
 
 class OfflineLab(unittest.TestCase):
-    def test_six_lessons_have_fixed_outcomes_and_each_control_keeps_the_same_id(self):
+    def test_lessons_have_fixed_outcomes_and_each_control_keeps_the_same_id(self):
         expected={
             "origin":["intern","skip","grad"],"conflict":["skip","skip","grad"],
             "transfer":["skip","intern","skip"],"alternate":["skip","grad","intern"],
+            "handoff":["skip","grad","skip"],
             "recall":["skip","grad","skip"],"review":["skip","intern","skip"],
         }
         with patch.object(feeds,"get_json",side_effect=AssertionError("unwanted network access")):
