@@ -118,6 +118,11 @@
   </div>
   <div id="activeFilters" role="group" aria-label="当前筛选" hidden></div>
   <p id="experienceNote" hidden></p>
+  <details id="prepQueue" hidden>
+    <summary id="prepCounts"></summary>
+    <small>按当前筛选，每个岗位只列最先要做的一件事。点开岗位可看其余核对项。</small>
+    <div id="prepRows"></div>
+  </details>
   <div class="split">
     <section aria-label="岗位列表"><div class="listhead"><span id="summary" aria-live="polite"></span>
     <span class="listTools">
@@ -335,6 +340,7 @@
 <script id="feed" type="application/json"><!--CATALOG--></script>
 <script>/*MATCH*/</script>
 <script>/*LOGIC*/</script>
+<script>/*PREPARATION*/</script>
 <script>/*PROFILE*/</script>
 <script>/*READER*/</script>
 <script>/*REVIEW*/</script>

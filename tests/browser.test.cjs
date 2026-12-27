@@ -1667,6 +1667,101 @@ test("a replay opens only its rows and exposes the correction version without sa
   assert.equal(ui.list.children.length,2);
   assert.equal(store.size,0);
 });
+const Preparation=require("../web/preparation.js");
+const prepBase=(submission=[],extra={})=>shortJob(1,{submission,window:"year",...extra});
+const prepOptions={syncs:{demo:{success:"2026-12-25"}},now:new Date(2026,11,27,12).getTime()};
+const prepLimit=(span=30,unit="day",count=3)=>({kind:"limit",span,unit,count,quote:"Practice rule."});
+function prepState(rows){
+  let s=Forge.blank();
+  for(const [key,date,status="applied"] of rows)s=Forge.update(s,key,{status,date,note:"hidden note",resume:"hidden name"},date);
+  return s;
+}
+test("calendar checks distinguish exact days, unverified dates and out-of-scope records without importing private fields",()=>{
+  const job=prepBase([prepLimit()]);
+  const state=prepState([["demo:2","2026-11-28"],["demo:3","2026-11-27"],["demo:4","2026-11-26"],
+    ["demo:5","2026-12-27"],["demo:6","2026-12-28"],["demo:7","2026-02-30"],
+    ["demo:8","","saved"],["demo:9","","later"],["demo:1","2026-12-26"],["demo2:1","2026-12-26"]]);
+  const before=JSON.stringify(state);
+  const check=Preparation.windowCheck(job,state,"2026-12-27");
+  assert.equal(check.rows.length,6);
+  assert.deepEqual([check.inside,check.edge,check.invalid],[2,1,2]);
+  assert.equal(check.rows.find(r=>r.key==="demo:4").part,"outside");
+  assert.doesNotMatch(JSON.stringify(check),/hidden|还可|还剩/);
+  assert.equal(JSON.stringify(state),before);
+  assert.equal(Preparation.windowCheck(job,state,"2026-12-32"),null);
+  assert.equal(Preparation.windowCheck({...job,missing:"2026-12-27"},state,"2026-12-27"),null);
+  assert.equal(Preparation.windowCheck(prepBase([prepLimit(),prepLimit(90)]),state,"2026-12-27"),null);
+  assert.equal(Preparation.windowCheck(prepBase([prepLimit(),{kind:"conflict"}]),state,"2026-12-27"),null);
+});
+test("month limits clamp to month end including leap years and day limits cross daylight saving transitions",()=>{
+  const job=prepBase([prepLimit(6,"month",2)]);
+  const state=prepState([["demo:2","2023-08-31"],["demo:3","2023-08-29"],["demo:4","2023-08-28"]]);
+  const at=day=>Preparation.windowCheck(job,state,day);
+  assert.equal(at("2024-02-28").inside,2);
+  assert.equal(at("2024-02-28").edge,1);
+  assert.match(at("2024-02-28").action,/达到原文上限/);
+  assert.equal(at("2024-02-29").edge,2);
+  assert.equal(at("2024-03-01").inside,0);
+  const yearly=Preparation.windowCheck(prepBase([prepLimit(12,"month")]),prepState([["demo:2","2024-02-29"]]),"2025-02-28");
+  assert.equal(yearly.edge,1);
+  for(const [start,day] of [["2026-03-07","2026-03-09"],["2026-10-31","2026-11-02"]]){
+    const r=Preparation.windowCheck(prepBase([prepLimit(2)]),prepState([["demo:2",start]]),day);
+    assert.equal(r.edge,1);
+  }
+});
+test("a saved role has one leading task and keeps role-specific limits separate from reapplication dates",()=>{
+  const job=prepBase([prepLimit(),{kind:"reapply"},{kind:"transcript"}],{related:["demo:2"]});
+  const state=prepState([["demo:2","2026-12-26"]]);
+  const plan=Preparation.plan(job,state,prepOptions);
+  assert.equal(plan.kind,"history");
+  assert.match(plan.steps[0].text,/相似岗位已投 1/);
+  assert.ok(plan.steps.some(s=>s.text.includes("被拒日期")));
+  assert.ok(plan.steps.some(s=>s.text.includes("成绩单")));
+  assert.equal(plan.window.inside,1);
+  assert.doesNotMatch(JSON.stringify(plan),/hidden|下次可投|剩余/);
+  for(const options of [{syncs:{}},{syncs:{demo:{success:today,error:"failed"}}},{...prepOptions,drops:{demo:{}}}]){
+    const p=Preparation.plan(job,state,options);assert.equal(p.kind,"source");assert.equal(p.window,null);
+  }
+  const annual=Preparation.plan(prepBase([{kind:"annual"},{kind:"season"}]),state,prepOptions);
+  assert.equal(annual.window,null);assert.equal(annual.kind,"history");
+  assert.equal(Preparation.plan(prepBase([],{higher:true}),state,prepOptions).kind,"conditions");
+  const version=prepState([["demo:1","","saved"]]);
+  assert.equal(Preparation.plan(prepBase(),version,prepOptions).kind,"manual");
+  assert.equal(Preparation.plan(prepBase([{kind:"pdf"}]),version,prepOptions).kind,"files");
+});
+test("saved preflight follows list filters and resume edits without inventing a submission",()=>{
+  const jobs=[prepBase([], {kind:"grad"}),shortJob(2,{kind:"intern",submission:[{kind:"transcript",quote:"Upload transcript."}]})];
+  const state=prepState([["demo:1","","saved"],["demo:2","","saved"]]);state.records["demo:1"].resume="";
+  const storage=new Map([["careerforge:v1",JSON.stringify(state)]]);
+  const ui=mount(storage,false,{jobs,boards:{demo:"Demo"},syncs:prepOptions.syncs});
+  assert.equal(ui.prepQueue.hidden,true);
+  ui.btn("nav","待投").click();
+  assert.equal(ui.prepRows.children.length,2);
+  assert.match(ui.prepCounts.textContent,/准备材料 2/);
+  assert.doesNotMatch(ui.prepRows.all().map(n=>n.textContent).join(" "),/hidden/);
+  assert.deepEqual(JSON.parse(storage.get("careerforge:v1")),state);
+  ui.prepRows.children.find(n=>n.attrs["data-key"]==="demo:1").click();
+  const input=ui.detail.all().find(n=>n.attrs.list==="versions");
+  input.value="v2";input.oninput();
+  assert.match(ui.prepCounts.textContent,/本人复核 1/);
+  assert.equal(JSON.parse(storage.get("careerforge:v1")).records["demo:1"].status,"saved");
+  ui.btn("kinds","实习").click();
+  assert.equal(ui.prepRows.children.length,1);
+  assert.match(ui.prepRows.children[0].children.at(-1).textContent,/成绩单/);
+  ui.btn("nav","发现").click();assert.equal(ui.prepQueue.hidden,true);
+});
+test("the shortlist uses board history and includes the actual deadline evidence",()=>{
+  const job=prepBase([prepLimit()],{deadline:{kind:"date",when:"2099-12-31",evidence:[
+    {source:"description",quote:"Apply by December 31, 2099."}]}});
+  const state=prepState([["demo:2","2026-12-26"]]);
+  const store=new Map([["careerforge:v1",JSON.stringify(state)]]);
+  const ui=mount(store,false,{jobs:[job],syncs:prepOptions.syncs,boards:{demo:"Demo"}});
+  ui.shortOpen.click();
+  const content=ui.shortDetails.all().map(n=>n.textContent).join(" ");
+  assert.match(content,/30 天内最多 3 份/);
+  assert.match(content,/Apply by December 31, 2099/);
+  assert.doesNotMatch(content,/hidden note|hidden name/);
+});
 const Dive=require("../web/dive.js");
 // Use the exact data generated by Python for the offline page, without running embedded scripts.
 const exportedCases=fs.readFileSync(path.join(__dirname,"..","CareerForge.html"),"utf8")

@@ -502,6 +502,20 @@ h1{font-size:clamp(26px,2.6vw,34px);margin:3px 0}
 }
 .submissionProof{margin-top:14px;background:#f4f6f4;border-radius:11px;padding:0 14px;
   font-size:13px;color:var(--fg);overflow-wrap:anywhere}
+#prepQueue,.prepareDetail{background:var(--soft);border-radius:12px;margin:13px 0;padding:12px 15px;color:var(--green);overflow-wrap:anywhere}
+#prepCounts{font-size:14px;font-weight:650;cursor:pointer}
+#prepRows{display:grid;gap:7px;margin-top:8px;max-height:32vh;overflow:auto;overscroll-behavior:contain}
+.prepTask{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;white-space:normal;text-align:left;font-size:14px;line-height:1.55;min-width:0}
+.prepTask span{color:var(--green);font-size:13px}
+.prepTask small{grid-column:2;font-weight:400}
+.prepareDetail{font-size:14px;line-height:1.7}
+.prepareDetail ul{margin:6px 0;padding-left:20px}
+.prepActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.prepActions button{font-size:13px;padding:6px 11px}
+#detail .prepareDetail small,#prepQueue small{color:#426454;line-height:1.55}
+.prepPeriod{color:#71400f;font-size:14px;line-height:1.65;margin:4px 0 10px}
+.otherPosting .periodMark{color:#774617;font-weight:600}
+@media(max-width:560px){.prepTask{display:block}.prepTask span,.prepTask small{display:block}.prepTask small{margin-top:4px}}
 .submissionProof.hasLimit{background:#fff4df}
 .submissionProof[open]{padding-bottom:13px}
 .submissionProof summary{padding:11px 0;cursor:pointer;font-weight:600;color:var(--green)}

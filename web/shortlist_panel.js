@@ -89,12 +89,15 @@ function shortlistPanel({$,el,btn,jobs,syncs,drops,get,match,date,hasProfile,ins
     if(deadline?.status==="upcoming")box.append(el("strong","shortUrgent",deadline.label+" · "+deadline.zone));
     box.append(el("strong","",time[1]+" · "+visaLabels[visa]));
     if(flags.length)box.append(el("p","",flags.join("。")+"。"));
-    box.append(el("p","shortAdvice","下一步　"+Shortlist.nextStep(item)));
+    const plan=Preparation.plan(j,get(),{syncs,drops});
+    const check=plan.kind==="history"||plan.kind==="files"&&j.submission?.some(r=>["pdf","transcript"].includes(r.kind));
+    box.append(el("p","shortAdvice","下一步　"+(check?plan.steps[0].text:Shortlist.nextStep(item))));
     if(j.dateQuote)box.append(el("p","shortDate",j.dateQuote));
     const hint=el("details"),lines=[];
     for(const msg of [j.visaQuote,j.noSponsorQuote,j.visaCaution,...(j.visaConflict||[]),j.authQuote,
       ...(j.conditions||[]).filter(r=>["authorization","clearance","schedule"].includes(r.type)).map(r=>r.quote),
-      ...(j.submission||[]).map(r=>r.quote),...(j.degree?.evidence||[]).map(r=>r.quote),j.deadline?.quote]){
+      ...(j.submission||[]).map(r=>r.quote),...(j.degree?.evidence||[]).map(r=>r.quote),
+      ...(j.deadline?.evidence||[]).map(r=>r.quote)]){
       if(msg&&!lines.includes(msg))lines.push(msg);
     }
     hint.append(el("summary","","比较 6 月和 12 月"+(lines.length?" · 核对条款":"")));

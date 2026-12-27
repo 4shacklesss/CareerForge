@@ -1027,6 +1027,53 @@ async function verifyTimezones(browser){
   }
   console.log(JSON.stringify(results));
 }
+async function verifyPreparation(browser){
+  const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:1260,height:840}});
+  try{
+    const page=await context.newPage(),errors=[];
+    page.setDefaultTimeout(5000);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+    const q=s=>page.locator(s),b=name=>page.getByRole("button",{name,exact:true});
+    await page.clock.install({time:new Date("2026-12-27T10:00:00Z")});
+    await page.goto(url);
+    const initial=await page.evaluate(()=>{
+      const data=JSON.parse(document.getElementById("feed").textContent);
+      const keys=["limit","pdf","transcript"].map(kind=>data.jobs.find(j=>
+        Forge.inDiscovery(j,{})&&j.submission?.some(r=>r.kind===kind)).key);
+      const state=Forge.blank();state.remember=false;
+      for(const key of keys)state.records[key]={status:"saved",date:"",resume:"",note:""};
+      const prior=keys[0].split(":")[0]+":987654321";
+      state.records[prior]={status:"applied",date:"2026-12-26",resume:"private version",note:"private note"};
+      localStorage.setItem("careerforge:v1",JSON.stringify(state));
+      return {keys,state};
+    });
+    await page.reload();
+    await q("#nav button").nth(1).click();
+    await q("#prepCounts").click();
+    assert.equal(await q(".prepTask").count(),3);
+    for(const width of [1280,900,850,480,365,320]){
+      await page.setViewportSize({width,height:860});
+      assert.ok(await q("#prepQueue,.prepTask,.prepareDetail").evaluateAll(ns=>ns.every(n=>n.scrollWidth<=n.clientWidth+1)));
+    }
+    const select=async i=>{
+      if(!await q("#prepQueue").evaluate(n=>n.open))await q("#prepCounts").click();
+      await q('.prepTask[data-key="'+initial.keys[i]+'"]').click();
+    };
+    await select(0);
+    await b("看申请原文").click();
+    assert.equal(await q(".submissionProof").evaluate(n=>n.open),true);
+    assert.equal(await q(".periodMark").innerText(),"期内");
+    assert.doesNotMatch(await q("#detail").innerText(),/private note|private version/);
+    await select(1);assert.match(await q(".prepareDetail").innerText(),/PDF/);
+    await select(2);assert.match(await q(".prepareDetail").innerText(),/成绩单/);
+    await b("核对简历版本").click();
+    assert.ok(await q('input[list="versions"]').evaluate(n=>document.activeElement===n));
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem("careerforge:v1"))),initial.state);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({preflightWidths:6,localHistory:true,noAutomaticWrites:true}));
+  }finally{await context.close();}
+}
 async function verifyNumbers(browser){
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   try{
@@ -1278,6 +1325,7 @@ async function run(){
     await verifyDeepDive(browser);
     await verifySyncPractice(browser);
     await verifyNumbers(browser);
+    await verifyPreparation(browser);
     await verifyLiveDeadline(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);

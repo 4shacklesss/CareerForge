@@ -436,6 +436,7 @@ def document(data):
         "<!--VERSION-->":__version__, "<!--CATALOG-->":encoded,
         "/*STYLE*/":read("style.css"), "/*MATCH*/":insert("match.js","/*VOCAB*/{}",vocabulary),
         "/*LOGIC*/":read("model.js"), "/*PROFILE*/":read("profile.js"),
+        "/*PREPARATION*/":read("preparation.js"),
         "/*READER*/":insert("reader.js","/*PDFJS*/null",reader.bundle()),
         "/*REVIEW*/":read("review.js"), "/*EDITOR*/":read("editor.js"),
         "/*BACKUP*/":read("backup.js"), "/*COMPARE*/":read("compare.js"), "/*VIEW*/":read("app.js"),

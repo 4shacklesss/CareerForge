@@ -471,6 +471,59 @@
       b.setAttribute("aria-pressed",String(f.kind===key)); $("kinds").append(b);
     }
   }
+  let refreshPrep=()=>{},prepJobs=[];
+  const preparation=(job,now)=>Preparation.plan(job,state,{syncs,drops:reports[0]?.drops,now});
+  function prepQueue(visible,now){
+    const box=$("prepQueue"),list=$("prepRows");
+    prepJobs=f.tab==="saved"?visible:[];
+    box.hidden=!prepJobs.length;
+    list.replaceChildren();
+    if(box.hidden){box.open=false;return;}
+    const tasks=prepJobs.map(j=>({j,plan:preparation(j,now)}));
+    const counts=[];
+    for(const [kind,label] of Object.entries(Preparation.labels)){
+      const group=tasks.filter(t=>t.plan.kind===kind);
+      if(!group.length)continue;
+      counts.push(label+" "+group.length);
+      for(const {j,plan} of group){
+        const open=btn("","prepTask",()=>{
+          box.open=false;selected=j.key;remember(j);draw();
+          $("list").querySelector?.('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
+          $("detail").focus?.({preventScroll:true});
+          $("detail").scrollIntoView({block:"nearest"});
+        });
+        open.append(el("span","",label),el("strong","",j.company+" · "+j.title),el("small","",plan.steps[0].text));
+        open.setAttribute("data-key",j.key);
+        list.append(open);
+      }
+    }
+    $("prepCounts").textContent="投前核对　"+counts.join(" · ");
+  }
+  function prepareDetail(panel,j){
+    const section=el("section","prepareDetail"),title=el("strong"),items=el("ul"),note=el("small");
+    const actions=el("div","prepActions");
+    if(!j.changed&&j.submission?.length)actions.append(btn("看申请原文","",()=>{
+      const evidence=panel.querySelector?.(".submissionProof");
+      if(evidence){
+        evidence.open=true;evidence.querySelector("summary")?.focus({preventScroll:true});
+        evidence.scrollIntoView({block:"nearest"});
+      }
+    }));
+    actions.append(btn("核对简历版本","",()=>{
+      const field=panel.querySelector?.('input[list="versions"]');
+      field?.focus({preventScroll:true});field?.scrollIntoView({block:"center"});
+    }));
+    section.append(title,items,note,actions);
+    panel.append(section);
+    refreshPrep=()=>{
+      const plan=preparation(j);
+      title.textContent="投前核对 · "+Preparation.labels[plan.kind];
+      items.replaceChildren(...plan.steps.map(s=>el("li","",s.text)));
+      note.textContent=plan.window?"截至 "+plan.day+" 按本机日历估算。到期当天单列，目标月份没有同一天时取月末。请核对官网和其他渠道。":
+        "依据岗位快照和本机记录。请自行核对资格、其他渠道和最终提交。";
+    };
+    refreshPrep();detailClock.push(refreshPrep);
+  }
   let detailClock=[];
   function draw(mode){
     const timed=mode==="clock";
@@ -490,6 +543,7 @@
     $("extras").hidden=f.tab!=="new"||!!segment;
     const now=Date.now();
     const filtered=Forge.filter(jobs,state,f,compare,now);
+    prepQueue(filtered,now);
     const exp=$("experienceNote");
     exp.hidden=f.kind!=="experience";
     if(!exp.hidden){
@@ -869,6 +923,19 @@
       summary.append(el("span","","同一招聘板另有 "+counts.join(" · ")));
     }
     block.append(summary);
+    const historyLabels=new Map(),period=el("p","prepPeriod");
+    const refreshPeriod=()=>{
+      const check=limit?preparation(j).window:null;
+      period.hidden=!check||Forge.info(state,j.key).status!=="new";
+      if(!period.hidden)period.textContent=check.summary+check.action+"按本机日历估算，边界日单列。";
+      const names={inside:"期内",outside:"期外",edge:"边界日",invalid:"日期待核"};
+      for(const node of historyLabels.values())node.hidden=true;
+      for(const r of check?.rows||[]){
+        const node=historyLabels.get(r.key);
+        if(node){node.textContent=names[r.part];node.hidden=false;}
+      }
+    };
+    if(limit)block.append(period);
     if(rules.length){
       block.append(el("small","","本岗位申请说明 · 最近见到 "+date(j.last)));
       for(const item of rules){
@@ -886,16 +953,24 @@
         const label=other?other.title:"当前快照未收录";
         b.append(el("strong","",label),el("small","",Forge.tabs[record.status]+
           (record.date?" · "+record.date:"")+" · #"+id));
+        if(limit&&record.status==="applied"){
+          const status=el("small","periodMark");status.hidden=true;
+          historyLabels.set(record.key,status);b.append(status);
+        }
         rows.append(b);
       }
       block.append(rows);
     }
     if(limit||history.length)block.append(el("small","","仅含本机标记，不含其他渠道或不同招聘板。请按原文核对适用范围和提交时间。"));
+    if(limit&&Forge.info(state,j.key).status!=="applied"){
+      refreshPeriod();detailClock.push(refreshPeriod);
+    }
     panel.append(block);
   }
   function detail(j){
     const panel=$("detail");
     detailClock=[];
+    refreshPrep=()=>{};
     const pinned=linked();
     if(pinned&&pinned!==j&&!changeAddress(""))toast("浏览器未能清除上一个岗位的定位。");
     refreshProfile=()=>{};
@@ -970,6 +1045,7 @@
       }));
     }
     panel.append(action,jobComparison.attach(top,j));
+    if(row.status==="saved")prepareDetail(panel,j);
     showAreas(panel,j);
     submissions(panel,j);
     showTerms(panel,j);
@@ -1067,7 +1143,11 @@
       }
       input.oninput=()=>{
         if(type==="date"&&(!input.value||!input.validity.valid)){saved.textContent="请填写有效日期";return;}
+        const oldResume=Forge.info(state,j.key).resume;
         record(j,{[key]:input.value});
+        if(key==="resume"&&row.status==="saved"&&!!oldResume.trim()!==!!input.value.trim()){
+          refreshPrep();prepQueue(prepJobs,Date.now());
+        }
         saved.textContent=writable?"已保存到浏览器":"仅本页有效";
         if(key==="date"){
           const item=$("list").querySelector('[aria-pressed="true"] .applied');
