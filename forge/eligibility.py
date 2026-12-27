@@ -10,11 +10,13 @@ DATE_RULES = (
     ("other", "需在 2026 年底前毕业",
      r"(?:you need to|must) graduate (?:in|by) dec(?:ember)? 2026(?= and be able to start|\.|$)"),
     ("year", "", r"must be (?:planning on )?graduating in 2027(?=\.|$)"),
+    ("year", "", r"planning to graduate in 2027 or 2028(?=, all backgrounds are welcome|\.|$)"),
     ("spring", "", r"be completing a bachelor['’]s degree in Computer Science(?: or Computer Engineering)? "
                    r"in Spring 2027(?=\s*\.|$)"),
     ("other", "限 2028 届", r"graduating in the 2028 calendar year(?=\.|$)"),
     ("year", "", r"expected graduation date between Spring 2027 and Spring 2028(?=\.|$| - Pursuing\b)"),
     ("dec", "", r"expected graduation date between Dec(?:ember)? 2027 and Summer 2028(?=\.|$)"),
+    ("dec", "", r"expected graduation date between Dec(?:ember)? 2027\s*[-–—]\s*2029(?=\.|$)"),
     ("other", "限 2028 届", r"college junior with an expected graduation year of 2028(?=, currently pursuing|\.|$)"),
     ("june", "", r"graduation timeframe between May 2026\s*[-–—]\s*June 2027(?=\.|$| You have\b)"),
     ("july", "", r"current university student graduating between September 2026\s*[-–—]\s*July 2027(?=\.|$| that is pursuing\b)"),

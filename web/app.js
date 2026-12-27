@@ -838,7 +838,7 @@
     const labels={reapply:"再次申请条件",annual:"同一岗位每年一次",season:"招聘季与再次申请",
       recommend:"建议集中申请一个岗位",multiple:"多岗提交建议",once:"一次申请的适用范围",
       route:"一次申请时选择方向",delay:"多次提交可能延迟审核",pdf:"招聘方提到 PDF 简历",
-      untilFilled:"招满为止 · 请核对当前申请状态",
+      transcript:"请随简历附上最新成绩单",untilFilled:"招满为止 · 请核对当前申请状态",
       sameRole:"芝加哥和纽约是同一岗位，选一处申请",
       conflict:"申请次数的说明有冲突"};
     return labels[item.kind]||"申请说明";

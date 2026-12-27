@@ -16,6 +16,68 @@ STUDY=("This position is specifically designed for recent graduates who are read
 
 
 class PracticalRoles(unittest.TestCase):
+    def test_applied_ai_duty_needs_a_real_product_and_preserves_december_and_degree_preference(self):
+        action="Leverage large language models (LLMs) to solve novel problems and create new product capabilities"
+        window="expected graduation date between Dec 2027 - 2029"
+        degree=("B.S., M.S. or Ph.D. Student: currently pursuing a degree in Data Science, Computer Science, "
+                "Math, Physics, Economics, Statistics, or other quantitative fields")
+        note="Graduate degrees are preferred, but not a must"
+        text=action+". "+degree+" with an "+window+". "+note+". - Strong ML fundamentals."
+        row=self.item("Applied Scientist Intern",text)
+        self.assertEqual(row["roleQuote"],action)
+        self.assertEqual(row["areaEvidence"],[dict(area="ai",kind="work",quote=action)])
+        self.assertEqual((row["window"],row["dateQuote"]),("dec",window))
+        self.assertEqual([e["quote"] for e in row["degree"]["evidence"]],[degree,note])
+        self.assertFalse(row["higher"])
+        for bad in ["Past interns "+action,"Do not "+action,"Ability to "+action,
+                    "Experience with LLMs.",action+" is optional."]:
+            self.assertIsNone(self.item("Applied Scientist Intern",bad))
+        self.assertIsNone(self.item("Manufacturing Intern",text))
+        self.assertNotIn("dateQuote",eligibility.extract("Example: "+window+"."))
+
+    def test_graduate_degree_in_qualifications_does_not_become_an_undergraduate_offer(self):
+        duty="Write code and documentation, participate in code reviews, and learn established engineering practices"
+        clause="What you bring Currently pursuing a graduate degree in Computer Science"
+        text=duty+". "+clause+"."
+        row=self.item("Enterprise Security Intern",text)
+        self.assertTrue(row["higher"])
+        self.assertFalse(catalog.is_target("stripe",post(title="Enterprise Security Intern",text=text)))
+        for modified in ["Preferred: "+clause,clause+" or equivalent experience.",
+                         clause+" is not required.",clause+" or a bachelor's degree."]:
+            self.assertNotEqual((education.classify("Intern",modified) or {}).get("status"),"advanced")
+
+    def test_an_automation_example_is_neither_a_promised_assignment_nor_an_ai_role(self):
+        for title,intro,quote in [
+            ("Windows Engineer Intern","Your projects may vary in scope and content, they could include things like::",
+             "Developing and maintaining tools and applications related to Windows automation and configuration management"),
+            ("Trading Desk Operations Engineer Intern","On a given day, a TDOE might",
+             "write code, often with AI tools, to automate an error-prone process")]:
+            text=intro+" "+quote+". Planning to graduate in 2027 or 2028."
+            row=self.item(title,text)
+            self.assertEqual((row["roleOption"],row["roleQuote"]),(intro,quote))
+            self.assertEqual(row["window"],"year")
+            self.assertNotIn("areaEvidence",row)
+            self.assertIsNone(self.item(title,quote))
+            self.assertIsNone(self.item(title,intro+" not "+quote))
+            self.assertIsNone(self.item(title.replace(" Intern",""),text))
+
+    def test_python_tools_coop_keeps_application_materials_and_two_possible_start_months(self):
+        duty="Develop Python scripts and tools to calculate quantitative metrics and visualize complex data for collision assessment"
+        material=("To be considered for an internship/co-op, please add your most up to date "
+                  "academic transcripts alongside your resume for further review.")
+        period=("The summer internship is expected to start May/June 2027 and continue on a "
+                "full-time basis (40 hours/week) to August/September 2027.")
+        title="Safety Methodologies Internship/Co-op 2027"
+        text=material+" - "+period+" - "+duty+"."
+        row=self.item(title,text)
+        self.assertEqual(row["roleQuote"],duty)
+        self.assertEqual(row["submission"],[dict(kind="transcript",quote=material)])
+        self.assertEqual(row["conditions"],[dict(type="schedule",quote=period)])
+        self.assertNotIn("submission",self.item(title,duty+". Example: "+material))
+        self.assertIsNone(self.item(title,"Experience using Python for collision assessment."))
+        self.assertIsNone(self.item("Other Research Intern",text))
+        self.assertIsNone(self.item("Data Science Intern","Recent intern projects have included: Building agents."))
+
     def test_recent_degree_and_project_credit_are_both_in_the_quote(self):
         text=("0–2 years of professional software engineering experience (internships, co-ops, "
               "and strong personal or open-source projects count), or a recent CS degree with equivalent hands-on work")

@@ -35,9 +35,9 @@
   [
    "c3ascend",
    8739036002,
-   "{\"board\": \"c3ascend\", \"id\": 8739036002, \"title\": \"Software Engineer - Intern (Summer 2027)\", \"location\": \"Redwood City, CA\", \"kind\": \"intern\", \"areas\": [\"ai\", \"full\"], \"skills\": [\"JavaScript\", \"Java\"], \"window\": \"student\", \"reason\": \"\\u6d89\\u53ca\\u4f01\\u4e1a AI \\u5e94\\u7528\\u5f00\\u53d1\\u3002\\u53ef\\u67e5\\u770b\\u6838\\u5fc3\\u5e73\\u53f0\\u548c\\u5ba2\\u6237\\u9879\\u76ee\\u65b9\\u5411\\u7684\\u533a\\u522b\\u3002\", \"check\": \"\\u8981\\u6c42\\u653b\\u8bfb\\u8ba1\\u7b97\\u673a\\u76f8\\u5173\\u5b66\\u58eb\\u6216\\u7855\\u58eb\\u5b66\\u4f4d\\uff0c\\u5173\\u6ce8\\u9762\\u5411\\u5bf9\\u8c61\\u3001\\u7b97\\u6cd5\\u53ca\\u6027\\u80fd\\u4f18\\u5316\\u3002\\u9700\\u6838\\u5bf9\\u5728\\u8bfb\\u65f6\\u95f4\\u3002\", \"quote\": \"Pursuing a Bachelor of Science or Master of Science in Computer Science, Computer Engineering, or related fields.\", \"reviewed\": \"2026-12-23\", \"changed\": false, \"published\": \"2026-08-31\", \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a Bachelor of Science or Master of Science in Computer Science, Computer Engineering, or related fields.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"JavaScript\", \"Java\"], \"quote\": \"Experience with JavaScript, Java, or other object-oriented programming language.\", \"heading\": \"Qualifications:\"}], \"pay\": [{\"quote\": \"Salary range: $8,000 - $10,000 USD per month\", \"unit\": \"month\", \"low\": \"8,000\", \"high\": \"10,000\"}]}",
+   "{\"board\": \"c3ascend\", \"id\": 8739036002, \"title\": \"Software Engineer - Intern (Summer 2027)\", \"location\": \"Redwood City, CA\", \"kind\": \"intern\", \"areas\": [\"ai\", \"full\"], \"skills\": [\"JavaScript\", \"Java\"], \"window\": \"student\", \"reason\": \"\\u6d89\\u53ca\\u4f01\\u4e1a AI \\u5e94\\u7528\\u5f00\\u53d1\\u3002\\u53ef\\u67e5\\u770b\\u6838\\u5fc3\\u5e73\\u53f0\\u548c\\u5ba2\\u6237\\u9879\\u76ee\\u65b9\\u5411\\u7684\\u533a\\u522b\\u3002\", \"check\": \"\\u8981\\u6c42\\u653b\\u8bfb\\u8ba1\\u7b97\\u673a\\u76f8\\u5173\\u5b66\\u58eb\\u6216\\u7855\\u58eb\\u5b66\\u4f4d\\uff0c\\u5173\\u6ce8\\u9762\\u5411\\u5bf9\\u8c61\\u3001\\u7b97\\u6cd5\\u53ca\\u6027\\u80fd\\u4f18\\u5316\\u3002\\u9700\\u6838\\u5bf9\\u5728\\u8bfb\\u65f6\\u95f4\\u3002\", \"quote\": \"Pursuing a Bachelor of Science or Master of Science in Computer Science, Computer Engineering, or related fields.\", \"reviewed\": \"2026-12-23\", \"changed\": false, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Intern\"}, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a Bachelor of Science or Master of Science in Computer Science, Computer Engineering, or related fields.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"JavaScript\", \"Java\"], \"quote\": \"Experience with JavaScript, Java, or other object-oriented programming language.\", \"heading\": \"Qualifications:\"}], \"pay\": [{\"quote\": \"Salary range: $8,000 - $10,000 USD per month\", \"unit\": \"month\", \"low\": \"8,000\", \"high\": \"10,000\"}], \"published\": \"2026-08-31\"}",
    "2026-12-23",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:02+00:00",
    null
   ],
   [
@@ -53,7 +53,7 @@
    4730836005,
    "{\"board\": \"scaleai\", \"id\": 4730836005, \"title\": \"Software Engineer - New Grad\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [\"full\"], \"skills\": [\"Python\", \"TypeScript\", \"React\", \"MongoDB\", \"LLM\", \"RAG\"], \"window\": \"spring\", \"reason\": \"\\u91cd\\u89c6\\u4ece\\u5168\\u6808 Web \\u5f00\\u53d1\\u5230 API \\u96c6\\u6210\\u7684\\u4ea7\\u54c1\\u7ecf\\u9a8c\\uff0c\\u8fd8\\u5e0c\\u671b\\u80fd\\u6839\\u636e\\u7528\\u6237\\u53cd\\u9988\\u8fed\\u4ee3\\u3002\", \"check\": \"\\u6bd5\\u4e1a\\u7a97\\u53e3\\u4e3a 2026 \\u5e74\\u79cb\\u5b63\\u6216 2027 \\u5e74\\u6625\\u5b63\\uff0c\\u8981\\u6c42\\u4ea7\\u54c1\\u6216\\u8f6f\\u4ef6\\u5de5\\u7a0b\\u5b9e\\u4e60\\u7ecf\\u5386\\u3002\", \"quote\": \"Previous Product/Software Engineering internship experience\", \"dateQuote\": \"A graduation date in Fall 2026 or Spring 2027\", \"reviewed\": \"2026-12-23\", \"changed\": false, \"published\": \"2026-09-04\", \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"a Bachelor's degree (or equivalent) in a relevant field (Computer Science, EECS, Computer Engineering, Statistics) Product engineering experience such as building web apps\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"TypeScript\", \"React\", \"MongoDB\"], \"quote\": \"Experience with Python, Typescript, React, and/or MongoDB\", \"heading\": \"Requirements\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Hands-on experience with LLMs, evaluations, or agentic systems \\u2014 whether from internships, research, or personal projects\", \"heading\": \"Nice to Have\"}, {\"kind\": \"mention\", \"skills\": [\"RAG\"], \"quote\": \"Build a customer service RAG application that handles thousands of questions a day\"}], \"pay\": [{\"quote\": \"base salary range for this full-time position in the location of San Francisco is: $144,000 \\u2014 $180,000 USD\", \"unit\": \"unknown\", \"low\": \"144,000\", \"high\": \"180,000\"}], \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"option\", \"quote\": \"Ship agentic AI applications and the tooling that makes them observable, testable, and safe to deploy\", \"lead\": \"Example Projects\"}, {\"area\": \"data\", \"kind\": \"option\", \"quote\": \"Create optimized and efficient UI/UX tooling, in combination with ML algorithms, for 100k+ contributors completing billions of complex tasks\", \"lead\": \"Example Projects\"}]}",
    "2026-12-23",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:23+00:00",
    null
   ],
   [
@@ -107,7 +107,7 @@
   [
    "verkada",
    5219131007,
-   "{\"board\": \"verkada\", \"id\": 5219131007, \"title\": \"Mobile Software Engineering Intern 2027\", \"location\": \"San Mateo, CA United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Swift\", \"iOS\", \"Kotlin\", \"Android\"], \"window\": \"unknown\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Actively pursuing a Bachelors degree in Computer Science (or similar degree plan) with a graduate date in early to mid 2028 Proficient understanding of Swift and iOS SDK OR Kotlin and\"}]}, \"dateQuote\": \"graduate date in early to mid 2028\", \"ruleLimit\": \"\\u8981\\u6c42 2028 \\u5e74\\u6bd5\\u4e1a\", \"visaQuote\": \"We do sponsor and take over sponsorship of employment visas for this role.\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Swift\", \"iOS\", \"Kotlin\", \"Android\"], \"quote\": \"Proficient understanding of Swift and iOS SDK OR Kotlin and Android SDK, and a willingness to learn about both\", \"heading\": \"What You Bring\"}, {\"kind\": \"work\", \"skills\": [\"iOS\", \"Android\"], \"quote\": \"As part of the Mobile Engineering team, you will collaborate cross functionally to enable a native mobile experience in both our existing and new iOS and Android applications, enabling our best-in-class security systems.\", \"heading\": \"About the Role\"}, {\"kind\": \"work\", \"skills\": [\"Swift\", \"Kotlin\"], \"quote\": \"Develop in Swift or Kotlin in conjunction with backend work\", \"heading\": \"What You'll Do\"}], \"pay\": [{\"quote\": \"Estimated Hourly Pay Range $55 \\u2014 $65 USD\", \"unit\": \"hour\", \"low\": \"55\", \"high\": \"65\"}], \"published\": \"2026-08-25\"}",
+   "{\"board\": \"verkada\", \"id\": 5219131007, \"title\": \"Mobile Software Engineering Intern 2027\", \"location\": \"San Mateo, CA United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Swift\", \"iOS\", \"Kotlin\", \"Android\"], \"window\": \"unknown\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Actively pursuing a Bachelors degree in Computer Science (or similar degree plan) with a graduate date in early to mid 2028\"}]}, \"dateQuote\": \"graduate date in early to mid 2028\", \"ruleLimit\": \"\\u8981\\u6c42 2028 \\u5e74\\u6bd5\\u4e1a\", \"visaQuote\": \"We do sponsor and take over sponsorship of employment visas for this role.\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Swift\", \"iOS\", \"Kotlin\", \"Android\"], \"quote\": \"Proficient understanding of Swift and iOS SDK OR Kotlin and Android SDK, and a willingness to learn about both\", \"heading\": \"What You Bring\"}, {\"kind\": \"work\", \"skills\": [\"iOS\", \"Android\"], \"quote\": \"As part of the Mobile Engineering team, you will collaborate cross functionally to enable a native mobile experience in both our existing and new iOS and Android applications, enabling our best-in-class security systems.\", \"heading\": \"About the Role\"}, {\"kind\": \"work\", \"skills\": [\"Swift\", \"Kotlin\"], \"quote\": \"Develop in Swift or Kotlin in conjunction with backend work\", \"heading\": \"What You'll Do\"}], \"pay\": [{\"quote\": \"Estimated Hourly Pay Range $55 \\u2014 $65 USD\", \"unit\": \"hour\", \"low\": \"55\", \"high\": \"65\"}], \"published\": \"2026-08-25\"}",
    "2026-12-24T06:49:57+00:00",
    "2026-12-27T01:37:25+00:00",
    null
@@ -123,9 +123,9 @@
   [
    "scaleai",
    4735665005,
-   "{\"board\": \"scaleai\", \"id\": 4735665005, \"title\": \"Machine Learning Research Intern (Summer 2027)\", \"location\": \"New York, NY; San Francisco, CA\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Python\", \"JavaScript\", \"LLM\"], \"window\": \"fallTerm\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently enrolled in a BS, MS or PhD program with a focus on Machine Learning, Deep Learning, or Natural Language Processing, with a graduation date in Fall 2027 or Spring 2028 Available for a\"}]}, \"dateQuote\": \"graduation date in Fall 2027 or Spring 2028\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"JavaScript\"], \"quote\": \"Experience with one or more general purpose programming languages, including Python, Javascript, or similar\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Prior research experience or a track record of publications on LLMs, NLP, multimodal models, agents, safety, evaluation, alignment, or a related field\"}], \"pay\": [{\"quote\": \"base salary range for this full-time position in the locations of San Francisco and New York is: $120,000 \\u2014 $150,000 USD\", \"unit\": \"unknown\", \"low\": \"120,000\", \"high\": \"150,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"Available for a Summer 2027 internship (May/June start dates) in San Francisco Or New York\"}], \"published\": \"2026-10-19\", \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"option\", \"quote\": \"Create post-training or agentic solutions that integrate into our ability to deliver applications for enterprise and public sector clients\", \"lead\": \"Example Projects\"}, {\"area\": \"data\", \"kind\": \"work\", \"quote\": \"As an intern, you'll work on a combination of deeply technical ML applications in production and cutting-edge research problems, with mentorship from world-class researchers and the opportunity to collaborate with leading teams across industry and academia.\"}]}",
+   "{\"board\": \"scaleai\", \"id\": 4735665005, \"title\": \"Machine Learning Research Intern (Summer 2027)\", \"location\": \"New York, NY; San Francisco, CA\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Python\", \"JavaScript\", \"LLM\"], \"window\": \"fallTerm\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently enrolled in a BS, MS or PhD program with a focus on Machine Learning, Deep Learning, or Natural Language Processing, with a graduation date in Fall 2027 or Spring 2028\"}]}, \"dateQuote\": \"graduation date in Fall 2027 or Spring 2028\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"JavaScript\"], \"quote\": \"Experience with one or more general purpose programming languages, including Python, Javascript, or similar\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Prior research experience or a track record of publications on LLMs, NLP, multimodal models, agents, safety, evaluation, alignment, or a related field\"}], \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"option\", \"quote\": \"Create post-training or agentic solutions that integrate into our ability to deliver applications for enterprise and public sector clients\", \"lead\": \"Example Projects\"}, {\"area\": \"data\", \"kind\": \"work\", \"quote\": \"As an intern, you'll work on a combination of deeply technical ML applications in production and cutting-edge research problems, with mentorship from world-class researchers and the opportunity to collaborate with leading teams across industry and academia.\"}], \"pay\": [{\"quote\": \"base salary range for this full-time position in the locations of San Francisco and New York is: $120,000 \\u2014 $150,000 USD\", \"unit\": \"unknown\", \"low\": \"120,000\", \"high\": \"150,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"Available for a Summer 2027 internship (May/June start dates) in San Francisco Or New York\"}], \"published\": \"2026-10-19\"}",
    "2026-12-24T06:49:57+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:23+00:00",
    null
   ],
   [
@@ -427,17 +427,17 @@
   [
    "pinterest",
    8138090,
-   "{\"board\": \"pinterest\", \"id\": 8138090, \"title\": \"Master's Machine Learning Internship 2027 (USA)\", \"location\": \"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"Master's Machine Learning Internship 2027 (USA)\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"quote\": \"Mastery of at least one systems language (Java, C++, Python) and one ML framework (Tensorflow, Pytorch, MLFlow)\", \"heading\": \"What we are looking for:\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-HYBRID\"}]}, \"pay\": [{\"quote\": \"salary for this position is $11,000 monthly\", \"unit\": \"month\", \"low\": \"11,000\", \"high\": \"11,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"We offer 2 internship start dates: May 17, 2027 - August 6, 2027 June 14, 2027 - September 3, 2027\"}], \"submission\": [{\"kind\": \"once\", \"quote\": \"Please only apply once within the USA or Canada as multiple applications may delay our recruitment process.\"}], \"published\": \"2026-10-01\"}",
+   "{\"board\": \"pinterest\", \"id\": 8138090, \"title\": \"Master's Machine Learning Internship 2027 (USA)\", \"location\": \"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"Master's Machine Learning Internship 2027 (USA)\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"quote\": \"Mastery of at least one systems language (Java, C++, Python) and one ML framework (Tensorflow, Pytorch, MLFlow)\", \"heading\": \"What we are looking for:\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-HYBRID\"}]}, \"pay\": [{\"quote\": \"salary for this position is $11,000 monthly\", \"unit\": \"month\", \"low\": \"11,000\", \"high\": \"11,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"We offer 2 internship start dates: May 17, 2027 - August 6, 2027 June 14, 2027 - September 3, 2027\"}], \"submission\": [{\"kind\": \"once\", \"quote\": \"Please only apply once within the USA or Canada as multiple applications may delay our recruitment process.\"}], \"published\": \"2026-10-01\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:20+00:00",
    null
   ],
   [
    "pinterest",
    8140140,
-   "{\"board\": \"pinterest\", \"id\": 8140140, \"title\": \"PhD Machine Learning Internship 2027 (USA)\", \"location\": \"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"PhD Machine Learning Internship 2027 (USA)\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"quote\": \"Proficiency in at least one systems language (Java, C++, Python) or one ML framework (Tensorflow, Pytorch, MLFlow)\", \"heading\": \"What we\\u2019re looking for:\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-HYBRID\"}]}, \"pay\": [{\"quote\": \"salary for this position is $12,100 monthly\", \"unit\": \"month\", \"low\": \"12,100\", \"high\": \"12,100\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"We offer 2 internship start dates: May 17, 2027 - August 6, 2027 June 14, 2027 - September 3, 2027\"}], \"submission\": [{\"kind\": \"once\", \"quote\": \"Please only apply once within the USA or Canada as multiple applications may delay our recruitment process.\"}], \"published\": \"2026-10-01\"}",
+   "{\"board\": \"pinterest\", \"id\": 8140140, \"title\": \"PhD Machine Learning Internship 2027 (USA)\", \"location\": \"San Francisco, CA, US; Palo Alto, CA, US; Seattle, WA, US; New York, NY, US\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"PhD Machine Learning Internship 2027 (USA)\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"C++\", \"Python\", \"TensorFlow\", \"PyTorch\"], \"quote\": \"Proficiency in at least one systems language (Java, C++, Python) or one ML framework (Tensorflow, Pytorch, MLFlow)\", \"heading\": \"What we\\u2019re looking for:\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-HYBRID\"}]}, \"pay\": [{\"quote\": \"salary for this position is $12,100 monthly\", \"unit\": \"month\", \"low\": \"12,100\", \"high\": \"12,100\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"We offer 2 internship start dates: May 17, 2027 - August 6, 2027 June 14, 2027 - September 3, 2027\"}], \"submission\": [{\"kind\": \"once\", \"quote\": \"Please only apply once within the USA or Canada as multiple applications may delay our recruitment process.\"}], \"published\": \"2026-10-01\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:20+00:00",
    null
   ],
   [
@@ -445,31 +445,31 @@
    8138039,
    "{\"board\": \"pinterest\", \"id\": 8138039, \"title\": \"Software Engineering Intern 2027 (Toronto)\", \"location\": \"Toronto, ON, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\", \"Java\", \"Go\", \"React\", \"TypeScript\", \"JavaScript\", \"C++\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"enrolled in a Bachelor's degree program in Computer Science, a related technical\", \"reviewed\": null, \"higher\": false, \"published\": \"2026-10-01\", \"changed\": true, \"sourceTitle\": \"Software Engineering Intern 2027 (Toronto)\", \"sourceLocation\": \"Toronto, ON, CA\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:20+00:00",
    null
   ],
   [
    "pinterest",
    8443043,
-   "{\"board\": \"pinterest\", \"id\": 8443043, \"title\": \"Software Engineer Intern, AI Enablement (USA)\", \"location\": \"San Francisco, CA, US; Seattle, WA, US\", \"kind\": \"intern\", \"areas\": [\"ai\"], \"skills\": [\"Python\", \"Java\", \"JavaScript\", \"TypeScript\", \"Go\", \"C++\"], \"window\": \"student\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"working toward a Bachelor\\u2019s in Computer Science or a related technical field\"}]}, \"dateQuote\": \"On track to graduate with a Bachelor\\u2019s in Computer Science or a related technical field by June 2028\", \"noSponsorQuote\": \"This position is not eligible for immigration sponsorship\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"Java\", \"JavaScript\", \"TypeScript\", \"Go\", \"C++\"], \"quote\": \"Experience with one or more programming languages such as Python, Java, JavaScript/TypeScript, Go, or C++, and an interest in building scalable systems, internal tools, automations, or infrastructure that support employees and business operations at Pinterest.\", \"heading\": \"What we\\u2019re looking for:\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"description\", \"quote\": \"This position is remote\"}, {\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-HYBRID\"}]}, \"pay\": [{\"quote\": \"minimum and maximum salary for this position is $8,250 - $11,000 monthly\", \"unit\": \"month\", \"low\": \"8,250\", \"high\": \"11,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"We offer 2 internship start dates: May 17, 2027 - August 6, 2027 June 14, 2027 - September 3, 2027\"}, {\"type\": \"authorization\", \"quote\": \"For this role, applicants must be currently legally authorized to work in the United States on a full-time basis\"}], \"published\": \"2026-12-07\"}",
+   "{\"board\": \"pinterest\", \"id\": 8443043, \"title\": \"Software Engineer Intern, AI Enablement (USA)\", \"location\": \"San Francisco, CA, US; Seattle, WA, US\", \"kind\": \"intern\", \"areas\": [\"ai\"], \"skills\": [\"Python\", \"Java\", \"JavaScript\", \"TypeScript\", \"Go\", \"C++\"], \"window\": \"student\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"working toward a Bachelor\\u2019s in Computer Science or a related technical field\"}]}, \"dateQuote\": \"On track to graduate with a Bachelor\\u2019s in Computer Science or a related technical field by June 2028\", \"noSponsorQuote\": \"This position is not eligible for immigration sponsorship\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"Java\", \"JavaScript\", \"TypeScript\", \"Go\", \"C++\"], \"quote\": \"Experience with one or more programming languages such as Python, Java, JavaScript/TypeScript, Go, or C++, and an interest in building scalable systems, internal tools, automations, or infrastructure that support employees and business operations at Pinterest.\", \"heading\": \"What we\\u2019re looking for:\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"description\", \"quote\": \"This position is remote\"}, {\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-HYBRID\"}]}, \"pay\": [{\"quote\": \"minimum and maximum salary for this position is $8,250 - $11,000 monthly\", \"unit\": \"month\", \"low\": \"8,250\", \"high\": \"11,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"We offer 2 internship start dates: May 17, 2027 - August 6, 2027 June 14, 2027 - September 3, 2027\"}, {\"type\": \"authorization\", \"quote\": \"For this role, applicants must be currently legally authorized to work in the United States on a full-time basis\"}], \"published\": \"2026-12-07\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:20+00:00",
    null
   ],
   [
    "instacart",
    8487902,
-   "{\"board\": \"instacart\", \"id\": 8487902, \"title\": \"Machine Learning Engineer, PhD Intern\", \"location\": \"United States - Remote\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"LLM\", \"Python\", \"Go\", \"PyTorch\", \"TensorFlow\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"Machine Learning Engineer, PhD Intern\"}, {\"kind\": \"preferred\", \"source\": \"description\", \"quote\": \"Preferred Qualifications: Ph.D. student in computer science, mathematics, statistics, economics, or related areas.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"Knowledge graphs: Working on graph data management and knowledge discovery over one of the world\\u2019s largest grocery catalogs, and integrating structured knowledge with LLM-based reasoning and natural language interfaces.\"}, {\"kind\": \"choice\", \"skills\": [\"Python\", \"Go\"], \"quote\": \"Strong programming (Python, Golang) and algorithmic skills.\", \"heading\": \"Minimum Qualifications:\"}, {\"kind\": \"preferred\", \"skills\": [\"PyTorch\", \"TensorFlow\"], \"quote\": \"Hands-on experience with generative or traditional modeling frameworks (PyTorch, Tensorflow, vLLM)\", \"heading\": \"Preferred Qualifications:\"}, {\"kind\": \"work\", \"skills\": [\"LLM\"], \"quote\": \"Query understanding: Using cutting-edge AI and LLM-based techniques to understand user intent, refine queries, and support downstream retrieval and ranking.\", \"heading\": \"ABOUT THE JOB\"}], \"workplace\": {\"mode\": \"remote\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"location\", \"quote\": \"United States - Remote\"}, {\"mode\": \"remote\", \"source\": \"description\", \"quote\": \"This role is remote\"}]}, \"published\": \"2026-12-15\"}",
+   "{\"board\": \"instacart\", \"id\": 8487902, \"title\": \"Machine Learning Engineer, PhD Intern\", \"location\": \"United States - Remote\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"LLM\", \"Python\", \"Go\", \"PyTorch\", \"TensorFlow\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"Machine Learning Engineer, PhD Intern\"}, {\"kind\": \"preferred\", \"source\": \"description\", \"quote\": \"Preferred Qualifications: Ph.D. student in computer science, mathematics, statistics, economics, or related areas.\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"Knowledge graphs: Working on graph data management and knowledge discovery over one of the world\\u2019s largest grocery catalogs, and integrating structured knowledge with LLM-based reasoning and natural language interfaces.\"}, {\"kind\": \"choice\", \"skills\": [\"Python\", \"Go\"], \"quote\": \"Strong programming (Python, Golang) and algorithmic skills.\", \"heading\": \"Minimum Qualifications:\"}, {\"kind\": \"preferred\", \"skills\": [\"PyTorch\", \"TensorFlow\"], \"quote\": \"Hands-on experience with generative or traditional modeling frameworks (PyTorch, Tensorflow, vLLM)\", \"heading\": \"Preferred Qualifications:\"}, {\"kind\": \"work\", \"skills\": [\"LLM\"], \"quote\": \"Query understanding: Using cutting-edge AI and LLM-based techniques to understand user intent, refine queries, and support downstream retrieval and ranking.\", \"heading\": \"ABOUT THE JOB\"}], \"workplace\": {\"mode\": \"remote\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"location\", \"quote\": \"United States - Remote\"}, {\"mode\": \"remote\", \"source\": \"description\", \"quote\": \"This role is remote\"}]}, \"published\": \"2026-12-15\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:08+00:00",
    null
   ],
   [
    "instacart",
    8487972,
-   "{\"board\": \"instacart\", \"id\": 8487972, \"title\": \"Machine Learning PhD Intern, Economics\", \"location\": \"United States - Remote\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Python\", \"SQL\", \"pandas\", \"scikit-learn\", \"TensorFlow\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"Machine Learning PhD Intern, Economics\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"SQL\", \"pandas\", \"scikit-learn\", \"TensorFlow\"], \"quote\": \"Expertise in Python and fluency in data manipulation (SQL, Pandas) and machine learning (scikit-learn, XGBoost, Keras/Tensorflow) tools.\", \"heading\": \"MINIMUM QUALIFICATIONS\"}], \"workplace\": {\"mode\": \"remote\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"location\", \"quote\": \"United States - Remote\"}, {\"mode\": \"remote\", \"source\": \"description\", \"quote\": \"This role is remote\"}]}, \"published\": \"2026-12-15\"}",
+   "{\"board\": \"instacart\", \"id\": 8487972, \"title\": \"Machine Learning PhD Intern, Economics\", \"location\": \"United States - Remote\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Python\", \"SQL\", \"pandas\", \"scikit-learn\", \"TensorFlow\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"title\", \"quote\": \"Machine Learning PhD Intern, Economics\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"SQL\", \"pandas\", \"scikit-learn\", \"TensorFlow\"], \"quote\": \"Expertise in Python and fluency in data manipulation (SQL, Pandas) and machine learning (scikit-learn, XGBoost, Keras/Tensorflow) tools.\", \"heading\": \"MINIMUM QUALIFICATIONS\"}], \"workplace\": {\"mode\": \"remote\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"location\", \"quote\": \"United States - Remote\"}, {\"mode\": \"remote\", \"source\": \"description\", \"quote\": \"This role is remote\"}]}, \"published\": \"2026-12-15\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:08+00:00",
    null
   ],
   [
@@ -787,7 +787,7 @@
   [
    "ash-notion",
    "e32799d2-8ef8-4803-8189-c72514afa816",
-   "{\"board\": \"ash-notion\", \"id\": \"e32799d2-8ef8-4803-8189-c72514afa816\", \"title\": \"Software Engineer, New Grad (Dec 2026)\", \"location\": \"San Francisco, California\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"TypeScript\", \"Node.js\", \"Python\", \"HTML\", \"CSS\", \"JavaScript\", \"React\", \"PostgreSQL\", \"MySQL\", \"MongoDB\", \"Elasticsearch\"], \"window\": \"unknown\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a bachelor's or master\\u2019s degree in computer science, engineering, or another related field. - To be eligible for this role, you need to graduate by Dec 2026 and be able to start FTE by\"}]}, \"dateQuote\": \"you need to graduate in December 2026\", \"ruleLimit\": \"\\u9700\\u5728 2026 \\u5e74\\u5e95\\u524d\\u6bd5\\u4e1a\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"TypeScript\", \"Node.js\", \"Python\"], \"quote\": \"Working towards a proficiency of one or more programming languages such as TypeScript, Node.js, or Python.\", \"heading\": \"QUALIFICATIONS:\"}, {\"kind\": \"qualification\", \"skills\": [\"HTML\", \"CSS\", \"JavaScript\", \"React\"], \"quote\": \"Passion for web applications: You can work with others to build and maintain quality user interfaces for a big audience, using Web technologies like HTML, CSS, JavaScript, and a modern UI framework like React.\", \"heading\": \"SKILLS YOU'LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"PostgreSQL\", \"MySQL\", \"MongoDB\"], \"quote\": \"Familiarity with database systems like Postgres, MySQL or MongoDB is a plus.\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Node.js\", \"PostgreSQL\", \"Elasticsearch\"], \"quote\": \"You have experience with any part of our technology stack: React, TypeScript, Node.js, Postgres, and Elasticsearch.\", \"heading\": \"NICE TO HAVES:\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in San Francisco or New York City, the estimated salary range for this role is $135,000 - $155,000\", \"unit\": \"unknown\", \"low\": \"135,000\", \"high\": \"155,000\", \"market\": \"San Francisco or New York City\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"Previous internship experience\"}], \"fieldsChecked\": true, \"published\": \"2026-08-14\"}",
+   "{\"board\": \"ash-notion\", \"id\": \"e32799d2-8ef8-4803-8189-c72514afa816\", \"title\": \"Software Engineer, New Grad (Dec 2026)\", \"location\": \"San Francisco, California\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"TypeScript\", \"Node.js\", \"Python\", \"HTML\", \"CSS\", \"JavaScript\", \"React\", \"PostgreSQL\", \"MySQL\", \"MongoDB\", \"Elasticsearch\"], \"window\": \"unknown\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a bachelor's or master\\u2019s degree in computer science, engineering, or another related field.\"}]}, \"dateQuote\": \"you need to graduate in December 2026\", \"ruleLimit\": \"\\u9700\\u5728 2026 \\u5e74\\u5e95\\u524d\\u6bd5\\u4e1a\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"TypeScript\", \"Node.js\", \"Python\"], \"quote\": \"Working towards a proficiency of one or more programming languages such as TypeScript, Node.js, or Python.\", \"heading\": \"QUALIFICATIONS:\"}, {\"kind\": \"qualification\", \"skills\": [\"HTML\", \"CSS\", \"JavaScript\", \"React\"], \"quote\": \"Passion for web applications: You can work with others to build and maintain quality user interfaces for a big audience, using Web technologies like HTML, CSS, JavaScript, and a modern UI framework like React.\", \"heading\": \"SKILLS YOU'LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"PostgreSQL\", \"MySQL\", \"MongoDB\"], \"quote\": \"Familiarity with database systems like Postgres, MySQL or MongoDB is a plus.\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Node.js\", \"PostgreSQL\", \"Elasticsearch\"], \"quote\": \"You have experience with any part of our technology stack: React, TypeScript, Node.js, Postgres, and Elasticsearch.\", \"heading\": \"NICE TO HAVES:\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in San Francisco or New York City, the estimated salary range for this role is $135,000 - $155,000\", \"unit\": \"unknown\", \"low\": \"135,000\", \"high\": \"155,000\", \"market\": \"San Francisco or New York City\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"Previous internship experience\"}], \"fieldsChecked\": true, \"published\": \"2026-08-14\"}",
    "2026-12-26T12:27:27+00:00",
    "2026-12-27T01:37:00+00:00",
    null
@@ -1363,7 +1363,7 @@
   [
    "xash-benchling",
    "96370d1b-d35e-446b-8e26-dce088860099",
-   "{\"board\": \"xash-benchling\", \"id\": \"96370d1b-d35e-446b-8e26-dce088860099\", \"title\": \"Software Engineer, Intern (Summer 2027)\", \"location\": \"San Francisco, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [], \"window\": \"dec\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"a BS/MS degree in computer science and/or STEM fields with an expected graduation date between Dec 2027 and Summer 2028. - A prior software engineering internship or\"}]}, \"dateQuote\": \"expected graduation date between Dec 2027 and Summer 2028\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Design and implement backend models and API endpoints for complex scientific workflows.\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-Hybrid\"}, {\"mode\": \"remote\", \"source\": \"tag\", \"quote\": \"#LI-Remote\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"conditions\": [{\"type\": \"experience\", \"quote\": \"A prior software engineering internship or similar experience.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"hour\", \"interval\": \"1 HOUR\", \"currency\": \"USD\", \"low\": \"60\", \"high\": \"60\"}], \"published\": \"2026-11-23\"}",
+   "{\"board\": \"xash-benchling\", \"id\": \"96370d1b-d35e-446b-8e26-dce088860099\", \"title\": \"Software Engineer, Intern (Summer 2027)\", \"location\": \"San Francisco, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [], \"window\": \"dec\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"a BS/MS degree in computer science and/or STEM fields\"}]}, \"dateQuote\": \"expected graduation date between Dec 2027 and Summer 2028\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Design and implement backend models and API endpoints for complex scientific workflows.\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"tag\", \"quote\": \"#LI-Hybrid\"}, {\"mode\": \"remote\", \"source\": \"tag\", \"quote\": \"#LI-Remote\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"conditions\": [{\"type\": \"experience\", \"quote\": \"A prior software engineering internship or similar experience.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"hour\", \"interval\": \"1 HOUR\", \"currency\": \"USD\", \"low\": \"60\", \"high\": \"60\"}], \"published\": \"2026-11-23\"}",
    "2026-12-27T01:55:25+00:00",
    "2026-12-27T01:55:30+00:00",
    null
@@ -1467,7 +1467,7 @@
   [
    "xgh-astranis",
    4705214006,
-   "{\"board\": \"xgh-astranis\", \"id\": 4705214006, \"title\": \"Software Engineer Backend Intern (Summer 2027)\", \"location\": \"San Francisco, CA\", \"kind\": \"intern\", \"areas\": [\"backend\"], \"skills\": [\"Python\", \"PostgreSQL\", \"Kubernetes\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a B.S. or M.S. in Computer Science, or equivalent degree Strong proficiency in Python Experience and understanding of databases (Postgres, etc) Experience and\"}]}, \"technical\": [{\"kind\": \"required\", \"skills\": [\"Python\"], \"quote\": \"Strong proficiency in Python\", \"heading\": \"Requirements\"}, {\"kind\": \"required\", \"skills\": [\"PostgreSQL\"], \"quote\": \"Experience and understanding of databases (Postgres, etc)\", \"heading\": \"Requirements\"}, {\"kind\": \"preferred\", \"skills\": [\"Kubernetes\"], \"quote\": \"Experience with Kubernetes\", \"heading\": \"Bonus\"}], \"pay\": [{\"quote\": \"base pay for this position is $29.00 per hour\", \"unit\": \"hour\", \"low\": \"29.00\", \"high\": \"29.00\"}, {\"quote\": \"Hourly Pay $29 \\u2014 $29 USD\", \"unit\": \"hour\", \"low\": \"29\", \"high\": \"29\"}], \"conditions\": [{\"type\": \"authorization\", \"quote\": \"U.S. Citizenship, Lawful Permanent Residency, or Refugee/Asylee Status Required (To comply with U.S. Government space technology export regulations, applicant must be a U.S. citizen, lawful permanent resident of the United States, or other protected individual as defined by 8 U.S.C. 1324b(a)(3))\"}, {\"type\": \"education\", \"quote\": \"hourly roles designed for students who are currently enrolled at a four-year university. If you have already graduated from a four-year university, please apply to be an Associate Engineer.\"}], \"published\": \"2026-09-22\"}",
+   "{\"board\": \"xgh-astranis\", \"id\": 4705214006, \"title\": \"Software Engineer Backend Intern (Summer 2027)\", \"location\": \"San Francisco, CA\", \"kind\": \"intern\", \"areas\": [\"backend\"], \"skills\": [\"Python\", \"PostgreSQL\", \"Kubernetes\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a B.S. or M.S. in Computer Science, or equivalent degree\"}]}, \"technical\": [{\"kind\": \"required\", \"skills\": [\"Python\"], \"quote\": \"Strong proficiency in Python\", \"heading\": \"Requirements\"}, {\"kind\": \"required\", \"skills\": [\"PostgreSQL\"], \"quote\": \"Experience and understanding of databases (Postgres, etc)\", \"heading\": \"Requirements\"}, {\"kind\": \"preferred\", \"skills\": [\"Kubernetes\"], \"quote\": \"Experience with Kubernetes\", \"heading\": \"Bonus\"}], \"pay\": [{\"quote\": \"base pay for this position is $29.00 per hour\", \"unit\": \"hour\", \"low\": \"29.00\", \"high\": \"29.00\"}, {\"quote\": \"Hourly Pay $29 \\u2014 $29 USD\", \"unit\": \"hour\", \"low\": \"29\", \"high\": \"29\"}], \"conditions\": [{\"type\": \"authorization\", \"quote\": \"U.S. Citizenship, Lawful Permanent Residency, or Refugee/Asylee Status Required (To comply with U.S. Government space technology export regulations, applicant must be a U.S. citizen, lawful permanent resident of the United States, or other protected individual as defined by 8 U.S.C. 1324b(a)(3))\"}, {\"type\": \"education\", \"quote\": \"hourly roles designed for students who are currently enrolled at a four-year university. If you have already graduated from a four-year university, please apply to be an Associate Engineer.\"}], \"published\": \"2026-09-22\"}",
    "2026-12-27T01:55:54+00:00",
    "2026-12-27T01:56:02+00:00",
    null
@@ -1803,7 +1803,7 @@
   [
    "xash-applied",
    "c9473dcb-f651-47bb-9a59-4150bddcdaa8",
-   "{\"board\": \"xash-applied\", \"id\": \"c9473dcb-f651-47bb-9a59-4150bddcdaa8\", \"title\": \"Software Engineer - C++\", \"location\": \"Sunnyvale\", \"kind\": \"experience\", \"areas\": [], \"skills\": [\"C++\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u65b9\\u5199\\u660e\\u4e86\\u4ece\\u4e00\\u5e74\\u8d77\\u7b97\\u7684\\u7ecf\\u9a8c\\u6761\\u4ef6\\u3002\\u8bf7\\u6838\\u5bf9\\u5e74\\u9650\\u3001\\u7ecf\\u9a8c\\u7c7b\\u578b\\u548c\\u5b9e\\u4e60\\u80fd\\u5426\\u8ba1\\u5165\\u3002\", \"check\": \"\\u6b64\\u5c97\\u4f4d\\u5355\\u5217\\u5728\\u7ecf\\u9a8c\\u62d3\\u5c55\\u4e2d\\uff0c\\u4ecd\\u9700\\u6838\\u5bf9\\u5b66\\u5386\\u3001\\u53ef\\u5165\\u804c\\u65f6\\u95f4\\u548c\\u5de5\\u4f5c\\u8bb8\\u53ef\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s in Computer Science, Mathematics, or related field. - 1+ years of experience in shipping complex software in C++11 and above.\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"yearUnclear\", \"quote\": \"1+ years of experience in shipping complex software in C++11 and above\"}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"C++\"], \"quote\": \"1+ years of experience in shipping complex software in C++11 and above.\"}, {\"kind\": \"work\", \"skills\": [\"C++\"], \"quote\": \"Our team is looking for C++ software engineers interested in designing elegant solutions to difficult problems within autonomous systems and robotics.\", \"heading\": \"ABOUT THE ROLE\"}, {\"kind\": \"mention\", \"skills\": [\"C++\"], \"quote\": \"Design and implement onboard application software in modern C++.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"year\", \"interval\": \"1 YEAR\", \"currency\": \"USD\", \"low\": \"125000\", \"high\": \"222000\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"onsite\", \"quote\": \"OnSite\"}], \"mode\": \"onsite\"}, \"published\": \"2026-03-04\"}",
+   "{\"board\": \"xash-applied\", \"id\": \"c9473dcb-f651-47bb-9a59-4150bddcdaa8\", \"title\": \"Software Engineer - C++\", \"location\": \"Sunnyvale\", \"kind\": \"experience\", \"areas\": [], \"skills\": [\"C++\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u65b9\\u5199\\u660e\\u4e86\\u4ece\\u4e00\\u5e74\\u8d77\\u7b97\\u7684\\u7ecf\\u9a8c\\u6761\\u4ef6\\u3002\\u8bf7\\u6838\\u5bf9\\u5e74\\u9650\\u3001\\u7ecf\\u9a8c\\u7c7b\\u578b\\u548c\\u5b9e\\u4e60\\u80fd\\u5426\\u8ba1\\u5165\\u3002\", \"check\": \"\\u6b64\\u5c97\\u4f4d\\u5355\\u5217\\u5728\\u7ecf\\u9a8c\\u62d3\\u5c55\\u4e2d\\uff0c\\u4ecd\\u9700\\u6838\\u5bf9\\u5b66\\u5386\\u3001\\u53ef\\u5165\\u804c\\u65f6\\u95f4\\u548c\\u5de5\\u4f5c\\u8bb8\\u53ef\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s in Computer Science, Mathematics, or related field.\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"yearUnclear\", \"quote\": \"1+ years of experience in shipping complex software in C++11 and above\"}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"C++\"], \"quote\": \"1+ years of experience in shipping complex software in C++11 and above.\"}, {\"kind\": \"work\", \"skills\": [\"C++\"], \"quote\": \"Our team is looking for C++ software engineers interested in designing elegant solutions to difficult problems within autonomous systems and robotics.\", \"heading\": \"ABOUT THE ROLE\"}, {\"kind\": \"mention\", \"skills\": [\"C++\"], \"quote\": \"Design and implement onboard application software in modern C++.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"year\", \"interval\": \"1 YEAR\", \"currency\": \"USD\", \"low\": \"125000\", \"high\": \"222000\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"onsite\", \"quote\": \"OnSite\"}], \"mode\": \"onsite\"}, \"published\": \"2026-03-04\"}",
    "2026-12-27T01:37:25+00:00",
    "2026-12-27T01:37:25+00:00",
    null
@@ -1811,7 +1811,7 @@
   [
    "xash-applied",
    "32e39ce9-9c09-4dd9-9ad1-4ee0b0cf7907",
-   "{\"board\": \"xash-applied\", \"id\": \"32e39ce9-9c09-4dd9-9ad1-4ee0b0cf7907\", \"title\": \"Software Engineer - Python\", \"location\": \"Sunnyvale\", \"kind\": \"experience\", \"areas\": [], \"skills\": [\"Python\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u65b9\\u5199\\u660e\\u4e86\\u4ece\\u4e00\\u5e74\\u8d77\\u7b97\\u7684\\u7ecf\\u9a8c\\u6761\\u4ef6\\u3002\\u8bf7\\u6838\\u5bf9\\u5e74\\u9650\\u3001\\u7ecf\\u9a8c\\u7c7b\\u578b\\u548c\\u5b9e\\u4e60\\u80fd\\u5426\\u8ba1\\u5165\\u3002\", \"check\": \"\\u6b64\\u5c97\\u4f4d\\u5355\\u5217\\u5728\\u7ecf\\u9a8c\\u62d3\\u5c55\\u4e2d\\uff0c\\u4ecd\\u9700\\u6838\\u5bf9\\u5b66\\u5386\\u3001\\u53ef\\u5165\\u804c\\u65f6\\u95f4\\u548c\\u5de5\\u4f5c\\u8bb8\\u53ef\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s in Computer Science, Mathematics, or related field. - 1+ years of experience in shipping complex software in Python. -\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"yearUnclear\", \"quote\": \"1+ years of experience in shipping complex software in Python\"}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"Python\"], \"quote\": \"1+ years of experience in shipping complex software in Python.\"}, {\"kind\": \"mention\", \"skills\": [\"Python\"], \"quote\": \"Design and build scalable Python-based tooling and infrastructure to support development across the autonomy stack.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"year\", \"interval\": \"1 YEAR\", \"currency\": \"USD\", \"low\": \"125000\", \"high\": \"222000\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"onsite\", \"quote\": \"OnSite\"}], \"mode\": \"onsite\"}, \"published\": \"2026-03-18\"}",
+   "{\"board\": \"xash-applied\", \"id\": \"32e39ce9-9c09-4dd9-9ad1-4ee0b0cf7907\", \"title\": \"Software Engineer - Python\", \"location\": \"Sunnyvale\", \"kind\": \"experience\", \"areas\": [], \"skills\": [\"Python\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u65b9\\u5199\\u660e\\u4e86\\u4ece\\u4e00\\u5e74\\u8d77\\u7b97\\u7684\\u7ecf\\u9a8c\\u6761\\u4ef6\\u3002\\u8bf7\\u6838\\u5bf9\\u5e74\\u9650\\u3001\\u7ecf\\u9a8c\\u7c7b\\u578b\\u548c\\u5b9e\\u4e60\\u80fd\\u5426\\u8ba1\\u5165\\u3002\", \"check\": \"\\u6b64\\u5c97\\u4f4d\\u5355\\u5217\\u5728\\u7ecf\\u9a8c\\u62d3\\u5c55\\u4e2d\\uff0c\\u4ecd\\u9700\\u6838\\u5bf9\\u5b66\\u5386\\u3001\\u53ef\\u5165\\u804c\\u65f6\\u95f4\\u548c\\u5de5\\u4f5c\\u8bb8\\u53ef\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s in Computer Science, Mathematics, or related field.\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"yearUnclear\", \"quote\": \"1+ years of experience in shipping complex software in Python\"}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"Python\"], \"quote\": \"1+ years of experience in shipping complex software in Python.\"}, {\"kind\": \"mention\", \"skills\": [\"Python\"], \"quote\": \"Design and build scalable Python-based tooling and infrastructure to support development across the autonomy stack.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"year\", \"interval\": \"1 YEAR\", \"currency\": \"USD\", \"low\": \"125000\", \"high\": \"222000\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"onsite\", \"quote\": \"OnSite\"}], \"mode\": \"onsite\"}, \"published\": \"2026-03-18\"}",
    "2026-12-27T01:37:25+00:00",
    "2026-12-27T01:37:25+00:00",
    null
@@ -1895,6 +1895,62 @@
    "2026-12-27T08:07:42+00:00",
    "2026-12-27T08:07:42+00:00",
    null
+  ],
+  [
+   "ash-ramp",
+   "b39ceb08-a0a7-4f8b-a760-2fb88e209956",
+   "{\"board\": \"ash-ramp\", \"id\": \"b39ceb08-a0a7-4f8b-a760-2fb88e209956\", \"title\": \"Applied Scientist Intern\", \"location\": \"New York, NY (HQ)\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"LLM\", \"Python\", \"pandas\", \"scikit-learn\", \"NumPy\", \"PyTorch\", \"SQL\", \"Snowflake\", \"Git\", \"Airflow\"], \"window\": \"dec\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"B.S., M.S. or Ph.D. Student: currently pursuing a degree in Data Science, Computer Science, Math, Physics, Economics, Statistics, or other quantitative fields\"}, {\"kind\": \"preferred\", \"source\": \"description\", \"quote\": \"Graduate degrees are preferred, but not a must\"}]}, \"dateQuote\": \"expected graduation date between Dec 2027 - 2029\", \"roleQuote\": \"leverage the latest Large Language Models (LLMs) to solve novel problems and create new product capabilities for our customers\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"Strong Interest or Experience with AI: curiosity and drive to integrate cutting edge LLMs and agents into applied solutions\", \"heading\": \"WHAT YOU NEED\"}, {\"kind\": \"choice\", \"skills\": [\"Python\", \"pandas\", \"scikit-learn\", \"NumPy\", \"PyTorch\"], \"quote\": \"Python Proficiency: good grasp of common Data Science libraries (pandas, scikit-learn, NumPy, PyTorch, etc.)\", \"heading\": \"WHAT YOU NEED\"}, {\"kind\": \"choice\", \"skills\": [\"SQL\", \"Snowflake\"], \"quote\": \"SQL Knowledge: experience wrangling data in a modern data warehouse (e.g. Snowflake, BigQuery, Redshift, Clickhouse)\", \"heading\": \"WHAT YOU NEED\"}, {\"kind\": \"preferred\", \"skills\": [\"Git\"], \"quote\": \"Production ML Mindset: knowledge of software engineering best practices applied to ML including version control (Git), testing, and writing maintainable code\", \"heading\": \"NICE TO HAVES\"}, {\"kind\": \"preferred\", \"skills\": [\"Airflow\"], \"quote\": \"Data Orchestration: experience with leveraging modern data orchestration platforms (Airflow, Dagster, Prefect, Metaflow)\", \"heading\": \"NICE TO HAVES\"}, {\"kind\": \"work\", \"skills\": [\"LLM\"], \"quote\": \"State-of-the-Art AI: leverage the latest Large Language Models (LLMs) to solve novel problems and create new product capabilities for our customers\", \"heading\": \"WHAT YOU\\u2019LL DO\"}], \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"leverage the latest Large Language Models (LLMs) to solve novel problems and create new product capabilities for our customers\"}], \"pay\": [{\"quote\": \"monthly rate for this internship is $12,500 USD\", \"unit\": \"month\", \"low\": \"12,500\", \"high\": \"12,500\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"month\", \"interval\": \"1 MONTH\", \"currency\": \"USD\", \"low\": \"12500\", \"high\": \"12500\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}], \"mode\": \"hybrid\"}, \"published\": \"2026-09-15\"}",
+   "2026-12-27T01:37:01+00:00",
+   "2026-12-27T01:37:01+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   8621450002,
+   "{\"board\": \"janestreet\", \"id\": 8621450002, \"title\": \"Trading Desk Operations Engineer\", \"location\": \"New York, New York, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [], \"window\": \"year\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"dateQuote\": \"Planning to graduate in 2027 or 2028\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Summer Internship\"}, \"roleQuote\": \"write code, often with AI tools, to automate an error-prone process\", \"roleOption\": \"On a given day, a TDOE might\", \"published\": \"2026-07-07\"}",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   8628843002,
+   "{\"board\": \"janestreet\", \"id\": 8628843002, \"title\": \"Windows Engineer\", \"location\": \"New York, New York, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"C#\", \"LLM\", \"CI/CD\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Summer Internship\"}, \"roleQuote\": \"Developing and maintaining tools and applications related to Windows automation and configuration management\", \"roleOption\": \"your projects may vary in scope and content, they could include things like::\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"C#\"], \"quote\": \"Experienced with .NET languages (C# or F#)\", \"heading\": \"About You\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"Familiar with AI/LLMs and prompt engineering\", \"heading\": \"About You\"}, {\"kind\": \"mention\", \"skills\": [\"CI/CD\"], \"quote\": \"Improving our CI/CD systems, cross-platform frameworks, and software development environments\", \"heading\": \"About the Position\"}], \"published\": \"2026-07-21\"}",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "lv-zoox",
+   "442845d1-33b0-4801-a553-7fd9b806e46f",
+   "{\"board\": \"lv-zoox\", \"id\": \"442845d1-33b0-4801-a553-7fd9b806e46f\", \"title\": \"Systems & Safety Engineering Intern [Summer 2027]\", \"location\": \"Foster City, CA, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\", \"LLM\", \"RAG\", \"Git\", \"SQL\"], \"window\": \"fall\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently working towards a B.S., M.S., Ph.D., or advanced degree in Systems Engineering, Computer Science, Electrical Engineering, Robotics, Mechanical Engineering, or a related discipline.\"}]}, \"dateQuote\": \"graduate between Fall 2027 and Summer 2028\", \"roleQuote\": \"Develop Python-based automation and data analysis scripts to extract metrics, validate system requirements, and automate safety analysis workflows\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\"], \"quote\": \"Python Automation & Data Analysis: Demonstrated proficiency in Python for data analysis, scripting, parsing requirements/test data, or building automated tools.\", \"heading\": \"Qualifications\", \"headingSource\": \"list\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"AI-Assisted Engineering Judgment: Hands-on experience using modern AI tools and agents (LLM assistants, prompt pipelines, coding agents) in engineering or research, with a disciplined habit of validating AI outputs against specs, standards, or empirical data.\", \"heading\": \"Qualifications\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\", \"RAG\"], \"quote\": \"Advanced AI Workflows & ALM Tools: Experience designing agentic or LLM workflows beyond simple chat (e.g., document retrieval/RAG, function calling, agent frameworks) or experience with requirements management tools (Polarion, DOORS, Jama, Jira).\", \"heading\": \"Bonus Qualifications\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"Git\", \"SQL\"], \"quote\": \"Domain & Software Practices: Background in automotive, aerospace, or robotics systems, paired with familiarity with Git version control, SQL, and software verification practices.\", \"heading\": \"Bonus Qualifications\", \"headingSource\": \"list\"}, {\"kind\": \"work\", \"skills\": [\"Python\"], \"quote\": \"Develop Python-based automation and data analysis scripts to extract metrics, validate system requirements, and automate safety analysis workflows.\", \"heading\": \"In this Role, You Will\\u2026\", \"headingSource\": \"list\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"Able to commit to a full-time, 12-week internship beginning in May/June 2027\"}], \"fieldsChecked\": true, \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}], \"mode\": \"hybrid\"}}",
+   "2026-12-27T01:37:12+00:00",
+   "2026-12-27T01:37:12+00:00",
+   null
+  ],
+  [
+   "robinhood",
+   8383312,
+   "{\"board\": \"robinhood\", \"id\": 8383312, \"title\": \"Enterprise Security Intern (Summer 2027)\", \"location\": \"Menlo Park, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\", \"Swift\", \"Go\", \"Bash\", \"PowerShell\", \"GCP\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"description\", \"quote\": \"What you bring Currently pursuing a graduate degree in Computer Science, Information Security, or a related technical field, with an expected graduation date in Spring 2027 or later\"}]}, \"roleQuote\": \"Write code and documentation, participate in code reviews, and learn established engineering practices from your mentors\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"Swift\", \"Go\", \"Bash\", \"PowerShell\"], \"quote\": \"Coding or scripting experience in languages such as Python, Swift, Go, Bash, or PowerShell\", \"heading\": \"What you bring\"}, {\"kind\": \"work\", \"skills\": [\"GCP\"], \"quote\": \"Support with management of endpoint security services, identity systems (Okta), Google Cloud infrastructure (GCP), and Google Workspace to support secure and reliable operations\", \"heading\": \"What you'll do\"}], \"workplace\": {\"mode\": \"attendance\", \"evidence\": [{\"mode\": \"attendance\", \"source\": \"description\", \"quote\": \"in-person attendance expected at least 3 days per week\"}]}, \"pay\": [{\"quote\": \"Zone 1 (Menlo Park, CA; New York, NY; Bellevue, WA; Washington, DC) $45 \\u2014 $45 USD\", \"unit\": \"hour\", \"low\": \"45\", \"high\": \"45\", \"lead\": \"The expected hourly range for this role is based on the location where the work will be performed and is aligned to one of 3 compensation zones.\", \"market\": \"Zone 1 (Menlo Park, CA; New York, NY; Bellevue, WA; Washington, DC)\"}], \"submission\": [{\"kind\": \"limit\", \"quote\": \"Application Limit: Candidates may submit no more than 3 applications in any 90 days. Within that time, they may apply to each role only once.\", \"count\": 3, \"span\": 90, \"unit\": \"day\"}], \"deadline\": {\"kind\": \"time\", \"when\": \"2027-01-01T03:00:00-05:00\", \"evidence\": [{\"source\": \"field\", \"quote\": \"2027-01-01T03:00:00-05:00\"}]}, \"published\": \"2026-12-01\"}",
+   "2026-12-27T01:37:21+00:00",
+   "2026-12-27T01:37:21+00:00",
+   null
+  ],
+  [
+   "roblox",
+   8168881,
+   "{\"board\": \"roblox\", \"id\": 8168881, \"title\": \"Software Engineer, Data Access\", \"location\": \"San Mateo, CA, United States\", \"kind\": \"experience\", \"areas\": [], \"skills\": [\"C#\", \"C++\", \"Go\", \"Python\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u65b9\\u5199\\u660e\\u4e86\\u4ece\\u4e00\\u5e74\\u8d77\\u7b97\\u7684\\u7ecf\\u9a8c\\u6761\\u4ef6\\u3002\\u8bf7\\u6838\\u5bf9\\u5e74\\u9650\\u3001\\u7ecf\\u9a8c\\u7c7b\\u578b\\u548c\\u5b9e\\u4e60\\u80fd\\u5426\\u8ba1\\u5165\\u3002\", \"check\": \"\\u6b64\\u5c97\\u4f4d\\u5355\\u5217\\u5728\\u7ecf\\u9a8c\\u62d3\\u5c55\\u4e2d\\uff0c\\u4ecd\\u9700\\u6838\\u5bf9\\u5b66\\u5386\\u3001\\u53ef\\u5165\\u804c\\u65f6\\u95f4\\u548c\\u5de5\\u4f5c\\u8bb8\\u53ef\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"visaCaution\": \"the Company may not be able to employ candidates for this role who have United States work authorization related to certain U.S. visa categories, or support future H-1B sponsorship at this time\", \"levelEvidence\": {\"source\": \"description\", \"field\": \"yearUnclear\", \"quote\": \"1 + years of experience building large-scale backend or infrastructure systems\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"C#\", \"C++\", \"Go\", \"Python\"], \"quote\": \"Knowledge: You are proficient in one or more programming languages (C#, C++, Go, Python or similar programming language).\", \"heading\": \"You Have:\"}], \"pay\": [{\"quote\": \"Annual Salary Range $153,120 \\u2014 $200,690 USD\", \"unit\": \"year\", \"low\": \"153,120\", \"high\": \"200,690\"}], \"published\": \"2026-09-23\"}",
+   "2026-12-27T01:37:22+00:00",
+   "2026-12-27T01:37:22+00:00",
+   null
+  ],
+  [
+   "xlv-waabi",
+   "480d9d41-33d0-429a-8883-7f9ec305a30f",
+   "{\"board\": \"xlv-waabi\", \"id\": \"480d9d41-33d0-429a-8883-7f9ec305a30f\", \"title\": \"Safety Methodologies Internship/Co-op 2027\", \"location\": \"Toronto, ON; Pittsburgh, PA; San Francisco, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\", \"pandas\", \"NumPy\", \"SQL\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a Bachelor\\u2019s, Master\\u2019s, or PhD in Computer Science, Robotics, Mathematics, Statistics, or a related field.\"}]}, \"roleQuote\": \"Develop Python scripts and tools to calculate quantitative metrics and visualize complex data for collision assessment\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"pandas\", \"NumPy\"], \"quote\": \"Strong Python scripting skills, including hands-on experience with data manipulation libraries (e.g., Pandas, NumPy).\", \"heading\": \"Qualifications:\"}, {\"kind\": \"choice\", \"skills\": [\"SQL\"], \"quote\": \"Experience with SQL or other data mining tools.\", \"heading\": \"Qualifications:\"}, {\"kind\": \"work\", \"skills\": [\"Python\"], \"quote\": \"Develop Python scripts and tools to calculate quantitative metrics and visualize complex data for collision assessment.\", \"heading\": \"You will\\u2026\"}], \"pay\": [{\"quote\": \"US hourly range for this role is: $40-$52 USD\", \"unit\": \"hour\", \"low\": \"40\", \"high\": \"52\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The Summer Internship is expected to start May/June 2027 and continue on a full-time basis (40 hours/week) to August/September 2027.\"}], \"submission\": [{\"kind\": \"transcript\", \"quote\": \"To be considered for an internship/co-op, please add your most up to date academic transcripts alongside your resume for further review.\"}], \"fieldsChecked\": true, \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}], \"mode\": \"hybrid\"}}",
+   "2026-12-27T01:56:00+00:00",
+   "2026-12-27T01:56:00+00:00",
+   null
   ]
  ],
  "syncs": [
@@ -1912,18 +1968,6 @@
   ],
   [
    "gofundme",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "c3ascend",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "scaleai",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
@@ -1995,19 +2039,7 @@
    null
   ],
   [
-   "pinterest",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "brex",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "instacart",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
@@ -2421,12 +2453,6 @@
    null
   ],
   [
-   "ash-notion",
-   "2026-12-27T01:37:00+00:00",
-   "2026-12-27T01:37:00+00:00",
-   null
-  ],
-  [
    "imc",
    "2026-12-27T01:37:08+00:00",
    "2026-12-27T01:37:08+00:00",
@@ -2493,39 +2519,15 @@
    null
   ],
   [
-   "janestreet",
-   "2026-12-27T01:36:57+00:00",
-   "2026-12-27T01:36:57+00:00",
-   null
-  ],
-  [
-   "lv-zoox",
-   "2026-12-27T01:37:12+00:00",
-   "2026-12-27T01:37:12+00:00",
-   null
-  ],
-  [
    "xgh-addepar1",
    "2026-12-27T01:55:49+00:00",
    "2026-12-27T01:55:49+00:00",
    null
   ],
   [
-   "xgh-astranis",
-   "2026-12-27T01:56:02+00:00",
-   "2026-12-27T01:56:02+00:00",
-   null
-  ],
-  [
    "xlv-kitware",
    "2026-12-27T01:55:55+00:00",
    "2026-12-27T01:55:55+00:00",
-   null
-  ],
-  [
-   "ash-ramp",
-   "2026-12-27T01:37:01+00:00",
-   "2026-12-27T01:37:01+00:00",
    null
   ],
   [
@@ -2556,36 +2558,6 @@
    "point72",
    "2026-12-27T01:37:20+00:00",
    "2026-12-27T01:37:20+00:00",
-   null
-  ],
-  [
-   "robinhood",
-   "2026-12-27T01:37:21+00:00",
-   "2026-12-27T01:37:21+00:00",
-   null
-  ],
-  [
-   "roblox",
-   "2026-12-27T01:37:22+00:00",
-   "2026-12-27T01:37:22+00:00",
-   null
-  ],
-  [
-   "verkada",
-   "2026-12-27T01:37:25+00:00",
-   "2026-12-27T01:37:25+00:00",
-   null
-  ],
-  [
-   "xash-applied",
-   "2026-12-27T01:37:25+00:00",
-   "2026-12-27T01:37:25+00:00",
-   null
-  ],
-  [
-   "xash-benchling",
-   "2026-12-27T01:55:30+00:00",
-   "2026-12-27T01:55:30+00:00",
    null
   ],
   [
@@ -2628,6 +2600,96 @@
    "sr-boschgroup",
    "2026-12-27T08:07:42+00:00",
    "2026-12-27T08:07:42+00:00",
+   null
+  ],
+  [
+   "ash-notion",
+   "2026-12-27T01:37:00+00:00",
+   "2026-12-27T01:37:00+00:00",
+   null
+  ],
+  [
+   "ash-ramp",
+   "2026-12-27T01:37:01+00:00",
+   "2026-12-27T01:37:01+00:00",
+   null
+  ],
+  [
+   "c3ascend",
+   "2026-12-27T01:37:02+00:00",
+   "2026-12-27T01:37:02+00:00",
+   null
+  ],
+  [
+   "instacart",
+   "2026-12-27T01:37:08+00:00",
+   "2026-12-27T01:37:08+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "lv-zoox",
+   "2026-12-27T01:37:12+00:00",
+   "2026-12-27T01:37:12+00:00",
+   null
+  ],
+  [
+   "pinterest",
+   "2026-12-27T01:37:20+00:00",
+   "2026-12-27T01:37:20+00:00",
+   null
+  ],
+  [
+   "robinhood",
+   "2026-12-27T01:37:21+00:00",
+   "2026-12-27T01:37:21+00:00",
+   null
+  ],
+  [
+   "roblox",
+   "2026-12-27T01:37:22+00:00",
+   "2026-12-27T01:37:22+00:00",
+   null
+  ],
+  [
+   "scaleai",
+   "2026-12-27T01:37:23+00:00",
+   "2026-12-27T01:37:23+00:00",
+   null
+  ],
+  [
+   "verkada",
+   "2026-12-27T01:37:25+00:00",
+   "2026-12-27T01:37:25+00:00",
+   null
+  ],
+  [
+   "xash-applied",
+   "2026-12-27T01:37:25+00:00",
+   "2026-12-27T01:37:25+00:00",
+   null
+  ],
+  [
+   "xash-benchling",
+   "2026-12-27T01:55:30+00:00",
+   "2026-12-27T01:55:30+00:00",
+   null
+  ],
+  [
+   "xgh-astranis",
+   "2026-12-27T01:56:02+00:00",
+   "2026-12-27T01:56:02+00:00",
+   null
+  ],
+  [
+   "xlv-waabi",
+   "2026-12-27T01:56:00+00:00",
+   "2026-12-27T01:56:00+00:00",
    null
   ]
  ],
@@ -4052,6 +4114,48 @@
    "sr-boschgroup",
    "744000154759734",
    "ede7b907b4237a10056cb0c9bf9c127b30a5a7056cecf1d5a82302288d787c2a",
+   null
+  ],
+  [
+   "ash-ramp",
+   "b39ceb08-a0a7-4f8b-a760-2fb88e209956",
+   "da49a55124d66d1c0c05bc10a2b4729a7c0228a7e5ef0240fdefbce089692676",
+   null
+  ],
+  [
+   "janestreet",
+   "8621450002",
+   "f191d488ee18324e8b6024f9aa6faf2956689833d62f6221929582f06f0b461b",
+   null
+  ],
+  [
+   "janestreet",
+   "8628843002",
+   "ee90d61aa11a20bd705167a63f827fb3593282dcc00b62dc6710b3cc6f895b99",
+   null
+  ],
+  [
+   "lv-zoox",
+   "442845d1-33b0-4801-a553-7fd9b806e46f",
+   "f4479ec986cd64e40a14133042aeb8eca2e9a4f434bd0fb7c4e0eb479163e198",
+   null
+  ],
+  [
+   "robinhood",
+   "8383312",
+   "bd180660cca776e73c62e2ac7f121c21c6451a369587616400a836c51c81924b",
+   null
+  ],
+  [
+   "roblox",
+   "8168881",
+   "fa1d3ad04dd4d73f54795e9cc5fbd48cbc55dd1b2c8fde7b1d0a375a5ebdf98b",
+   null
+  ],
+  [
+   "xlv-waabi",
+   "480d9d41-33d0-429a-8883-7f9ec305a30f",
+   "549c1fbfefd3c9edaa746558d065f4e262f89cf5c0a87f78b15e8844d86cc642",
    null
   ]
  ],
@@ -5553,6 +5657,55 @@
    "744000154759734",
    "baseline",
    "2026-12-27T08:07:42+00:00"
+  ],
+  [
+   "2026-12-26",
+   "ash-ramp",
+   "b39ceb08-a0a7-4f8b-a760-2fb88e209956",
+   "new",
+   "2026-12-27T01:37:01+00:00"
+  ],
+  [
+   "2026-12-26",
+   "janestreet",
+   "8621450002",
+   "new",
+   "2026-12-27T01:36:57+00:00"
+  ],
+  [
+   "2026-12-26",
+   "janestreet",
+   "8628843002",
+   "new",
+   "2026-12-27T01:36:57+00:00"
+  ],
+  [
+   "2026-12-26",
+   "lv-zoox",
+   "442845d1-33b0-4801-a553-7fd9b806e46f",
+   "new",
+   "2026-12-27T01:37:12+00:00"
+  ],
+  [
+   "2026-12-26",
+   "robinhood",
+   "8383312",
+   "new",
+   "2026-12-27T01:37:21+00:00"
+  ],
+  [
+   "2026-12-26",
+   "roblox",
+   "8168881",
+   "new",
+   "2026-12-27T01:37:22+00:00"
+  ],
+  [
+   "2026-12-26",
+   "xlv-waabi",
+   "480d9d41-33d0-429a-8883-7f9ec305a30f",
+   "baseline",
+   "2026-12-27T01:56:00+00:00"
   ]
  ],
  "runs": [
@@ -7818,9 +7971,9 @@
    "waabi",
    "waabi",
    "2026-12-26",
-   "empty",
+   "tracked",
    69,
-   0,
+   1,
    "more:"
   ],
   [

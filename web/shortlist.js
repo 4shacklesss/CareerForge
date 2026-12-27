@@ -51,6 +51,8 @@ const Shortlist=(()=>{
   function nextStep({job:j,restrictions,schedule,time,visa,evidence:e,direction:d}){
     if(restrictions.length)return "核对投递次数、渠道和已有记录，再决定投哪个方向。";
     if(F.contractReview(j))return "向招聘方确认这是否为实习，以及具体起止时间。";
+    if(j.roleOption)return "核对可选项目和团队分配，确认有多少时间能用于写代码。";
+    if(j.submission?.some(r=>r.kind==="transcript"))return "准备最新成绩单和简历，再核对实习起止时间。";
     if(schedule)return "对照原文中的时间范围，确认自己能参加完整周期。";
     if(j.authQuote||j.conditions?.some(r=>["authorization","clearance"].includes(r.type)))
       return "先读许可条款，单独确认工作授权和入职条件。";
@@ -99,10 +101,11 @@ const Shortlist=(()=>{
       if(skipped.has(j.key)){groups.skipped.push(j);continue;}
       const evidence=match(j),history=F.boardHistory(j,state);
       const previous=history.filter(r=>r.status==="applied").length;
-      const restrictions=(j.submission||[]).filter(r=>["limit","annual","route","sameRole","reapply","season"].includes(r.kind));
+      const restrictions=(j.submission||[]).filter(r=>["limit","annual","route","sameRole","reapply","season","once","conflict"].includes(r.kind));
       const flags=[];
       if(restrictions.length)flags.push("先核对投递次数或渠道");
       if(F.contractReview(j))flags.push("标题写实习，合同字段为长期");
+      if(j.roleOption)flags.push("示例开发任务，实际分工待确认");
       if(schedule)flags.push("核对实际起止时间");
       if(j.degree?.status==="conflict")flags.push("学历条件有冲突");
       if(j.authQuote||j.conditions?.some(r=>["clearance","authorization"].includes(r.type)))

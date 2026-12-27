@@ -36,7 +36,9 @@ REQUIRED = re.compile(
     r"\s+(?:an? )?(?:"+GRAD+r"|graduate (?:degree|program) \((?:master['’]?s or )?ph\.?d\.?\))"
     r"(?!\w)(?:(?: or |/)(?:"+GRAD+r"|m\.?s\.?)(?!\w))?(?: (?:degree|program))?",re.I)
 TRACK = re.compile(r"\b(?:open to masters or PhD students entering their final year of study|"
+                   r"what you bring:? currently pursuing a graduate degree in\b|"
                    r"currently pursuing a master['’]?s or ph\.?d\.? degree in\b)",re.I)
+GRAD_PREFERRED = re.compile(r"\bgraduate degrees are preferred, but not a must(?=\.|$)",re.I)
 # A published graduate research requirement spells "pursuing" as "pursing".
 # Keep the entire alternative in the quote. The typo alone is not a degree rule.
 GRAD_RESEARCH=re.compile(
@@ -67,16 +69,23 @@ def title_kind(title):
 
 def excerpt(text,match):
     """Retain the full anchor, short subject and any immediate alternative."""
-    tail=text[match.end():match.end()+155]
-    stop=re.search(r"[!?;]|\.(?=\s+(?:[A-Z]|#LI-)|$)|(?<=field)\s+(?=[A-Z])|(?<=study)\s+(?=[A-Z])|"
+    # Inspect a few more characters than we emit, so a new list item or
+    # graduation clause that crosses the excerpt boundary cannot leak in.
+    tail=text[match.end():match.end()+200]
+    stop=re.search(r"[!?;]|\.(?=\s+(?:[A-Z]|#LI-|[-•] [A-Z0-9])|$)|(?<=field)\s+(?=[A-Z])|(?<=study)\s+(?=[A-Z])|"
+                   r"(?<=degree)\s+(?=Strong proficiency in )|(?<=20\d\d)\s+(?=Proficient understanding |Available for )|"
+                   r"(?<=fields)\s+(?=with an expected graduation date)|(?<=or later)\s+(?=Past hands on exposure)|"
                    r"(?<=discipline)\s+(?=Foundational |Strong |Experience |Proficiency )|"
                    r"\s+(?=[A-Z][a-z]+(?: [A-Z][a-z]+)?:\s+|Bonus Points |We understand |"
                    r"Internship experience |Prior internship |Strong programming |Good academic standing |"
                    r"Ability to demonstrate |Publications in |Proficiency in |Experience building |"
                    r"Significant experience |Serious interest )",tail)
-    end=stop.end() if stop else len(tail)
-    if not stop and match.end()+end<len(text):
-        end=max(0,tail.rfind(" "))
+    if stop and stop.end()<=155:
+        end=stop.end()
+    elif len(tail)>155:
+        end=max(0,tail.rfind(" ",0,155))
+    else:
+        end=len(tail)
     return text[match.start():match.end()+end].strip()
 
 
@@ -89,7 +98,7 @@ def classify(title,text):
     if title_label:
         add(title_label,title,"title")
     for rule,kind in ((GRAD_RESEARCH,"required"),(REQUIRED,"required"),(TRACK,"track"),(BA_CLAUSE,"bachelor"),
-                      (COLLEGE,"bachelor"),(PREFERENCE,"preferred")):
+                      (COLLEGE,"bachelor"),(PREFERENCE,"preferred"),(GRAD_PREFERRED,"preferred")):
         for match in rule.finditer(text):
             before=text[max(0,match.start()-85):match.start()]
             before=re.split(r"[.!?;]\s+",before)[-1]
@@ -99,7 +108,7 @@ def classify(title,text):
                     and re.search(r"\bNote:?\s+$",before)):
                 before=""
             after=text[match.end():match.end()+155]
-            quote=excerpt(text,match)
+            quote=match.group() if rule is GRAD_PREFERRED else excerpt(text,match)
             # Never quote a negated requirement as affirmative. Abstain even
             # when the modifier comes from a preceding list header.
             if NEGATED.search(before) or "?" in quote or SOFT.search(before):

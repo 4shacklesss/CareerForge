@@ -168,7 +168,9 @@ def enrich(job,post,text):
     if duty and duty in text and len(duty)<=MAX_QUOTE:
         for area,pattern in (
             ("ai",r"^(?:(?:design and |co-architect and co-)?build (?:production(?:-ready)? )?(?:AI )?agents|"
-                  r"build and test tooling that uses (?:frontier )?AI models)\b"),
+                  r"build and test tooling that uses (?:frontier )?AI models|"
+                  r"leverage (?:the latest )?large language models \(LLMs\) to solve novel problems "
+                  r"and create new product capabilities)\b"),
             ("data",r"^(?:(?:you['’]ll |you will )?write code to ingest and transform data|develop ETL pipelines in Python|"
                     r"develop ETL pipelines and algorithms in Python|write (?:well-tested |production )?data pipeline code|"
                     r"enterprise data & AI: builds data pipelines)\b"),

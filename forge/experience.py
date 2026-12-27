@@ -22,7 +22,7 @@ AVOID=re.compile(
 # the upper end of a range, or a single technology minimum is not enough.
 LINE=re.compile(
     r"(?<![-–—./])(?<!\d[-–—/] )(?<!\d [-–—/] )\b(?:(?:minimum(?: of)?|at least) )?"
-    r"(?:1|one)(?:\+|\s*(?:[-–—]|to)\s*[23])?\s+years? (?:of )?"
+    r"(?:1|one)(?:\s*\+|\s*(?:[-–—]|to)\s*[23])?\s+years? (?:of )?"
     r"(?:(?:full[- ]time |professional |industry )?"
     r"(?:software (?:engineering|development) |backend engineering |machine learning )?experience"
     r"(?: in (?:software (?:engineering|development)(?:/computer science| or quantitative research|"
@@ -30,7 +30,8 @@ LINE=re.compile(
     r"a production environment)| on cloud infrastructure or backend systems|"
     r" working in web development| building (?:production web or mobile frontends|"
     r"(?:Android|iOS) applications using (?:Kotlin or Java|Swift)|highly available, distributed systems in production|"
-    r"web or mobile applications)| using Python, Go, or Rust to build and deploy backend services)?"
+    r"web or mobile applications|large-scale backend or infrastructure systems)|"
+    r" using Python, Go, or Rust to build and deploy backend services)?"
     r"|relevant, post[- ]college work experience)\b"
     r"(?: \((?:internships (?:included|count|excluded)|including internships|excluding internships)\))?",re.I)
 SOFTWARE=re.compile(r"\b(?:software|backend|engineering|mobile|android|iOS|machine learning|"

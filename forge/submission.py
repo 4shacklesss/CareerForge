@@ -33,6 +33,8 @@ RULES={
         r"Please only apply to the internship role that best fits your interest / experience\. "
         r"Multiple applications may result in delayed review of your application\."),
     "pdf":r"An updated resume / CV [-–] please do so in PDF format\.",
+    "transcript":(r"To be considered for an internship/co-op, please add your most up to date "
+                  r"academic transcripts alongside your resume for further review\."),
     # Hiring until filled does not say when applications close or whether
     # a posting is still accepting them. Never manufacture a due date.
     "untilFilled":(r"We will be hiring interns on a rolling basis until all roles are filled\."

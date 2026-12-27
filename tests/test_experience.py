@@ -9,6 +9,15 @@ CREDIT=BASE+" (internships included)"
 
 
 class ExperienceExpansion(unittest.TestCase):
+    def test_spaced_plus_does_not_lose_the_specific_backend_requirement(self):
+        line="1 + years of experience building large-scale backend or infrastructure systems"
+        got=experience.find("Software Engineer, Data Access","You Have: "+line+".")
+        self.assertEqual(got,dict(source="description",field="yearUnclear",quote=line))
+        for text in ["11 + years of software engineering experience","Up to "+line,
+                     "3 + years of engineering experience, "+line,line+" or a degree.",
+                     "1 + years of experience with spreadsheets",line+" is not required."]:
+            self.assertIsNone(experience.find("Software Engineer",text))
+
     def test_complete_passages_and_credit(self):
         for field,line in [
             ("internCredit",CREDIT),

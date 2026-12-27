@@ -9,6 +9,17 @@ def pattern(value):
 # Both the title and a matching duty are required. Generic phrases such as
 # 'our engineers build software' or a list of preferred languages do not suffice.
 RULES=(
+    (pattern(r"applied scientist|applied science"),
+     pattern(r"leverage (?:the latest )?large language models \(LLMs\) to solve novel problems "
+             r"and create new product capabilities(?: for our customers)?")),
+    (pattern(r"enterprise security"),
+     pattern(r"write code and documentation, participate in code reviews, "
+             r"and learn established engineering practices(?: from your mentors)?")),
+    (pattern(r"systems (?:and|&) safety engineer(?:ing)?|safety methodologies"),
+     pattern(r"develop Python-based automation and data analysis scripts to extract metrics, "
+             r"validate system requirements, and automate safety analysis workflows|"
+             r"develop Python scripts and tools to calculate quantitative metrics "
+             r"and visualize complex data for collision assessment")),
     (pattern(r"analytics data product|analytics engineer(?:ing)?|data product engineer(?:ing)?"),
      pattern(r"(?:design and )?build AI agents that automate (?:data |analytics )?workflows"
              r"(?:, including scanning, validating, and reconciling downstream dashboard metrics against upstream log data)?")),
@@ -50,6 +61,11 @@ RULES=(
 # For these roles software development is one team or project option. Keep
 # the qualifying introduction as well as the verbatim task, never just the task.
 OPTIONS=(
+    (pattern(r"windows engineer(?:ing)?"),r"your projects may vary in scope and content, they could include things like::?",
+     pattern(r"developing and maintaining tools and applications related to Windows automation "
+             r"and configuration management")),
+    (pattern(r"trading desk operations engineer(?:ing)?"),r"on a given day, a \w+ might\b",
+     pattern(r"write code, (?:often with AI tools, )?to automate an error-prone process")),
     (pattern(r"information technology (?:&|and) applications"),
      r"interns in this pipeline may be considered for opportunities across a range of teams, including:",
      pattern(r"enterprise data & AI: builds data pipelines, monitoring and production-ready dashboards"

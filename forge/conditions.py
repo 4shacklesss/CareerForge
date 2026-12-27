@@ -93,6 +93,8 @@ REQUIREMENTS=[
     ("schedule",r"available for a \d{1,2}-week summer internship \(June[-–]August 2027\) and able to "
                 r"work in person at our New York City office\b"),
     ("schedule",r"able to commit to a full-time, 12-week internship beginning in May/June 2027\b"),
+    ("schedule",r"the summer internship is expected to start May/June 2027 and continue on a "
+                r"full-time basis \(40 hours/week\) to August/September 2027\."),
     ("schedule",r"December 2026 graduates will also be considered, though the anticipated start date "
                 r"for this role is late Spring/early Summer 2027\b"),
     ("authorization",r"U\.S\. Citizenship, Lawful Permanent Residency, or Refugee/Asylee Status Required "

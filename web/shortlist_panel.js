@@ -65,6 +65,8 @@ function shortlistPanel({$,el,btn,jobs,syncs,drops,get,match,date,hasProfile,ins
     }
     if(python&&python.kind!=="mention"&&python.quote!==example?.quote)
       addProof(block,"Python · "+Matching.types[python.kind],python.quote);
+    if(j.roleQuote&&j.roleQuote!==example?.quote&&j.roleQuote!==python?.quote)
+      addProof(block,j.roleOption?"可能的开发任务":"开发职责原文",[j.roleOption,j.roleQuote].filter(Boolean).join(" … "));
     if(!block.children.length)addProof(block,"职位标题",j.title);
     const personal=el("div","shortMatch");
     const entry=e.entries?.[0],file=e.versions?.[0];
@@ -82,7 +84,7 @@ function shortlistPanel({$,el,btn,jobs,syncs,drops,get,match,date,hasProfile,ins
     return block;
   }
   function checks(item){
-    const {job:j,visa,time,deadline,flags,restrictions}=item;
+    const {job:j,visa,time,deadline,flags}=item;
     const box=el("div","shortChecks");
     if(deadline?.status==="upcoming")box.append(el("strong","shortUrgent",deadline.label+" · "+deadline.zone));
     box.append(el("strong","",time[1]+" · "+visaLabels[visa]));
@@ -92,7 +94,7 @@ function shortlistPanel({$,el,btn,jobs,syncs,drops,get,match,date,hasProfile,ins
     const hint=el("details"),lines=[];
     for(const msg of [j.visaQuote,j.noSponsorQuote,j.visaCaution,...(j.visaConflict||[]),j.authQuote,
       ...(j.conditions||[]).filter(r=>["authorization","clearance","schedule"].includes(r.type)).map(r=>r.quote),
-      ...restrictions.map(r=>r.quote),j.degree?.evidence?.[0]?.quote,j.deadline?.quote]){
+      ...(j.submission||[]).map(r=>r.quote),...(j.degree?.evidence||[]).map(r=>r.quote),j.deadline?.quote]){
       if(msg&&!lines.includes(msg))lines.push(msg);
     }
     hint.append(el("summary","","比较 6 月和 12 月"+(lines.length?" · 核对条款":"")));
