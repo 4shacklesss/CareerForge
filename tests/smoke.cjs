@@ -317,6 +317,87 @@ async function verifyPostingDays(browser){
     console.log(JSON.stringify({publicationDates:known.length,pendingPublication:active.length-known.length}));
   }finally{await context.close();}
 }
+async function verifyShortlist(browser){
+  const ctx=await browser.newContext({viewport:{width:1366,height:900},timezoneId:"America/Los_Angeles"});
+  try{
+    const page=await ctx.newPage(),errors=[];
+    page.setDefaultTimeout(5500);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+    await page.goto(url);
+    const q=s=>page.locator(s),data=JSON.parse(await q("#feed").textContent());
+    const state=()=>page.evaluate(()=>localStorage.getItem("careerforge:v1"));
+    const keys=()=>q("#shortList button").evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+    const visible=()=>q("#shortList [aria-pressed=true]").getAttribute("data-key");
+    const button=label=>q("#shortDetails").getByRole("button",{name:label,exact:true});
+    const start=await state();
+    await q("#shortOpen").click();
+    const group=await keys();
+    if(!group.length){
+      assert.match(await q("#shortDetails").textContent(),/没有符合/);
+      return;
+    }
+    const widths=[320,360,390,520,580,640,641,760,761,820,1024,1290,1460];
+    for(const width of widths){
+      await page.setViewportSize({width,height:width===820?450:width===320?568:840});
+      assert.deepEqual(await page.evaluate(()=>{
+        const bad=[];
+        for(const sel of ["html","#shortPanel",".shortFilters","#shortDetails",".shortFoot",".shortActions",
+            "#shortList","#shortQueue",".shortHead",".shortProgress"]){
+          const e=document.querySelector(sel);
+          if(e.scrollWidth>e.clientWidth+2)bad.push(sel);
+        }
+        const panel=document.querySelector("#shortPanel");
+        if(panel.scrollHeight>panel.clientHeight+1&&getComputedStyle(panel).overflowY==="hidden")bad.push("height");
+        return bad;
+      }),[],"shortlist width "+width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    if(group.length>1){
+      await q("#shortNext").click();
+      assert.equal(await visible(),group[1]);
+      await q("#shortPrev").click();
+    }
+    if(await q("#shortBatch").isVisible()){
+      await q("#shortBatch").click();
+      assert.ok((await keys()).every(k=>!group.includes(k)));
+      await q("#shortUndo").click();
+      assert.deepEqual(await keys(),group);
+    }
+    await button("本轮略过").click();
+    assert.ok(!(await keys()).includes(group[0]));
+    await q("#shortReset").click();
+    await q("#shortArea").selectOption("python");
+    for(const key of await keys()){
+      const job=data.jobs.find(r=>r.key===key);
+      assert.ok(job.technical.some(r=>r.kind!=="mention"&&r.skills.includes("Python")));
+    }
+    await q("#shortPeriod").selectOption("dec");
+    await q("#shortVisa").selectOption("yes");
+    for(const key of await keys())assert.ok(data.jobs.find(j=>j.key===key).visaQuote);
+    await q("#shortWhy").click();
+    assert.match(await q("#shortAudit").innerText(),/未入选的记录/);
+    await q("#shortWhy").click();
+    for(const id of ["shortVisa","shortPeriod","shortArea"])await q("#"+id).selectOption("");
+    assert.deepEqual(await keys(),group);
+    assert.equal(await state(),start);
+    await button("加入待投").click();
+    assert.equal(JSON.parse(await state()).records[group[0]].status,"saved");
+    assert.ok(!(await keys()).includes(group[0]));
+    if((await keys()).length){
+      const key=await visible();
+      await button("查看详情").click();
+      assert.equal(await q("#shortPanel").isVisible(),false);
+      assert.equal(await q("#list [aria-pressed=true]").getAttribute("data-job"),key);
+      await q("#shortOpen").click();
+      assert.equal(await visible(),key);
+    }
+    await page.keyboard.press("Escape");
+    await q("#shortPanel").waitFor({state:"hidden"});
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({shortlistWidths:widths.length,shortlistWrite:"explicit",noRequests:true}));
+  }finally{await ctx.close();}
+}
 async function verifyExperience(browser){
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   try{
@@ -1134,6 +1215,7 @@ async function run(){
     await verifyLocalLinks(browser);
     await verifyJobAreas(browser);
     await verifyExperience(browser);
+    await verifyShortlist(browser);
     await verifyJobComparison(browser);
     await verifyBoardFields(browser);
     await verifyEducation(browser);

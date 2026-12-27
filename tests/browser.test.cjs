@@ -541,6 +541,120 @@ function mount(storage, denied=false, fixture=null, indexedDB=undefined,hash="")
   ids.btn=(region,label)=>ids[region].all().find(x=>x.tag==="button"&&x.textContent===label);
   return ids;
 }
+const Shortlist=require("../web/shortlist.js");
+function shortJob(n,extra={}){
+  return {key:"demo:"+n,id:n,board:"demo",company:"Example "+n,title:"Software Engineer "+n,
+    kind:"grad",source:"Greenhouse",url:"https://example.org/jobs/"+n,location:"US",first:today,last:today,
+    window:"year",skills:[],areas:[],technical:[],...extra};
+}
+const shortlistFor=(jobs,extra={})=>Shortlist.plan({jobs,state:Forge.blank(),syncs:{demo:{success:today}},
+  match:j=>Matching.compare(j,Matching.prepare(Portfolio.empty())),now:Date.parse("2026-12-23T18:00:00Z"),...extra});
+test("shortlist accounts for every record, prioritizes source freshness and excludes handled or elapsed openings",()=>{
+  const rows=[{},{missing:today},{changed:true},{paused:true},{withdrawn:true},{higher:true},{limit:"Other"},
+    {kind:"experience"},{board:"failed"},{board:"empty"},{board:"drop"},{window:"spring"},
+    {deadline:{kind:"date",when:"2026-12-20"}},{conditions:[{type:"schedule",startMonth:"2026-11"}]},
+    {window:"unknown"},{},{},{}].map((opts,i)=>shortJob(i+1,opts));
+  const before=structuredClone(rows),state={...Forge.blank(),grad:"dec"};
+  for(const [i,status] of ["saved","applied","later"].entries())state.records[rows[i+15].key]={status,date:today};
+  const result=shortlistFor(rows,{state,syncs:{demo:{success:today},failed:{success:today,error:"partial"},
+    drop:{success:today}},drops:{drop:{before:100,now:2}}});
+  assert.deepEqual(result.pool.map(x=>x.job.id),[1,15]);
+  const excluded=Object.values(result.groups).flat();
+  assert.equal(new Set([...excluded,...result.pool.map(x=>x.job)]).size,rows.length);
+  assert.equal(excluded.length+result.pool.length,rows.length);
+  assert.deepEqual(result.groups.source.map(j=>j.id),[2,3,4,5,9,10,11]);
+  assert.deepEqual(result.groups.restricted.map(j=>j.id),[6,7,8]);
+  assert.equal(result.groups.handled.length,3);
+  assert.deepEqual(result.groups.graduation.map(j=>j.id),[12]);
+  assert.deepEqual(result.groups.timing.map(j=>j.id),[13,14]);
+  assert.match(result.pool[1].time[1],/待核/);
+  assert.deepEqual(rows,before);
+});
+test("shortlist scenarios use explicit windows and sponsorship, keeping academic boundaries uncertain",()=>{
+  const times=["spring","summerTerm","june","july","student","fall","fallTerm","unknown","dec","winter"];
+  const rows=times.map((window,i)=>shortJob(i+1,{window,kind:"intern"}));
+  const june=shortlistFor(rows,{filters:{period:"june"}}),dec=shortlistFor(rows,{filters:{period:"dec"}});
+  assert.deepEqual(june.groups.graduation.map(j=>j.window),["fall","fallTerm","dec"]);
+  assert.deepEqual(dec.groups.graduation.map(j=>j.window),["spring","summerTerm","june","july"]);
+  const split=Shortlist.scenarios({jobs:rows,state:{...Forge.blank(),grad:"dec"},syncs:{demo:{success:today}},
+    filters:{kind:"intern",period:"june"},match:()=>({}),skipped:new Set([rows[7].key])});
+  assert.deepEqual(split.june.map(j=>j.window),["spring","summerTerm","june","july"]);
+  assert.deepEqual(split.dec.map(j=>j.window).sort(),["dec","fall","fallTerm"]);
+  assert.deepEqual(split.both.map(j=>j.window).sort(),["student","winter"]);
+  assert.equal(split.unknown,0);
+  assert.deepEqual(rows.map(j=>Shortlist.timing(j,"june")[0]),[2,2,0,0,2,5,5,3,5,2]);
+  assert.equal(Shortlist.timing({...rows[0],dateConflict:true},"dec")[0],3);
+  assert.equal(Shortlist.timing(rows[6],"dec")[0],2);
+  const yes="Sponsorship is available.";
+  const jobs=[{}, {visaQuote:yes}, {noSponsorQuote:"Unable to sponsor."},{visaCaution:"Check authorization."},
+    {visaQuote:yes,visaConflict:["Check wording."]},{visaQuote:yes,noSponsorQuote:"Not available."},
+    {authQuote:"Must be authorized."}].map((spec,i)=>shortJob(i+1,spec));
+  const run=visa=>shortlistFor(jobs,{filters:{visa}}).pool.map(x=>x.job.id).sort();
+  assert.deepEqual(run("yes"),[2]);
+  assert.deepEqual(run("omit"),[1,2,4,5,6,7]);
+  assert.match(Shortlist.nextStep(shortlistFor(jobs.slice(-1)).items[0]),/许可条款/);
+});
+test("shortlist diversifies, distinguishes role options, genuine Python usage and profile evidence",()=>{
+  const tech=kind=>[{kind,skills:["Python"],quote:"Use Python."}];
+  const mission={area:"ai",kind:"work",quote:"Build AI agents."};
+  const rows=[shortJob(1,{technical:tech("mention"),deadline:{kind:"date",when:"2026-12-25"}}),
+    shortJob(2,{technical:tech("choice")}),shortJob(3,{areaEvidence:[{...mission,kind:"option"}]}),
+    shortJob(4,{areaEvidence:[mission]}),shortJob(5,{company:" EXAMPLE   4 ",areaEvidence:[mission]}),
+    shortJob(6,{technical:tech("required")}),shortJob(7,{technical:tech("work"),deadline:{kind:"date",when:"2026-12-27"}})];
+  const basis=Matching.prepare({skills:"",entries:[experience("Deployed a Python service.")]});
+  const run=area=>shortlistFor(rows,{filters:{area},match:j=>Matching.compare(j,basis)});
+  const result=run("");
+  assert.deepEqual(result.items.map(r=>r.job.id),[7,6,4,2,3]);
+  assert.deepEqual(run("ai").items.map(r=>r.job.id),[4,3,5]);
+  assert.deepEqual(run("python").pool.map(r=>r.job.id),[7,6,2]);
+  assert.equal(run("backend").items.length,0);
+  assert.match(Shortlist.nextStep(result.items[1]),/Course project.*Python/);
+  const state=Forge.update(Forge.blank(),"demo:95",{status:"applied",note:"unrelated private note"},today);
+  const item=shortlistFor([shortJob(8,{submission:[{kind:"annual",quote:"Twice a year."}]})],{state}).items[0];
+  assert.match(item.flags.join(" "),/已投 1 条/);
+  assert.ok(!JSON.stringify(item).includes("unrelated private note"));
+  assert.match(Shortlist.nextStep(item),/投递次数/);
+});
+test("shortlist preview, undo and pagination leave preferences untouched, only an explicit save writes",()=>{
+  const jobs=Array.from({length:12},(_,i)=>shortJob(100+i));
+  const data={jobs,boards:{demo:"Example"},syncs:{demo:{success:today}}};
+  const initial=Forge.update({...Forge.blank(),grad:"spring"},jobs[0].key,{note:"keep note",resume:"Original"},today);
+  const before=JSON.stringify(initial),storage=new Map([["careerforge:v1",before]]);
+  const ui=mount(storage,false,data),shown=()=>ui.shortList.children.map(x=>x.attrs["data-key"]);
+  ui.shortOpen.click();
+  const group=shown();
+  assert.equal(group.length,5);
+  ui.shortBatch.click();
+  assert.ok(shown().every(key=>!group.includes(key)));
+  ui.shortUndo.click();
+  assert.deepEqual(shown(),group);
+  ui.btn("shortDetails","本轮略过").click();
+  assert.ok(!shown().includes(group[0]));
+  ui.shortPeriod.value="dec";ui.shortPeriod.onchange();
+  ui.shortWhy.click();
+  assert.equal(ui.shortAudit.hidden,false);
+  ui.shortWhy.click();
+  ui.shortNext.click();ui.shortPrev.click();
+  assert.equal(storage.get("careerforge:v1"),before);
+  const original=ui.btn("shortDetails","加入待投");
+  original.click();
+  original.click();
+  const after=Forge.read(storage.get("careerforge:v1"));
+  assert.deepEqual(after,Forge.update(initial,group[0],{status:"saved"},today));
+  assert.ok(!shown().includes(group[0]));
+  ui.shortClose.click();ui.shortOpen.click();
+  storage.set("careerforge:v1",before);
+  const stale=mount(storage,false,data);
+  stale.shortOpen.click();
+  storage.set("careerforge:v1",JSON.stringify(after));
+  stale.btn("shortDetails","加入待投").click();
+  assert.match(stale.shortNote.textContent,/保存失败/);
+  assert.deepEqual(Forge.read(storage.get("careerforge:v1")),after);
+  const denied=mount(new Map(),true,data);
+  denied.shortOpen.click();
+  denied.btn("shortDetails","加入待投").click();
+  assert.match(denied.shortNote.textContent,/保存失败/);
+});
 test("local links only accept a complete key present in this catalog",()=>{
   const one={key:"xgh-example:1234",title:"Similar title"};
   const two={key:"ash-example:003b10a5-9393-4000-8044-100100100101",title:one.title};

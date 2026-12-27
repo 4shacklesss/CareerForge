@@ -436,6 +436,8 @@ def document(data):
         "/*READER*/":insert("reader.js","/*PDFJS*/null",reader.bundle()),
         "/*REVIEW*/":read("review.js"), "/*EDITOR*/":read("editor.js"),
         "/*BACKUP*/":read("backup.js"), "/*COMPARE*/":read("compare.js"), "/*VIEW*/":read("app.js"),
+        "/*SHORT_STYLE*/":read("shortlist.css"),"/*SHORT_CORE*/":read("shortlist.js"),
+        "/*SHORT_PANEL*/":read("shortlist_panel.js"),
         "/*DIVE_STYLE*/":read("dive.css"),"/*DIVE_CORE*/":read("dive.js"),
         "/*DIVE_PANEL*/":insert("dive_panel.js","/*CASES*/{}",lab.bundle())
     }

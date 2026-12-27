@@ -37,7 +37,7 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
   }
-  let refreshProfile=()=>{},basis=Matching.prepare(Portfolio.empty());
+  let refreshProfile=()=>{},refreshShortlist=()=>{},basis=Matching.prepare(Portfolio.empty());
   const comparisons=new Map(),cardEvidence=new Map();
   function compare(j){
     if(!comparisons.has(j.key))comparisons.set(j.key,Matching.compare(j,basis));
@@ -58,6 +58,7 @@
   const personal=profileEditor({$,el,btn,toast,today,download,refresh:()=>{
     basis=Matching.prepare(personal.get());
     comparisons.clear();
+    refreshShortlist();
     if(f.order==="evidence"||f.matchMode){draw();return;}
     for(const [job,node] of cardEvidence)noteMatch(node,job);
     refreshProfile();
@@ -209,6 +210,7 @@
       if(clock.key!==last){
         last=clock.key;
         draw("clock");
+        refreshShortlist();
       }
       handle=setTimeout(tick,clock.delay);
     }
@@ -1206,6 +1208,15 @@
   }
   const jobComparison=JobComparison.create({$,el,btn,jobs,index,get:()=>state,match:compare,wage,ruleName,
     offices:officeNames,syncs,drops:reports[0]?.drops,date,jump,toast});
+  refreshShortlist=shortlistPanel({$,el,btn,jobs,syncs,drops:reports[0]?.drops,get:()=>state,match:compare,date,
+    hasProfile:()=>basis.active||basis.files.length>0,
+    inspect:j=>{jump(j);$("detail").scrollIntoView({block:"start"});},
+    save:j=>{
+      if(Forge.info(state,j.key).status!=="new")return false;
+      if(!replaceFromBackup(state,Forge.update(state,j.key,{status:"saved"},today())))return false;
+      draw();
+      return true;
+    }});
   showDirectory();
   $("findSource").oninput=sources;
   $("filtersToggle").onclick=()=>{
