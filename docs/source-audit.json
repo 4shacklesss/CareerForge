@@ -1394,5 +1394,32 @@
   "checked": "2026-12-26T02:39:24+00:00",
   "count": 667,
   "display": "Coupang"
+ },
+ {
+  "board": "sr-boschgroup",
+  "company": "Bosch Group",
+  "provider": "sr",
+  "source": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?limit=100&offset=0&country=us",
+  "checked": "2026-12-27T08:07:42+00:00",
+  "count": 266,
+  "display": "Bosch Group"
+ },
+ {
+  "board": "sr-cahoot",
+  "company": "Cahoot",
+  "provider": "sr",
+  "source": "https://api.smartrecruiters.com/v1/companies/Cahoot/postings?limit=100&offset=0&country=us",
+  "checked": "2026-12-27T08:06:43+00:00",
+  "count": 5,
+  "display": "Cahoot"
+ },
+ {
+  "board": "sr-westerndigital",
+  "company": "Western Digital",
+  "provider": "sr",
+  "source": "https://api.smartrecruiters.com/v1/companies/WesternDigital/postings?limit=100&offset=0&country=us",
+  "checked": "2026-12-27T08:06:46+00:00",
+  "count": 92,
+  "display": "Western Digital"
  }
 ]

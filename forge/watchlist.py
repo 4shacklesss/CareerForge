@@ -7,7 +7,8 @@ from .changes import local_day
 from .feeds import SITES, GUID
 
 HOSTS = {"job-boards.greenhouse.io":"gh", "boards.greenhouse.io":"gh",
-         "jobs.lever.co":"lv", "jobs.ashbyhq.com":"ash"}
+         "jobs.lever.co":"lv", "jobs.ashbyhq.com":"ash",
+         "jobs.smartrecruiters.com":"sr","careers.smartrecruiters.com":"sr"}
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,43}")
 KNOWN = {(p,slug.lower()) for p,slug,_ in SITES.values()}
 BUDGET = 5
@@ -33,6 +34,10 @@ def parse(link):
     if tail:
         if provider=="gh":
             ok=len(tail)==2 and tail[0]=="jobs" and re.fullmatch(r"[1-9][0-9]{0,15}",tail[1])
+        elif provider=="sr":
+            ok=(url.netloc.lower()=="jobs.smartrecruiters.com" and len(tail)==1 and
+                re.fullmatch(r"[1-9][0-9]{0,15}(?:-[a-zA-Z0-9._-]+)?",tail[0]) and
+                int(tail[0].split("-",1)[0])<2**53)
         else:
             ok=len(tail) in (1,2) and GUID.fullmatch(tail[0].lower()) and tail[1:] in ([],["apply"])
         if not ok:

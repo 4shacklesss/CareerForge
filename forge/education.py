@@ -37,6 +37,12 @@ REQUIRED = re.compile(
     r"(?!\w)(?:(?: or |/)(?:"+GRAD+r"|m\.?s\.?)(?!\w))?(?: (?:degree|program))?",re.I)
 TRACK = re.compile(r"\b(?:open to masters or PhD students entering their final year of study|"
                    r"currently pursuing a master['’]?s or ph\.?d\.? degree in\b)",re.I)
+# A published graduate research requirement spells "pursuing" as "pursing".
+# Keep the entire alternative in the quote. The typo alone is not a degree rule.
+GRAD_RESEARCH=re.compile(
+    r"\brequired qualifications:? currently purs(?:u)?ing a master['’]s degree with peer-reviewed "
+    r"publication\(s\) in machine learning, deep learning, or computer vision, or a ph\.d\. "
+    r"in computer science or a related discipline(?=\.)",re.I)
 PREFERENCE = re.compile(
     r"\b(?:we prefer|preferred qualifications|desirable candidates|nice[- ]to[- ]have)\b"
     r"[: -]{1,6}(?:(?:currently )?(?:pursuing|(?:students )?enrolled in|working towards?) )?"
@@ -82,7 +88,7 @@ def classify(title,text):
     title_label=title_kind(title)
     if title_label:
         add(title_label,title,"title")
-    for rule,kind in ((REQUIRED,"required"),(TRACK,"track"),(BA_CLAUSE,"bachelor"),
+    for rule,kind in ((GRAD_RESEARCH,"required"),(REQUIRED,"required"),(TRACK,"track"),(BA_CLAUSE,"bachelor"),
                       (COLLEGE,"bachelor"),(PREFERENCE,"preferred")):
         for match in rule.finditer(text):
             before=text[max(0,match.start()-85):match.start()]
@@ -106,6 +112,8 @@ def classify(title,text):
                 if re.match(r"\s+(?:are |is )?(?:not (?:eligible|accepted|sufficient)|excluded)",after,re.I):
                     continue
             if kind in ("required","track"):
+                if rule is GRAD_RESEARCH:
+                    after=after.split(".",1)[0]
                 if kind=="track" and re.search(r"\b(?:mentors?|mentoring|team members?|working with|"
                                                r"colleagues|former interns?|collaborate with)\b",before,re.I):
                     continue

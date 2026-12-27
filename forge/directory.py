@@ -79,7 +79,7 @@ def pool(path=FILE):
         raise ValueError("invalid directory")
     result={}
     for p,s in items:
-        if p not in feeds.PLATFORMS or not watchlist.SLUG.fullmatch(s):
+        if p not in PROVIDERS.values() or not watchlist.SLUG.fullmatch(s):
             raise ValueError("invalid directory entry")
         key=watchlist.key(p,s)
         if key in result or key in feeds.SITES or (p,s.lower()) in watchlist.KNOWN:
@@ -93,7 +93,7 @@ def validate_row(row):
     if not isinstance(note,str):
         raise ValueError("invalid discovery note")
     note=note.removeprefix(EXTRA)
-    if (p not in feeds.PLATFORMS or not watchlist.SLUG.fullmatch(slug) or board!=watchlist.key(p,slug)
+    if (p not in PROVIDERS.values() or not watchlist.SLUG.fullmatch(slug) or board!=watchlist.key(p,slug)
             or board in feeds.SITES or (p,slug.lower()) in watchlist.KNOWN or
             not valid_name(name) or day!=date.fromisoformat(day).isoformat() or
             result not in {"checking","tracked","empty","error","duplicate"} or

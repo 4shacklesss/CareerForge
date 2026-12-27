@@ -3,6 +3,8 @@ const Forge = (() => {
   const matcher=typeof module!=="undefined"?require("./match.js"):Matching;
   const tabs = {new: "发现", saved: "待投", applied: "已投", later: "暂缓"};
   const kinds={intern:"实习",grad:"校招 / 初级",experience:"1 年起"};
+  const contractReview=j=>j.source==="SmartRecruiters"&&j.kind==="intern"&&
+    j.levelEvidence?.field==="typeOfEmployment.id"&&j.levelEvidence.quote==="permanent";
   const experienceLabels={internCredit:"明确允许计入实习",workYear:"要求职业、行业或毕业后经验",
     yearUnclear:"未确认实习能否计入"};
   function experienceOpen(j){
@@ -92,7 +94,8 @@ const Forge = (() => {
   }
   function levelLabel(proof){
     if(!proof)return "";
-    if(proof.source!=="description")return proof.field;
+    if(proof.source!=="description")return proof.field==="typeOfEmployment.id"&&proof.quote==="permanent"?
+      "标题写实习，合同类型待核 · "+proof.field:proof.field;
     if(Object.hasOwn(experienceLabels,proof.field))return experienceLabels[proof.field];
     if(proof.field==="experience"&&/^preferred /i.test(proof.quote))return "经验偏好，非硬性门槛";
     return {experience:"经验范围",career:"初级岗位线索",graduation:"毕业时间范围",
@@ -120,13 +123,13 @@ const Forge = (() => {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
     const stamp=Date.parse(day);
     if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==day)return null;
-    const ash=job.source==="Ashby";
-    if(!ash&&job.source!=="Greenhouse")return null;
+    const ash=job.source==="Ashby",smart=job.source==="SmartRecruiters";
+    if(!ash&&!smart&&job.source!=="Greenhouse")return null;
     // The source calendar day is intentional. UTC midnight must not turn a
     // date-only field into the previous day in western time zones.
     const age=(Date.parse(calendar(new Date(now)))-stamp)/86400000;
-    const field=ash?"publishedAt":"first_published";
-    const label=ash?"最近发布":"首次发布";
+    const field=smart?"releasedDate":ash?"publishedAt":"first_published";
+    const label=smart?"平台发布":ash?"最近发布":"首次发布";
     return {day,field,age,label,known:age>=0,text:(age<0?"平台日期待核":label)+" "+day};
   }
   function discovered(job){
@@ -431,6 +434,6 @@ const Forge = (() => {
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
           read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo,
-          jobHash,linkedJob,clockWindow,levelLabel,breakdown,kinds,experienceOpen,inDiscovery};
+          jobHash,linkedJob,clockWindow,levelLabel,breakdown,kinds,experienceOpen,inDiscovery,contractReview};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

@@ -66,6 +66,10 @@ NO_SPONSOR = re.compile(
     r"(?=\.|$| Location:)",re.I)
 CAUTION = re.compile(r"\bthe company may not be able to employ candidates\b.{0,160}?"
                      r"support future H-1B sponsorship at this time\b",re.I)
+POOL = re.compile(
+    r"\bthis posting supports current and anticipated early-career hiring needs\. "
+    r"applying allows our recruiting team to consider you for opportunities that align with "
+    r"your qualifications, preferences, and availability\. An immediate opening or interview is not guaranteed\.",re.I)
 AUTH = re.compile(r"\b(?:U\.S\. Person Required|F-1 students are eligible if they are using "
                   r"Curricular Practical Training \(CPT\)\.)",re.I)
 EDUCATION = re.compile(
@@ -132,4 +136,8 @@ def extract(text):
     auth=AUTH.search(text)
     if auth and not contextual(text,auth.start()):
         facts["authQuote"]=auth.group()
+    pool=POOL.search(text)
+    if pool and not contextual(text,pool.start()):
+        facts["poolQuote"]=pool.group()
+        facts.setdefault("ruleLimit","人才储备 · 即时空缺待核")
     return facts

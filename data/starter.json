@@ -1855,6 +1855,46 @@
    "2026-12-27T08:00:15+00:00",
    "2026-12-27T08:00:15+00:00",
    null
+  ],
+  [
+   "sr-cahoot",
+   744000106160845,
+   "{\"board\": \"sr-cahoot\", \"id\": 744000106160845, \"title\": \"Web Developer / Software Engineering Intern\", \"location\": \"Bridgeport, CT, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"HTML\", \"C#\", \"JavaScript\", \"SQL\", \"Python\", \"CSS\", \"AWS\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"intern\"}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"HTML\", \"C#\", \"JavaScript\"], \"quote\": \"Coding experience in HTML, .NET Core, ASP.NET, C#, XML, and JavaScript\"}, {\"kind\": \"qualification\", \"skills\": [\"SQL\"], \"quote\": \"Software experience in Microsoft SQL Server, Visual Studio, VS.NET, Site Server and IIS in Microsoft Windows environment\"}, {\"kind\": \"preferred\", \"skills\": [\"Python\"], \"quote\": \"Knowledge of scripting tools (Python) is a plus\"}, {\"kind\": \"work\", \"skills\": [\"C#\", \"JavaScript\", \"HTML\", \"CSS\", \"SQL\", \"AWS\"], \"quote\": \"Under the supervision of our senior developers, you will implement solutions that employ leading edge Microsoft technologies C#, MVC, JavaScript, Bootstrap, HTML/CSS, ASP.NET, MS SQL Server, IIS 8.0/8.5, WCF, JSON, TFS and Amazon AWS.\"}], \"fieldsChecked\": true, \"published\": \"2026-01-28\"}",
+   "2026-12-27T08:06:43+00:00",
+   "2026-12-27T08:06:43+00:00",
+   null
+  ],
+  [
+   "sr-westerndigital",
+   744000160975819,
+   "{\"board\": \"sr-westerndigital\", \"id\": 744000160975819, \"title\": \"Summer 2027 Intern - Software Engineering\", \"location\": \"San Jose, CA, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"C\", \"C++\", \"Python\", \"Java\", \"Go\", \"SQL\", \"JavaScript\", \"Git\", \"Linux\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a Bachelor's or Master's degree in Computer Science, Software Engineering, Computer Engineering, Systems Engineering, Data Science, Electrical Engineering, or a related technical field.\"}]}, \"poolQuote\": \"This posting supports current and anticipated early-career hiring needs. Applying allows our recruiting team to consider you for opportunities that align with your qualifications, preferences, and availability. An immediate opening or interview is not guaranteed.\", \"ruleLimit\": \"\\u4eba\\u624d\\u50a8\\u5907 \\u00b7 \\u5373\\u65f6\\u7a7a\\u7f3a\\u5f85\\u6838\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"intern\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"C\", \"C++\", \"Python\", \"Java\", \"Go\", \"SQL\", \"JavaScript\"], \"quote\": \"Experience developing technical skills through coursework, internships, research, or personal projects using one or more programming languages such as C, C++, Python, Java, Go (Golang), SQL, JavaScript, or similar technologies .\"}, {\"kind\": \"preferred\", \"skills\": [\"Git\", \"Linux\"], \"quote\": \"Proficiency with Microsoft Office and common software development tools (such as Git, Linux, or IDEs) is a plus.\"}, {\"kind\": \"mention\", \"skills\": [\"C\", \"C++\"], \"quote\": \"Write software using C, C++, assembly, and other low-level programming languages.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensation\", \"unit\": \"hour\", \"interval\": \"HOURLY\", \"currency\": \"USD\", \"low\": \"34.52\", \"high\": \"46\"}], \"published\": \"2026-11-10\"}",
+   "2026-12-27T08:06:46+00:00",
+   "2026-12-27T08:06:46+00:00",
+   null
+  ],
+  [
+   "sr-westerndigital",
+   744000160973301,
+   "{\"board\": \"sr-westerndigital\", \"id\": 744000160973301, \"title\": \"Software Engineer\", \"location\": \"San Jose, CA, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"C\", \"C++\", \"Python\", \"Java\", \"Go\", \"SQL\", \"JavaScript\", \"Git\", \"Linux\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing or recently completed a Bachelor's or Master's degree in Computer Science, Software Engineering, Computer Engineering, Systems Engineering, Data Science, Electrical Engineering, or a related technical field.\"}]}, \"poolQuote\": \"This posting supports current and anticipated early-career hiring needs. Applying allows our recruiting team to consider you for opportunities that align with your qualifications, preferences, and availability. An immediate opening or interview is not guaranteed.\", \"ruleLimit\": \"\\u4eba\\u624d\\u50a8\\u5907 \\u00b7 \\u5373\\u65f6\\u7a7a\\u7f3a\\u5f85\\u6838\", \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"experienceLevel.id\", \"quote\": \"entry_level\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"C\", \"C++\", \"Python\", \"Java\", \"Go\", \"SQL\", \"JavaScript\"], \"quote\": \"Experience developing technical skills through coursework, internships, research, or personal projects using one or more programming languages such as C, C++, Python, Java, Go (Golang), SQL, JavaScript, or similar technologies .\"}, {\"kind\": \"preferred\", \"skills\": [\"Git\", \"Linux\"], \"quote\": \"Proficiency with Microsoft Office and common software development tools (such as Git, Linux, or IDEs) is a plus.\"}, {\"kind\": \"mention\", \"skills\": [\"C\", \"C++\"], \"quote\": \"Write software using C, C++, assembly, and other low-level programming languages.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensation\", \"unit\": \"year\", \"interval\": \"YEARLY\", \"currency\": \"USD\", \"low\": \"110900\", \"high\": \"147800\"}], \"published\": \"2026-11-10\"}",
+   "2026-12-27T08:06:46+00:00",
+   "2026-12-27T08:06:46+00:00",
+   null
+  ],
+  [
+   "sr-boschgroup",
+   744000168532854,
+   "{\"board\": \"sr-boschgroup\", \"id\": 744000168532854, \"title\": \"Software Engineering Intern \\u2013 Agentic AI Platform\", \"location\": \"Sunnyvale, CA, United States\", \"kind\": \"intern\", \"areas\": [\"ai\"], \"skills\": [\"Python\", \"LLM\", \"RAG\", \"Git\", \"Docker\", \"Kubernetes\"], \"window\": \"unknown\", \"reason\": \"\\u804c\\u4f4d\\u6807\\u9898\\u5199\\u5b9e\\u4e60\\uff0c\\u62db\\u8058\\u677f\\u5408\\u540c\\u5b57\\u6bb5\\u5199\\u957f\\u671f\\u804c\\u4f4d\\u3002\\u8bf7\\u5411\\u62db\\u8058\\u65b9\\u6838\\u5bf9\\u7528\\u5de5\\u7c7b\\u578b\\u3001\\u8d77\\u6b62\\u65f6\\u95f4\\u548c\\u5b66\\u7c4d\\u8981\\u6c42\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a Bachelor's or Master's degree in Computer Science, Software Engineering, Artificial Intelligence, Data Science, or a related technical discipline.\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"permanent\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\"], \"quote\": \"Solid programming skills in Python, with experience developing software through academic projects, personal projects, or previous internships.\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\", \"RAG\"], \"quote\": \"Familiarity with AI/LLM technologies, including concepts such as prompting, tool calling, retrieval-augmented generation, or AI agents.\"}, {\"kind\": \"choice\", \"skills\": [\"Git\"], \"quote\": \"Familiarity with modern software development tools and practices, including Git, debugging, and automated testing.\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Hands-on experience developing LLM-powered applications or AI agents through academic, personal, or internship projects.\", \"heading\": \"Preferred Qualifications\"}, {\"kind\": \"preferred\", \"skills\": [\"Docker\", \"Kubernetes\"], \"quote\": \"Practical experience with cloud platforms, Docker, Kubernetes, or backend service development.\", \"heading\": \"Preferred Qualifications\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Familiariy with SGLang, Ollama, vLLM, and TensorRT-LLM, including batching, KV-cache management, and production deployment\"}], \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Contribute to the development of backend services, APIs, and reusable software components supporting the execution and management of AI agents.\"}, {\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"You will contribute to the development and evaluation of platform capabilities supporting the creation, deployment, and execution of AI agents.\"}], \"pay\": [{\"quote\": \"base salary range for this intern position is $36.00-70.00 hourly\", \"unit\": \"hour\", \"low\": \"36.00\", \"high\": \"70.00\"}], \"fieldsChecked\": true, \"published\": \"2026-12-22\"}",
+   "2026-12-27T08:07:42+00:00",
+   "2026-12-27T08:07:42+00:00",
+   null
+  ],
+  [
+   "sr-boschgroup",
+   744000154759734,
+   "{\"board\": \"sr-boschgroup\", \"id\": 744000154759734, \"title\": \"Artificial Intelligence / Machine Learning: Foundation Models - Intern\", \"location\": \"Sunnyvale, CA, United States\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"PyTorch\", \"Python\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"required\", \"source\": \"description\", \"quote\": \"Required Qualifications: Currently pursing a Master's degree with peer-reviewed publication(s) in machine learning, deep learning, or computer vision, OR a Ph.D. in Computer Science or a related discipline.\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"typeOfEmployment.id\", \"quote\": \"intern\"}, \"technical\": [{\"kind\": \"required\", \"skills\": [\"PyTorch\"], \"quote\": \"Familiar with major machine learning platforms like PyTorch.\", \"heading\": \"Required Qualifications:\"}, {\"kind\": \"choice\", \"skills\": [\"Python\"], \"quote\": \"Proficiency in one or more programming languages commonly used in machine learning (e.g., Python).\", \"heading\": \"Required Qualifications:\"}], \"pay\": [{\"quote\": \"base salary range for this intern position is $42.00-69.00 hourly\", \"unit\": \"hour\", \"low\": \"42.00\", \"high\": \"69.00\"}], \"fieldsChecked\": true, \"published\": \"2026-10-09\"}",
+   "2026-12-27T08:07:42+00:00",
+   "2026-12-27T08:07:42+00:00",
+   null
   ]
  ],
  "syncs": [
@@ -2570,6 +2610,24 @@
    "xgh-appian",
    "2026-12-27T08:00:15+00:00",
    "2026-12-27T08:00:15+00:00",
+   null
+  ],
+  [
+   "sr-cahoot",
+   "2026-12-27T08:06:43+00:00",
+   "2026-12-27T08:06:43+00:00",
+   null
+  ],
+  [
+   "sr-westerndigital",
+   "2026-12-27T08:06:46+00:00",
+   "2026-12-27T08:06:46+00:00",
+   null
+  ],
+  [
+   "sr-boschgroup",
+   "2026-12-27T08:07:42+00:00",
+   "2026-12-27T08:07:42+00:00",
    null
   ]
  ],
@@ -3964,6 +4022,36 @@
    "xgh-appian",
    "8041237",
    "72190fe9528f571c23f89322c96298cfeef187fd2665d143ee30572b6b1f1249",
+   null
+  ],
+  [
+   "sr-cahoot",
+   "744000106160845",
+   "d2049b0097415b1b57ade66d6fe397ffa40afe67cc6b9d23e55ff77241835155",
+   null
+  ],
+  [
+   "sr-westerndigital",
+   "744000160975819",
+   "9ec68331079d3c1ee3861f06f88d973f188839d905b4f3b1c61a2e02f2c9de8e",
+   null
+  ],
+  [
+   "sr-westerndigital",
+   "744000160973301",
+   "df57e69332541d9e40b5011b3082d84b59ef79dfba08d8c02e809a3749fe2ff6",
+   null
+  ],
+  [
+   "sr-boschgroup",
+   "744000168532854",
+   "7be6cf23334aaa3efad389925d1c645505151066ee70db6de37e120ee0720c9f",
+   null
+  ],
+  [
+   "sr-boschgroup",
+   "744000154759734",
+   "ede7b907b4237a10056cb0c9bf9c127b30a5a7056cecf1d5a82302288d787c2a",
    null
   ]
  ],
@@ -5430,6 +5518,41 @@
    "8041237",
    "baseline",
    "2026-12-27T08:00:15+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-cahoot",
+   "744000106160845",
+   "baseline",
+   "2026-12-27T08:06:43+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-westerndigital",
+   "744000160975819",
+   "baseline",
+   "2026-12-27T08:06:46+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-westerndigital",
+   "744000160973301",
+   "baseline",
+   "2026-12-27T08:06:46+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-boschgroup",
+   "744000168532854",
+   "baseline",
+   "2026-12-27T08:07:42+00:00"
+  ],
+  [
+   "2026-12-27",
+   "sr-boschgroup",
+   "744000154759734",
+   "baseline",
+   "2026-12-27T08:07:42+00:00"
   ]
  ],
  "runs": [

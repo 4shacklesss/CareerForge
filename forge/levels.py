@@ -12,6 +12,10 @@ LEVEL=re.compile(INTERN.pattern+"|"+GRAD.pattern,re.I)
 EXPERIENCED=re.compile(r"\b(?:experienced|(?:engineer|developer) (?:II|III|IV|V|[2-9]))\b",re.I)
 RESEARCH=re.compile(r"\b(?:researcher|research scientist)\b",re.I)
 FIELD="Employment Type"
+SR_CONTRACT="typeOfEmployment.id"
+SR_LEVEL="experienceLevel.id"
+SR_TYPES={(SR_CONTRACT,"intern"):"intern",(SR_CONTRACT,"permanent"):"intern",
+          (SR_LEVEL,"internship"):"intern",(SR_LEVEL,"entry_level"):"grad"}
 TYPES={"Summer Internship":"intern","Intern":"intern","Internship":"intern","Full-Time: New Grad":"grad"}
 
 # A department, an application link, or an invitation to mentor new graduates
@@ -113,13 +117,27 @@ def employment(post):
     return value if value in TYPES else ""
 
 
-def resolve(title,post,text=""):
+def resolve(title,post,text="",*,smart=False):
     """Return (kind, public evidence). Missing type alone never means new grad."""
     value=employment(post)
     intern=bool(post.get("internship") or INTERN.search(title))
     grad=bool(GRAD.search(title))
     if value in ("experienced","conflict") or EXPERIENCED.search(title):
         return None,None
+    if smart:
+        level,contract=post.get("srLevel"),post.get("srContract")
+        if level in {"executive","director","mid_senior_level"} or value:
+            return None,None
+        field,quote=SR_LEVEL,level
+        if contract=="intern" or (intern and contract=="permanent"):
+            # A permanent contract under an internship title is a conflict
+            # displayed in the interface. It must never imply a graduate job.
+            field,quote=SR_CONTRACT,contract
+        kind=SR_TYPES.get((field,quote))
+        if (kind=="intern" and grad and not intern) or (kind=="grad" and intern):
+            return None,None
+        if kind:
+            return kind,dict(source="metadata",field=field,quote=quote)
     if value:
         kind=TYPES[value]
         if (kind=="grad" and intern) or (kind=="intern" and grad and not intern):

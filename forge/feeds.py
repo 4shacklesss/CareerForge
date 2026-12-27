@@ -8,10 +8,10 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
-from . import __version__, board_fields, records
+from . import __version__, board_fields, records, smart
 
 ROOT = Path(__file__).resolve().parents[1]
-PLATFORMS = {"gh":"Greenhouse","lv":"Lever","ash":"Ashby"}
+PLATFORMS = {"gh":"Greenhouse","lv":"Lever","ash":"Ashby","sr":"SmartRecruiters"}
 GUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 SLUG = re.compile(r"[a-zA-Z0-9_.-]{1,48}")
 LIMIT = 100
@@ -38,7 +38,7 @@ EMPLOYERS = {key: row[2] for key,row in SITES.items()}
 
 
 def check_id(provider, pid):
-    if provider=="gh":
+    if provider in {"gh","sr"}:
         return type(pid) is int and 0 < pid < 2**53
     return isinstance(pid,str) and bool(GUID.fullmatch(pid))
 
@@ -49,12 +49,17 @@ def job_url(board, pid, sites=SITES):
         raise ValueError("bad public job ID")
     if provider=="gh":
         return f"https://job-boards.greenhouse.io/{slug}/jobs/{pid}"
+    if provider=="sr":
+        smart.root(slug)
+        return f"https://jobs.smartrecruiters.com/{slug}/{pid}"
     host = "jobs.lever.co" if provider=="lv" else "jobs.ashbyhq.com"
     return f"https://{host}/{slug}/{pid}"
 
 
 def api_url(board, offset=0, sites=SITES):
     provider,slug,_ = sites[board]
+    if provider=="sr":
+        return smart.list_url(slug,offset)
     if provider=="gh":
         return f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
     if provider=="ash":
@@ -75,7 +80,11 @@ def get_json(url):
         "api.ashbyhq.com":"/posting-api/job-board/",
     }
     u = urlsplit(url)
-    if u.scheme!="https" or u.netloc not in allowed or not u.path.startswith(allowed[u.netloc]):
+    if u.netloc==smart.HOST:
+        if not smart.allowed(url):
+            raise ValueError("outside public postings API")
+        smart.throttle()
+    elif u.scheme!="https" or u.netloc not in allowed or not u.path.startswith(allowed[u.netloc]):
         raise ValueError("outside public job APIs")
     req = Request(url, method="GET", headers={"Accept":"application/json",
                                             "User-Agent":f"CareerForge/{__version__} public-jobs"})
@@ -164,7 +173,7 @@ def adapt(board, raw, sites=SITES):
 
 def publication_day(post,provider):
     """Keep the calendar date of the provider field, not another date in the JD."""
-    key={"gh":"first_published","ash":"publishedAt"}.get(provider)
+    key={"gh":"first_published","ash":"publishedAt","sr":"releasedDate"}.get(provider)
     value=post.get(key) if key else None
     if not isinstance(value,str):
         return None
@@ -180,6 +189,8 @@ def download(board, read=get_json, sites=SITES):
     provider = sites[board][0]
     if provider=="gh":
         data=read(api_url(board,sites=sites))
+    elif provider=="sr":
+        data=smart.download(sites[board][1],read)
     elif provider=="ash":
         raw=read(api_url(board,sites=sites))["jobs"]
         if not isinstance(raw,list) or any(type(row.get("isListed")) is not bool for row in raw):

@@ -240,7 +240,7 @@ async function verifyLocalLinks(browser){
     const el=id=>page.locator("#"+id);
     await page.goto(url);
     const jobs=await page.evaluate(()=>JSON.parse(document.querySelector("#feed").textContent).jobs);
-    const cases=["Greenhouse","Lever","Ashby"].map(source=>jobs.find(j=>j.source===source&&!j.limit&&!j.higher&&!j.missing));
+    const cases=["Greenhouse","Lever","Ashby","SmartRecruiters"].map(source=>jobs.find(j=>j.source===source&&!j.limit&&!j.higher&&!j.missing));
     cases.push(jobs.find(j=>j.higher||j.limit));
     const open=async job=>{
       await page.goto(url+"#job="+encodeURIComponent(job.key));
@@ -286,7 +286,7 @@ async function verifyPostingDays(browser){
     const el=id=>page.locator("#"+id);
     const jobs=JSON.parse(await el("feed").textContent()).jobs;
     const active=jobs.filter(j=>!j.higher&&!j.limit&&!j.missing&&!j.changed&&!j.paused&&!j.withdrawn);
-    const known=active.filter(j=>!j.indexed&&["Ashby","Greenhouse"].includes(j.source)&&j.published&&j.published<="2026-12-26");
+    const known=active.filter(j=>!j.indexed&&["Ashby","Greenhouse","SmartRecruiters"].includes(j.source)&&j.published&&j.published<="2026-12-26");
     await el("order").selectOption("published");
     await el("filtersToggle").click();
     for(const [mode,n] of [["known",known.length],["month",known.filter(j=>j.published>="2026-11-27").length],
@@ -296,7 +296,7 @@ async function verifyPostingDays(browser){
       if(mode==="month")await shot(page,"publication");
     }
     await el("resetConditions").click();
-    for(const [source,label] of [["Ashby","最近发布"],["Greenhouse","首次发布"],["Lever","发布日待核"]]){
+    for(const [source,label] of [["Ashby","最近发布"],["Greenhouse","首次发布"],["Lever","发布日待核"],["SmartRecruiters","平台发布"]]){
       const job=active.find(j=>j.source===source&&!j.indexed&&(j.published<="2026-12-26"||source==="Lever"));
       if(!job)continue;
       await el("search").fill(String(job.id));

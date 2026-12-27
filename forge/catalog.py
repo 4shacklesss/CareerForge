@@ -108,6 +108,9 @@ def clean(value):
 
 
 def extract(board, p, text):
+    smart_board=board.startswith(("sr-","xsr-"))
+    if smart_board and (p.get("summaryOnly") or not p.get("srLevel") or not p.get("srContract") or not text):
+        return None
     title = clean(p["title"])[:180]
     location,location_proof=worksites.resolve(p,title,clean)
     if not worksites.is_us(location) or SENIOR.search(title) or NON_DEVELOPER.search(title):
@@ -119,7 +122,7 @@ def extract(board, p, text):
             role_option,role_quote=duties.option(title,text)
         if not role_quote:
             return None
-    kind,level_proof=levels.resolve(title,p,text)
+    kind,level_proof=levels.resolve(title,p,text,smart=smart_board)
     if not kind:
         return None
     if DEPLOYED.search(title) and not re.search(r"\bsoftware\b",title,re.I):
@@ -167,6 +170,8 @@ def extract(board, p, text):
             return None
         job["reason"]="招聘方写明了从一年起算的经验条件。请核对年限、经验类型和实习能否计入。"
         job["check"]="此岗位单列在经验拓展中，仍需核对学历、可入职时间和工作许可。"
+    if level_proof and level_proof["field"]==levels.SR_CONTRACT and level_proof["quote"]=="permanent":
+        job["reason"]="职位标题写实习，招聘板合同字段写长期职位。请向招聘方核对用工类型、起止时间和学籍要求。"
     technical.enrich(job,p,text)
     tracks.enrich(job,p,text)
     conditions.enrich(job,text)
@@ -248,7 +253,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES, *, outer_transactio
             if job.get("changed"):
                 # Old provider fields and the evidence derived from them must
                 # be invalidated together, even when extraction no longer matches.
-                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","roleQuote","roleOption","deadline",
+                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","roleQuote","roleOption","poolQuote","deadline",
                               "degree","boardPay","fieldsChecked",*conditions.FIELDS):
                     job.pop(field,None)
             # Keep legacy content digests stable while tracking structured
@@ -370,7 +375,7 @@ def snapshot(db, directory_enabled=True):
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
         if record.get("changed"):
-            for field in ("ruleLimit","experienceQuote","roleQuote","roleOption","noSponsorQuote","visaCaution",
+            for field in ("ruleLimit","experienceQuote","roleQuote","roleOption","poolQuote","noSponsorQuote","visaCaution",
                           "visaConflict","dateConflict","technical","areaEvidence","locationEvidence","levelEvidence","deadline","degree","boardPay",*conditions.FIELDS):
                 record.pop(field,None)
             record.update(window="unknown",title=record.get("sourceTitle",record["title"]),

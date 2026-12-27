@@ -76,7 +76,7 @@ def evidence(job,post):
     fields=post.get("boardFields") or {}
     sections=[(label,clean(body)) for label,body in post.get("sections") or [] if label]
     for key in ("quote","dateQuote","experienceQuote","visaQuote","noSponsorQuote","visaCaution",
-                "authQuote","roleQuote","roleOption"):
+                "authQuote","roleQuote","roleOption","poolQuote"):
         value=job.get(key)
         if value:
             yield key,clean(value).casefold() in text.casefold() if job.get("reviewed") else value in text
@@ -107,7 +107,7 @@ def evidence(job,post):
     if proof or job.get("locationEvidence"):
         yield "locationEvidence",actual==job["location"] and proof==job.get("locationEvidence")
     if job.get("levelEvidence"):
-        kind,proof=levels.resolve(title,post,text)
+        kind,proof=levels.resolve(title,post,text,smart=job["board"].startswith(("sr-","xsr-")))
         yield "levelEvidence",kind==job.get("kind") and proof==job["levelEvidence"]
 
 

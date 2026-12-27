@@ -65,13 +65,13 @@ const JobComparison=(()=>{
     const record=model.info(state,job.key);
     const rows=[
       ["我的进度",brief(model.tabs[record.status])],
-      ["岗位类型",brief(model.kinds[job.kind],
-        job.levelEvidence?[text([model.levelLabel(job.levelEvidence),job.levelEvidence.quote])]:[])],
+      ["岗位类型",brief(model.kinds[job.kind]+(model.contractReview(job)?" · 合同类型待核":""),
+        job.levelEvidence?[text([model.levelLabel(job.levelEvidence),job.levelEvidence.quote])]:[],model.contractReview(job))],
       ["岗位方向",brief(text([directions.map(d=>model.areaNames[d.area]+" · "+model.areaKinds[d.kind]).join("\n"),
         job.roleOption?"开发任务待确认":""]),
         unique([job.roleOption,job.roleQuote,...model.areaGroups(directions).filter(d=>d.quote)
           .map(d=>text([d.names.join("、"),d.lead,d.quote]))]))],
-      ["初筛限制",brief(restriction||"—",[],restriction)],
+      ["初筛限制",brief(restriction||"—",unique([job.poolQuote]),restriction)],
       ["毕业窗口",brief(job.dateConflict?"毕业条件待复核":fit,[job.dateQuote,job.quote],rank>=2||job.dateConflict)],
       ["学历与在读",brief(text([schools[study?.status],assess?"另有硕博偏好":"",
         !study&&degreeProof.length?"有在读条件":""]),degreeProof,study&&study.status!=="bachelor")],

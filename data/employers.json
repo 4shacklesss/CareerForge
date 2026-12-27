@@ -104,5 +104,8 @@
   ["ash", "render", "Render"],
   ["ash", "n8n", "n8n"],
   ["ash", "clerk", "Clerk"],
-  ["ash", "lovable", "Lovable"]
+  ["ash", "lovable", "Lovable"],
+  ["sr", "BoschGroup", "Bosch Group"],
+  ["sr", "Cahoot", "Cahoot"],
+  ["sr", "WesternDigital", "Western Digital"]
 ]

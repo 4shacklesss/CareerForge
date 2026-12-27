@@ -811,7 +811,8 @@ test("packaged page: save, reload, apply manually, add note and restore into fre
   const catalog=JSON.parse(page.feed.textContent);
   const visible=Forge.filter(catalog.jobs,blank,opt);
   assert.equal(first.href,visible[0].url);
-  const hosts={Greenhouse:"job-boards.greenhouse.io",Lever:"jobs.lever.co",Ashby:"jobs.ashbyhq.com"};
+  const hosts={Greenhouse:"job-boards.greenhouse.io",Lever:"jobs.lever.co",Ashby:"jobs.ashbyhq.com",
+    SmartRecruiters:"jobs.smartrecruiters.com"};
   for(const j of catalog.jobs){
     const link=new URL(j.url);
     assert.equal(link.protocol,"https:");
@@ -849,6 +850,20 @@ test("denied storage and concurrent edit preserve user control",()=>{
   page.btn("detail","加入待投").click();
   assert.equal(page.memory.hidden,false);
   assert.equal(storage.get("careerforge:v1"),"newer");
+});
+
+test("US postings expose the source date, contract discrepancy and pool restriction separately",()=>{
+  const example={...jobs[0],kind:"intern",source:"SmartRecruiters",window:"unknown",published:"2026-12-22",
+    higher:false,missing:null,limit:"",changed:false,indexed:false,
+    levelEvidence:{source:"metadata",field:"typeOfEmployment.id",quote:"permanent"}};
+  assert.equal(Forge.publication(example,new Date(2026,11,27).getTime()).field,"releasedDate");
+  assert.equal(Forge.contractReview(example),true);
+  assert.equal(Forge.contractReview({...example,kind:"grad"}),false);
+  assert.equal(Forge.contractReview({...example,source:"Greenhouse"}),false);
+  assert.match(Forge.levelLabel(example.levelEvidence),/待核/);
+  const pool={...example,limit:"人才储备 · 即时空缺待核"};
+  assert.equal(Forge.filter([example,pool],blank,{...opt,platform:"SmartRecruiters"}).length,1);
+  assert.equal(Forge.filter([example,pool],blank,{...opt,platform:"SmartRecruiters",more:true}).length,2);
 });
 
 test("overview shortcuts rotate, preserve application state and clear individual filters",()=>{

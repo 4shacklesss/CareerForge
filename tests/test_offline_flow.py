@@ -10,6 +10,7 @@ from forge.daily import build
 from forge.feeds import SITES,ROOT,job_url,download
 from test_catalog import post,board
 from test_feeds import ash,lever,uid
+from test_smart import fixture
 
 
 def read_page(folder):
@@ -24,7 +25,7 @@ class OfflineFlow(unittest.TestCase):
         self.assertEqual(set(valid),set(SITES))
         self.assertGreaterEqual(len(valid),100)
         self.assertEqual(len({s[2].casefold() for s in SITES.values()}),len(SITES))
-        self.assertEqual({s[0] for s in SITES.values()},{"gh","lv","ash"})
+        self.assertEqual({s[0] for s in SITES.values()},{"gh","lv","ash","sr"})
         for key,(p,slug,name) in SITES.items():
             self.assertEqual((valid[key]["provider"],valid[key]["company"]),(p,name))
             self.assertTrue(valid[key]["checked"])
@@ -39,6 +40,8 @@ class OfflineFlow(unittest.TestCase):
                 provider=SITES[key][0]
                 if provider=="gh":
                     return board(post(222222211),post(222222211))
+                if provider=="sr":
+                    return download(key,fixture(SITES[key][1]))
                 if provider=="lv":
                     data=[dict(lever(7),hostedUrl=job_url(key,uid(7)))]
                 else:
@@ -49,7 +52,7 @@ class OfflineFlow(unittest.TestCase):
             self.assertEqual(data["reports"][0]["success"],len(SITES))
             self.assertEqual(data["reports"][0]["duplicates"],sum(v[0]=="gh" for v in SITES.values()))
             self.assertEqual(Counter(calls),Counter(SITES.keys()))
-            self.assertEqual({j["source"] for j in data["jobs"]},{"Greenhouse","Lever","Ashby"})
+            self.assertEqual({j["source"] for j in data["jobs"]},{"Greenhouse","Lever","Ashby","SmartRecruiters"})
             self.assertEqual(len(data["jobs"]),len({j["key"] for j in data["jobs"]}))
             build(root,"daily",now=day,loader=public_double,include_directory=False)
             self.assertEqual(len(calls),len(SITES))

@@ -82,11 +82,12 @@ class DirectoryTests(unittest.TestCase):
         verified=directory.pool()
         self.assertGreater(len(verified),1000)
         self.assertFalse(verified.keys() & feeds.SITES.keys())
-        self.assertEqual({p for p,_ in verified.values()},set(feeds.PLATFORMS))
+        self.assertEqual({p for p,_ in verified.values()},set(directory.PROVIDERS.values()))
+        self.assertEqual(set(feeds.PLATFORMS)-set(directory.PROVIDERS.values()),{"sr"})
 
     def test_pool_rejects_unknown_hosts_and_duplicates(self):
         f=self.folder/"directory.json"
-        for items in [[],[["gh","../x"]],[["gh","stripe"]],[["other","sample"]],
+        for items in [[],[["gh","../x"]],[["gh","stripe"]],[["other","sample"]],[["sr","example"]],
                       [["lv","lower"],["lv","LOWER"]]]:
             f.write_text(json.dumps(items),encoding="utf8")
             with self.assertRaises(ValueError):

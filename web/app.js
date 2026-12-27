@@ -519,6 +519,7 @@
       if(j.levelEvidence?.field==="alternative")meta.append(el("span","status","可用项目证明经验"));
       if(j.levelEvidence?.field==="study")meta.append(el("span","status","在职进修"));
       if(j.roleOption)meta.append(el("span","status","开发任务待确认"));
+      if(Forge.contractReview(j))meta.append(el("span","visa restricted","合同类型待核"));
       if(j.visaQuote&&!j.missing&&!j.changed) meta.append(el("span","visa","注明可担保"));
       if(j.noSponsorQuote&&!j.missing) meta.append(el("span","visa restricted","不提供担保"));
       if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
@@ -734,7 +735,7 @@
       const entry=el("div","payRow");
       entry.append(el("strong","",wage(row)));
       if(row.tier)entry.append(el("span","",row.tier));
-      const field=row.source==="salaryRange"?"salaryRange":"compensation."+row.source;
+      const field=["salaryRange","compensation"].includes(row.source)?row.source:"compensation."+row.source;
       const limits=row.low===row.high?row.low:row.low+" – "+row.high;
       const values=el("div","fieldValues",row.currency+" · "+row.interval+" · "+limits);
       section.append(entry,el("small","",(j.source||"招聘板")+" 薪资字段 · "+field),values);
@@ -916,7 +917,8 @@
     panel.append(stamps);
     if(j.levelEvidence?.source==="metadata"){
       const proof=j.levelEvidence;
-      panel.append(el("p","place",kinds[j.kind]+"　·　"+
+      panel.append(el("p",Forge.contractReview(j)?"verifyFact":"place",
+        (Forge.contractReview(j)?"实习标题 · 合同类型待核":kinds[j.kind])+"　·　"+
         proof.field+" · "+proof.quote+"　/　"+j.source+" · "+date(j.last)));
     }
     if(j.locationEvidence){
@@ -990,6 +992,8 @@
         el("blockquote","",j.levelEvidence.quote));
     }
     const quoted=[...(j.degree?.evidence||[]),...(j.conditions||[])];
+    if(j.poolQuote)evidence.append(el("small","verifyFact","人才储备 · 岗位正文 · "+date(j.last)),
+      el("blockquote","",j.poolQuote));
     for(const q of [j.dateQuote,j.experienceQuote,j.quote]){
       if(q&&(q!==j.quote||j.reviewed||!quoted.some(item=>item.quote.includes(q))))evidence.append(el("blockquote","",q));
     }

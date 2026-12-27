@@ -75,7 +75,7 @@
           <option value="work:ai">AI 应用职责</option><option value="work:data">数据 / ML 职责</option>
         </optgroup>
       </select>
-      <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option value="directory">自动发现</option></select>
+      <select id="platform" aria-label="招聘来源"><option value="">全部平台</option><option>Greenhouse</option><option>Lever</option><option>Ashby</option><option>SmartRecruiters</option><option value="directory">自动发现</option></select>
       <label class="check" title="招聘原文明确提到可提供签证担保，仍需核对个人条件"><input type="checkbox" id="sponsor">注明可担保</label>
     </div>
     <button id="filtersToggle" aria-controls="basicOptions filtersPanel" aria-expanded="false">更多筛选</button>
@@ -108,7 +108,7 @@
       <option value="known">有发布日</option><option value="unknown">发布日待核</option>
     </select></label>
     <button id="resetConditions" class="quiet">重置附加筛选</button>
-    <small>发布日期按招聘板的日历日期筛选，含今天。Greenhouse 显示首次发布，Ashby 显示最近发布。首次发现是工作台的收录时间。</small>
+    <small>发布日期按招聘板的日历日期筛选，含今天。Greenhouse 显示首次发布，Ashby 显示最近发布，SmartRecruiters 显示平台发布日期。首次发现是工作台的收录时间。</small>
   </div>
   <div id="activeFilters" role="group" aria-label="当前筛选" hidden></div>
   <p id="experienceNote" hidden></p>
@@ -274,7 +274,7 @@
   </details>
   <details class="expand">
     <summary>添加想关注的公司</summary>
-    <p>在完整项目中双击 EditSources.cmd，把 Greenhouse、Lever 或 Ashby 的公开招聘页或职位网址粘贴到 Watch.txt，每行一个，保存。下次同步自动去重和验证。移除一行可暂停该来源，历史岗位仍保留。</p>
+    <p>在完整项目中双击 EditSources.cmd，把 Greenhouse、Lever、Ashby 或 SmartRecruiters 的公开招聘页或职位网址粘贴到 Watch.txt，每行一个，保存。SmartRecruiters 只读美国岗位。下次同步自动去重和验证。移除一行可暂停该来源，历史岗位仍保留。</p>
     <p>手动添加的链接优先。每天共验证最多 5 个候选招聘板，自选来源首次失败 7 天后再试。已通过的来源每轮复查。单独的 HTML 只能查看最近快照。</p>
   </details>
   <p id="watchState"></p>

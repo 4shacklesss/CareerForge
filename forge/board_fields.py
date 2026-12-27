@@ -7,6 +7,7 @@ from . import compensation
 INTERVALS={
     "lv":{"per-hour-wage":"hour","per-month-salary":"month","per-year-salary":"year"},
     "ash":{"1 HOUR":"hour","1 MONTH":"month","1 YEAR":"year"},
+    "sr":{"HOURLY":"hour","MONTHLY":"month","YEARLY":"year"},
 }
 MODES={"remote":"remote","hybrid":"hybrid","on-site":"onsite","onsite":"onsite"}
 
@@ -21,7 +22,7 @@ def salary(provider,source,row,tier=""):
     else:
         keys=("currency","min","max")
     currency,low,high=(row.get(k) for k in keys)
-    period=row.get("interval")
+    period=row.get("period" if provider=="sr" else "interval")
     if currency!="USD" or not isinstance(period,str) or period not in INTERVALS[provider]:
         return None
     # Do not coerce strings, booleans, missing endpoints or malformed ranges.
@@ -38,6 +39,9 @@ def salary(provider,source,row,tier=""):
 
 
 def salaries(provider,raw):
+    if provider=="sr":
+        item=salary(provider,"compensation",raw.get("compensation"))
+        return [item] if item else []
     if provider=="lv":
         item=salary(provider,"salaryRange",raw.get("salaryRange"))
         return [item] if item else []
@@ -91,7 +95,7 @@ def attach(job,post):
     job.pop("boardPay",None)
     fields=post.get("boardFields")
     if (job.get("changed") or not fields or
-            not job["board"].startswith(("ash-","xash-","lv-","xlv-"))):
+            not job["board"].startswith(("ash-","xash-","lv-","xlv-","sr-","xsr-"))):
         return
     job["fieldsChecked"]=True
     if fields.get("pay"):
