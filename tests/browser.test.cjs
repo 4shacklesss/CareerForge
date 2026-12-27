@@ -4,6 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
+require("./coach_checks.cjs");
 const Forge=require("../web/model.js");
 const JobComparison=require("../web/compare.js");
 const {jobs}=require("../data/public.json");

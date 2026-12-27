@@ -595,6 +595,19 @@ function practicePanel({$,el,btn,download,today,practiceFor}){
     body.replaceChildren();status();
     $("diveLearn").setAttribute("aria-pressed",String(page==="learn"));
     $("diveHistory").setAttribute("aria-pressed",String(page==="history"));
+    const current=pending||book.active?.interview;
+    const link=el("a","","打开本机面试 ↗");
+    link.id="coachLink";
+    link.href="http://127.0.0.1:18427/"+(current?
+      "#job="+encodeURIComponent(current.key)+"&area="+encodeURIComponent(current.focus):"");
+    link.target="_blank";link.rel="noopener noreferrer";
+    const studio=el("div","coachEntry");
+    const help=el("div");
+    help.append(el("strong","","AI 项目面试 · 英文动态追问"),
+      el("small","","先双击项目目录里的 Coach.cmd 启动本地模型。"+
+        (current?"再点此链接带入当前岗位方向。":"可以选择自己的代码，问答单独保存。")));
+    studio.append(help,link);
+    body.append(studio);
     if(page==="history")history();
     else if(book.active){track=d.topic(book.active.id);solve();}
     else if(completed)finished();
