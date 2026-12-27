@@ -158,5 +158,16 @@ def enrich(job,post,text):
         return
     sections=post.get("sections") if job["board"].startswith(("lv-","xlv-")) else None
     evidence=extract(post.get("content") or "",text,sections)
+    # A directly verified duty can be embedded in a single long unstructured
+    # paragraph. Reuse only the action itself, never its neighbouring keywords.
+    duty=job.get("roleQuote","")
+    if duty and duty in text and len(duty)<=MAX_QUOTE:
+        for area,pattern in (
+            ("ai",r"^(?:co-architect and co-)?build (?:production(?:-ready)? )?(?:AI )?agents\b"),
+            ("data",r"^(?:(?:you['’]ll |you will )?write code to ingest and transform data|develop ETL pipelines in Python|develop ETL pipelines and algorithms in Python)\b"),
+        ):
+            if re.search(pattern,duty,re.I) and not any(e["area"]==area and e["kind"]=="work" for e in evidence):
+                evidence=[e for e in evidence if e["area"]!=area]
+                evidence.append(dict(area=area,kind="work",quote=duty))
     if evidence:
         job["areaEvidence"]=evidence

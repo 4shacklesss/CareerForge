@@ -16,11 +16,11 @@ JOB={
                      "visaQuote noSponsorQuote visaCaution authQuote ruleLimit sourceTitle sourceLocation").split(),str),
     "id":"id","kind":{"intern","grad"},"areas":[set(tracks.AREAS)],"skills":[str],
     "areaEvidence":[{"area":set(tracks.AREAS),"kind":set(tracks.KINDS),"quote":str,"lead":str}],
-    "window":{"recent","year","spring","summer","summerTerm","fallTerm","fall","dec","student","winter","unknown"},
+    "window":{"recent","year","spring","summer","summerTerm","fallTerm","fall","dec","student","winter","june","july","unknown"},
     "reviewed":"day?","published":"day","changed":bool,"indexed":bool,"higher":bool,
     "dateConflict":bool,"visaConflict":[str],"fieldsChecked":bool,
     "locationEvidence":{"primary":str,"office":str,"quote":str,"source":{"title","metadata"}},
-    "levelEvidence":{"source":{"metadata"},"field":{levels.FIELD},"quote":set(levels.TYPES)},
+    "levelEvidence":{"source":{"metadata","description"},"field":{levels.FIELD,*levels.DESCRIPTION},"quote":str},
     "technical":[{"kind":set(technical.KINDS),"quote":str,"heading":str,"headingSource":{"list"},"skills":[str]}],
     "boardPay":[{"source":{"salaryRange","compensationTiers","summaryComponents"},"tier":str,
                  "low":str,"high":str,"interval":str,"currency":{"USD"},"unit":{"hour","month","year"}}],
@@ -133,8 +133,14 @@ def posting(job,board,pid,*,text=local_text):
     for key in job.keys() & OBJECT_FIELDS.keys():
         require(set(OBJECT_FIELDS[key])<=job[key].keys(),"incomplete evidence")
     if "levelEvidence" in job:
-        require(type(pid) is int and not board.startswith(("lv-","xlv-","ash-","xash-")) and
-                not job.get("changed") and levels.TYPES[job["levelEvidence"]["quote"]]==job["kind"],"employment type")
+        proof=job["levelEvidence"]
+        require(not job.get("changed") and len(proof["quote"])<=220,"stale or excessive level proof")
+        if proof["source"]=="metadata":
+            require(type(pid) is int and not board.startswith(("lv-","xlv-","ash-","xash-")) and
+                    proof["field"]==levels.FIELD and levels.TYPES.get(proof["quote"])==job["kind"],"employment type")
+        else:
+            rule=levels.DESCRIPTION.get(proof["field"])
+            require(job["kind"]=="grad" and rule and rule.fullmatch(proof["quote"]),"entry passage")
     for key in job.keys() & ROW_FIELDS.keys():
         rows=job[key]["evidence"] if key in OBJECT_FIELDS else job[key]
         require(rows and all(set(ROW_FIELDS[key])<=r.keys() and r["quote"].strip() for r in rows),"incomplete passage")

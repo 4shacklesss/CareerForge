@@ -61,6 +61,12 @@ const Forge = (() => {
     return graduation(j,grad);
   }
   function graduation(j,grad){
+    if(j.window==="june"||j.window==="july"){
+      const month=j.window==="june"?"6":"7";
+      if(grad==="spring")return [0,"毕业窗口符合"];
+      if(grad==="fall"||grad==="dec")return [5,"毕业时间不符"];
+      return [2,"最晚 "+month+" 月毕业，核对月份"];
+    }
     if (j.window === "year") return [0,"面向 2027 届"];
     if (j.window === "recent") return [0,"在读或近期毕业"];
     if (j.window === "student") return [1,"需核对在读时间"];
@@ -71,6 +77,12 @@ const Forge = (() => {
     if (!valid) return [3,"毕业要求待核"];
     if (grad === "year") return [2,"需核对毕业季"];
     return valid.includes(grad) ? [0,"毕业窗口符合"] : [5,"毕业时间不符"];
+  }
+  function levelLabel(proof){
+    if(!proof)return "";
+    if(proof.source!=="description")return proof.field;
+    if(proof.field==="experience"&&/^preferred /i.test(proof.quote))return "经验偏好，非硬性门槛";
+    return {experience:"经验范围",career:"初级岗位线索",graduation:"毕业时间范围"}[proof.field]||"岗位正文";
   }
   function roundRobin(rows,grad){
     // Work from the already ordered list. Every company gets a first appearance
@@ -218,6 +230,7 @@ const Forge = (() => {
     if(f.conditionMode==="education"&&j.degree)return true;
     if(f.conditionMode==="scheduleReview")return !!scheduleStatus(j,now);
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
+    if(f.conditionMode==="experience"&&j.levelEvidence?.field==="experience")return true;
     if(f.conditionMode==="submission")return !!j.submission?.length;
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
     return !f.conditionMode||!!j.conditions?.some(item=>item.type===f.conditionMode);
@@ -372,6 +385,6 @@ const Forge = (() => {
   }
   return {blank,info,fit,graduation,filter,searchJob,jobAreas,selectedArea,areaGroups,areaNames,areaKinds,
           read,update,tabs,changes,visit,merge,deadline,publication,focus,boardHistory,importPlan,reportStamp,scheduleStatus,payInfo,
-          jobHash,linkedJob,clockWindow};
+          jobHash,linkedJob,clockWindow,levelLabel};
 })();
 if (typeof module!=="undefined") module.exports=Forge;

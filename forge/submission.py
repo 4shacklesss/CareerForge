@@ -25,6 +25,8 @@ RULES={
         r"To be in consideration for multiple roles, you will need to apply to each one individually "
         r"[-–] please apply to the top "+NUM+r" roles you are interested in\."),
     "once":r"Please only apply once within the USA or Canada as multiple applications may delay our recruitment process\.",
+    "sameRole":(r"The Chicago and New York job posts are the same job\. Please do not apply to both\."
+                r"(?: Pick one and select your location preferences in the application\.)?"),
     "route":(r"Apply once for [A-Za-z, ()/-]{4,104}\. In your application, "
              r"select the discipline that interests you most [^.!?]{1,129}\."),
     "delay":(

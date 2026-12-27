@@ -27,7 +27,7 @@ def excluded(post):
     """Return one diagnostic category and, when useful, a potential omission."""
     raw=post["title"]
     title=catalog.clean(raw)[:180]
-    relevant=bool(catalog.ROLE.search(raw) and catalog.ROLE.search(title))
+    relevant=bool(catalog.ROLE.search(raw) and catalog.ROLE.search(title) and not catalog.NON_DEVELOPER.search(title))
     early=bool(levels.resolve(title,post)[0])
     if catalog.SENIOR.search(title):
         return "senior",None
@@ -107,7 +107,7 @@ def evidence(job,post):
     if proof or job.get("locationEvidence"):
         yield "locationEvidence",actual==job["location"] and proof==job.get("locationEvidence")
     if job.get("levelEvidence"):
-        kind,proof=levels.resolve(title,post)
+        kind,proof=levels.resolve(title,post,text)
         yield "levelEvidence",kind==job.get("kind") and proof==job["levelEvidence"]
 
 

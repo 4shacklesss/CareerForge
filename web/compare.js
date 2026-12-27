@@ -53,7 +53,8 @@ const JobComparison=(()=>{
     const evidence=match(job);
     const resumeTerms=unique((evidence.versions||[]).flatMap(v=>(v.found||[]).map(n=>n.skill)));
     const skills=unique(groups.filter(g=>g.kind!=="mention").flatMap(g=>g.skills));
-    const experience=unique([job.experienceQuote,...quotes(conditions("experience"))]);
+    const experience=unique([job.experienceQuote,job.levelEvidence?.field==="experience"?job.levelEvidence.quote:"",
+      ...quotes(conditions("experience"))]);
     const permit=unique([job.authQuote,...quotes(limitations)]);
     const directions=model.jobAreas(job);
     const degreeProof=unique([...quotes(study?.evidence),...quotes(conditions("education"))]);
@@ -64,7 +65,7 @@ const JobComparison=(()=>{
     const rows=[
       ["我的进度",brief(model.tabs[record.status])],
       ["岗位类型",brief(job.kind==="intern"?"实习":"校招 / 初级",
-        job.levelEvidence?[text([job.levelEvidence.field,job.levelEvidence.quote])]:[])],
+        job.levelEvidence?[text([model.levelLabel(job.levelEvidence),job.levelEvidence.quote])]:[])],
       ["岗位方向",brief(directions.map(d=>model.areaNames[d.area]+" · "+model.areaKinds[d.kind]).join("\n"),
         model.areaGroups(directions).filter(d=>d.quote).map(d=>text([d.names.join("、"),d.lead,d.quote])))],
       ["初筛限制",brief(restriction||"—",[],restriction)],

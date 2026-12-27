@@ -91,6 +91,11 @@ REQUIREMENTS=[
     ("experience",r"\d\+ years of (?:professional engineering|software engineering|industry software development) "
                   r"experience(?: building consumer-facing products at scale)?(?: \(internships do not count toward this\))?"),
     ("experience",r"(?:you have )?less than two years of engineering experience"),
+    ("experience",r"one to two years of software engineering experience\. "
+                  r"internships, co-ops, and substantial personal projects count\."),
+    ("experience",r"1[-–]3 years of experience in software engineering, customer engineering, "
+                  r"solutions engineering, founding engineering, or a similarly technical role"
+                  r"(?:, ideally at a startup or high-growth company)?(?=\.| - |$)"),
     ("experience",r"previous internship experience(?: or equivalent practical experience)?(?=\.|$| Fluency)"),
     ("education",r"a bachelor[’']s or master[’']s degree in computer science or a directly related field, "
                  r"obtained by summer 2027, or equivalent work experience"),

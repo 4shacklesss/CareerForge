@@ -1,14 +1,64 @@
 """Separate the contract type from the job title and graduation eligibility."""
 import re
 
+from . import eligibility
+
 
 INTERN=re.compile(r"\bintern(?:ship)?s?\b",re.I)
-GRAD=re.compile(r"\b(?:new grad\w*|university grad\w*|college grad\w*|early career|entry[ -]level|engineer I|graduate 2027)\b",re.I)
+GRAD=re.compile(r"\b(?:new[- ]grad(?:uate)?s?|university grad(?:uate)?s?|college grad(?:uate)?s?|"
+                r"early[- ]career|entry[- ]level|(?:engineer|developer|SDE) (?:I|1)|graduate 2027|"
+                r"(?:junior|jr\.?) (?:software|Python|AI|backend|full[- ]?stack|front[- ]?end|web|developer|engineer))\b",re.I)
 LEVEL=re.compile(INTERN.pattern+"|"+GRAD.pattern,re.I)
 EXPERIENCED=re.compile(r"\b(?:experienced|(?:engineer|developer) (?:II|III|IV|V|[2-9]))\b",re.I)
 RESEARCH=re.compile(r"\b(?:researcher|research scientist)\b",re.I)
 FIELD="Employment Type"
 TYPES={"Summer Internship":"intern","Intern":"intern","Internship":"intern","Full-Time: New Grad":"grad"}
+
+# A department, an application link, or an invitation to mentor new graduates
+# says nothing about the level of this particular vacancy. Keep the whole
+# qualifying phrase, including preferred qualifications and experience credits.
+DESCRIPTION={
+    "experience":re.compile(
+        r"\b(?:0\s*[-–—]\s*[12] years? of (?:(?:software|product) development experience|experience(?=\.|;|$))"
+        r"(?: \(internships, personal projects, and bootcamps count\))?|"
+        r"preferred qualifications:? 0\s*[-–—]\s*2 years of experience of software engineering, "
+        r"technical consulting, or solutions architecture experience)(?=\W|$)",re.I),
+    "career":re.compile(
+        r"\b(?:as a junior (?:software )?engineer on the team|this is an early[- ]career role|"
+        r"(?:a (?:strong )?)?opportunity for new grads and early[- ]career engineers|"
+        r"(?:we are |we['’]re )?looking for a new college graduate to join (?:the|our) team)\b",re.I),
+    "graduation":re.compile(
+        r"\b(?:graduation timeframe between May 2026\s*[-–—]\s*June 2027|"
+        r"current university student graduating between September 2026\s*[-–—]\s*July 2027)\b",re.I),
+}
+CONFLICT=re.compile(
+    r"(?<![-–—])(?<![-–—] )\b(?:[1-9]\d+|[2-9])\s*(?:\+|[-–—]\s*\d+)?\s*(?:years?|yrs?) (?:of |in )"
+    r"(?:[\w-]+ ){0,4}(?:experience|engineering|development)\b|"
+    r"\b(?:not (?:intended|suitable|eligible) for|do not (?:apply(?! to both\b)|accept)|"
+    r"(?:interns?|new grads?|graduates?) (?:are not|should not|please do not)|"
+    r"(?:minimum of |at least )?(?:three|four|five|six|seven|eight|nine|ten) years? of "
+    r"(?:[\w-]+ ){0,4}(?:experience|engineering|development))\b",re.I)
+
+
+def description(text):
+    if not text:
+        return None
+    for field,rule in DESCRIPTION.items():
+        for hit in rule.finditer(text):
+            before=text[max(0,hit.start()-72):hit.start()].split(".")[-1]
+            after=text[hit.end():hit.end()+70]
+            if (eligibility.contextual(text,hit.start()) or
+                    re.search(r"\b(?:mentoring|hiring for another|alternative|e\.g|other roles?|instead|"
+                              r"without|excluding|isn['’]t|don['’]t)\b",before,re.I) or
+                    re.match(r"\s*(?:,?\s*(?:or|unless|except|is not|are not|not eligible|is insufficient)\b|/|\?)",after,re.I)):
+                continue
+            if field=="graduation" and eligibility.extract(text).get("dateQuote")!=hit.group():
+                continue
+            # A range ending in 2 years must not conflict with its own upper bound.
+            if CONFLICT.search(text[:hit.start()]) or CONFLICT.search(text[hit.end():]):
+                return None
+            return dict(source="description",field=field,quote=hit.group())
+    return None
 
 
 def employment(post):
@@ -31,7 +81,7 @@ def employment(post):
     return value if value in TYPES else ""
 
 
-def resolve(title,post):
+def resolve(title,post,text=""):
     """Return (kind, public evidence). Missing type alone never means new grad."""
     value=employment(post)
     intern=bool(post.get("internship") or INTERN.search(title))
@@ -47,4 +97,7 @@ def resolve(title,post):
         if not (intern or grad) and RESEARCH.search(title):
             return None,None
         return kind,dict(source="metadata",field=FIELD,quote=value)
-    return ("intern" if intern else "grad" if grad else None),None
+    if intern or grad:
+        return ("intern" if intern else "grad"),None
+    proof=description(text) if not RESEARCH.search(title) else None
+    return ("grad" if proof else None),proof

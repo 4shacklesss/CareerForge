@@ -32,6 +32,23 @@ test("clock redraws only on a civil day or exact upcoming and expiry boundaries"
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("midyear cutoffs preserve the exact month while summer is unresolved",()=>{
+  for(const [window,m] of [["june",6],["july",7]]){
+    const job={window};
+    assert.equal(Forge.fit(job,"spring")[0],0);
+    for(const grad of ["year","summer"]){
+      const [rank,label]=Forge.fit(job,grad);
+      assert.equal(rank,2);
+      assert.ok(label.includes(m+" 月"));
+    }
+    for(const grad of ["fall","dec"])assert.equal(Forge.fit(job,grad)[0],5);
+  }
+  const proof={source:"description",field:"experience",quote:"Preferred qualifications 0- 2 years"};
+  assert.match(Forge.levelLabel(proof),/偏好/);
+  const a={...jobs[0],limit:"",higher:false,missing:null,levelEvidence:proof};
+  assert.equal(Forge.filter([a],blank,{...opt,conditionMode:"experience"}).length,1);
+});
+
 test("differences use source evidence while omitting personal text, dated activity and stale conditions",()=>{
   const base={...jobs[0],board:"example",key:"example:1",id:1,source:"Greenhouse",limit:"",higher:false,
     window:"year",company:"Example",title:"Engineer",last:"2026-12-22",missing:null,changed:false,

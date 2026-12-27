@@ -12,7 +12,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               levels, records, technical, tracks, watchlist, worksites)
+               duties, levels, records, technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,13 +27,17 @@ CORE_ROLE = re.compile(r"software|back[ -]?end|full[ -]?stack|\bSWE\b|AI enginee
 DEPLOYED = re.compile(r"\bforward[ -]deployed (?:AI )?engineer(?:ing)?\b", re.I)
 # Exact specialties found in screening reviews. Avoid matching unrelated
 # "program" events or a device name in a non-engineering job.
-SPECIALTY = re.compile(r"\b(?:AI Programmer|(?:iOS|Android) (?:Software )?Engineer(?:ing)?)\b", re.I)
+SPECIALTY = re.compile(r"\b(?:AI Programmer|(?:iOS|Android) (?:Software )?Engineer(?:ing)?|"
+                       r"Python (?:Developer|Engineer)|AI Applications? Engineer(?:ing)?|SDE|"
+                       r"front[- ]?end (?:web )?(?:developer|engineer(?:ing)?)|web application developer)\b", re.I)
 ROLE = re.compile("|".join(rule.pattern for rule in (CORE_ROLE, DEPLOYED, SPECIALTY)), re.I)
 BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
                             r"(?:(?:build|develop|implement)(?:ing)?|writ(?:e|ing)|ship(?:ping)?) (?:\w+ ){0,3}"
                             r"(?:software|code|APIs?|applications?))\b", re.I)
 LEVEL = levels.LEVEL
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
+NON_DEVELOPER = re.compile(r"\b(?:(?:semiconductor|manufacturing|hardware|electrical|field) applications? engineer|"
+                           r"software (?:sales|recruiter|account executive)|manufacturing process engineer)\b",re.I)
 
 
 def restriction(title,location,degree=None):
@@ -104,12 +108,16 @@ def clean(value):
 def extract(board, p, text):
     title = clean(p["title"])[:180]
     location,location_proof=worksites.resolve(p,title,clean)
-    if not worksites.is_us(location) or not ROLE.search(title) or SENIOR.search(title):
-        return None
-    kind,level_proof=levels.resolve(title,p)
-    if not kind:
+    if not worksites.is_us(location) or SENIOR.search(title) or NON_DEVELOPER.search(title):
         return None
     role_quote=""
+    if not ROLE.search(title):
+        role_quote=duties.evidence(title,text)
+        if not role_quote:
+            return None
+    kind,level_proof=levels.resolve(title,p,text)
+    if not kind:
+        return None
     if DEPLOYED.search(title) and not re.search(r"\bsoftware\b",title,re.I):
         activity=BUILD_SOFTWARE.search(text)
         if not activity:
@@ -137,7 +145,9 @@ def extract(board, p, text):
         job["locationEvidence"]=location_proof
     if level_proof:
         job["levelEvidence"]=level_proof
-        job["reason"]="岗位类型来自招聘板的招聘类型字段，请另行核对毕业时间与任职条件。"
+        job["reason"]=("招聘板注明了岗位类型，请另行核对毕业时间与任职条件。"
+                       if level_proof["source"]=="metadata" else
+                       "岗位正文包含初级招聘线索。请核对经验要求、毕业时间和实际工作内容。")
     if role_quote:
         job["roleQuote"]=role_quote
     if facts.get("dateQuote") and not higher:
@@ -156,7 +166,7 @@ def extract(board, p, text):
 
 def is_target(board, post):
     """Use the same public screening rules to decide which trial boards to keep."""
-    if not ROLE.search(post["title"]):
+    if not (ROLE.search(post["title"]) or duties.TITLE.search(post["title"])):
         return False
     job=extract(board,post,clean(post.get("content") or ""))
     return bool(job and not (job["higher"] or job.get("ruleLimit") or
@@ -178,7 +188,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
         for pid, p in posts.items():
             previous = saved.get(pid)
             # Discard irrelevant titles before decoding large HTML descriptions.
-            if not previous and not ROLE.search(p["title"]):
+            if not previous and not (ROLE.search(p["title"]) or duties.TITLE.search(p["title"])):
                 continue
             text = clean(p.get("content") or "")
             if previous and previous.get("reviewed"):
@@ -225,7 +235,7 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
             if job.get("changed"):
                 # Old provider fields and the evidence derived from them must
                 # be invalidated together, even when extraction no longer matches.
-                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","deadline",
+                for field in ("areaEvidence","technical","locationEvidence","levelEvidence","roleQuote","deadline",
                               "degree","boardPay","fieldsChecked",*conditions.FIELDS):
                     job.pop(field,None)
             # Keep legacy content digests stable while tracking structured

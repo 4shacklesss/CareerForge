@@ -811,6 +811,7 @@
       recommend:"建议集中申请一个岗位",multiple:"多岗提交建议",once:"一次申请的适用范围",
       route:"一次申请时选择方向",delay:"多次提交可能延迟审核",pdf:"招聘方提到 PDF 简历",
       untilFilled:"招满为止 · 请核对当前申请状态",
+      sameRole:"芝加哥和纽约是同一岗位，选一处申请",
       conflict:"申请次数的说明有冲突"};
     return labels[item.kind]||"申请说明";
   }
@@ -888,7 +889,7 @@
     detailClock.push(()=>{published.textContent=Forge.publication(j)?.text||"发布日待核";});
     stamps.append(published,el("span","","首次发现 "+date(j.first)),el("span","","最近见到 "+date(j.last)));
     panel.append(stamps);
-    if(j.levelEvidence){
+    if(j.levelEvidence?.source==="metadata"){
       const proof=j.levelEvidence;
       panel.append(el("p","place",(j.kind==="intern"?"实习":"校招 / 初级")+"　·　"+
         proof.field+" · "+proof.quote+"　/　"+j.source+" · "+date(j.last)));
@@ -954,6 +955,10 @@
     };
     refreshProfile();
     if(j.roleQuote)evidence.append(el("small","","软件开发职责依据"),el("blockquote","",j.roleQuote));
+    if(j.levelEvidence?.source==="description"&&j.levelEvidence.quote!==j.dateQuote){
+      evidence.append(el("small","",Forge.levelLabel(j.levelEvidence)+" · 岗位正文 · "+date(j.last)),
+        el("blockquote","",j.levelEvidence.quote));
+    }
     const quoted=[...(j.degree?.evidence||[]),...(j.conditions||[])];
     for(const q of [j.dateQuote,j.experienceQuote,j.quote]){
       if(q&&(q!==j.quote||j.reviewed||!quoted.some(item=>item.quote.includes(q))))evidence.append(el("blockquote","",q));

@@ -10,6 +10,8 @@ DATE_RULES = (
     ("other", "需在 2026 年底前毕业",
      r"(?:you need to|must) graduate (?:in|by) dec(?:ember)? 2026(?= and be able to start|\.|$)"),
     ("year", "", r"must be (?:planning on )?graduating in 2027(?=\.|$)"),
+    ("june", "", r"graduation timeframe between May 2026\s*[-–—]\s*June 2027(?=\.|$| You have\b)"),
+    ("july", "", r"current university student graduating between September 2026\s*[-–—]\s*July 2027(?=\.|$| that is pursuing\b)"),
     ("spring", "", START+r" in (?:fall|december) 2026 or spring 2027"),
     ("summer", "", r"graduating in summer (?:of )?2027 or earlier"),
     ("summer", "", r"graduating by december 2026 or summer 2027"),
