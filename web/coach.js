@@ -6,7 +6,10 @@
   };
   const opt=(select,value,label)=>{const n=node("option",label);n.value=value;select.append(n);};
   const note=(id,msg="")=>{$(id).textContent=msg;$(id).hidden=!msg;};
-  const issue=msg=>note("problem",msg);
+  const issue=msg=>{
+    note("problem",msg);
+    if(msg)$("problem").scrollIntoView({block:"nearest"});
+  };
   const stamp=n=>new Date(n).toLocaleString("zh-CN",{hour12:false});
   const modes=Array.from(document.querySelectorAll("[data-mode]"));
   const nonce=document.querySelector('meta[name="session"]').content;
@@ -20,6 +23,30 @@
   const builtin=s=>data.files.find(f=>f.path===s.path);
   const isLab=()=>code?.path==="forge/smart.py"&&code.start<=155&&code.end>=136&&
       builtin(code)&&c.excerpt(builtin(code),code.start,code.end-code.start+1)?.snippet===code.snippet;
+  function experiments(){
+    if(!code)return [];
+    if(session.turns.some(c.transfer))return [];
+    const sample=[code.snippet,code.related?.snippet,session.turns.findLast(t=>t.kind==="student")?.text].join("\n");
+    const options=[];
+    if(isLab())options.push(["sync","官网缺页与岗位状态"]);
+    if(isLab()||/transaction|sqlite|rollback|commit|事务|回滚/i.test(sample))options.push(["batch","SQLite 事务与完整性"]);
+    if(/cache|memoiz|缓存/i.test(sample))options.push(["cache","缓存命中与更新"]);
+    return options;
+  }
+  function chooseLab(){
+    for(const id of ["sync","batch","cache"])$(id+"Lab").hidden=$("labMode").value!==id;
+    for(const id of ["prediction","batchGuess","cacheGuess"])$(id).value="";
+  }
+  function loadLabs(){
+    const choices=experiments(),prev=$("labMode").value;
+    $("labMode").replaceChildren();
+    for(const [k,v] of choices)opt($("labMode"),k,v);
+    if(choices.some(([k])=>k===prev))$("labMode").value=prev;
+    $("labMode").disabled=choices.length<2;
+    $("try").textContent=choices.length?"动手实验":"设计实验";
+    if(!choices.length)$("lab").hidden=true;
+    chooseLab();
+  }
   function save(){
     try{
       journal.save();
@@ -67,6 +94,7 @@
     $("secondLabel").textContent=related?"B　"+related.path:"";
     $("secondRange").textContent=related?"L"+related.start+"–"+related.end:"";
     $("fileLabel").textContent=(related?"A　":"")+(chosen?.path||"未选择片段");
+    $("regionInfo").textContent="调整行号和关联代码"+(related?"　·　已选两段":pairs.length?"　·　"+pairs.length+" 处线索":"");
     showCode("secondPreview",related);
   }
   function preview(){
@@ -121,7 +149,7 @@
   }
   function changeJob(){
     const row=data.jobs[$("role").value];
-    note("duty",row?quote(row):"");
+    note("duty",row?row.company+" · "+c.jobs[row.area]+" · "+quote(row):"");
   }
   function linkJob(){
     const fragments=new URLSearchParams(location.hash.slice(1));
@@ -144,14 +172,15 @@
     working=on;
     for(const id of ["new","history","send","try","run","finish","currentLevel","bind","bindFolder","begin",
         "demo","folderPick","filePick","source","symbol","from","span","role","level","quality","prediction",
-        "angle","claim","related","inspect","inspectOther"])$(id).disabled=on;
+        "angle","claim","related","inspect","inspectOther","cache","batch","cacheGuess","batchGuess"])$(id).disabled=on;
     if(session){
-      const answers=session.turns.some(t=>t.kind==="student");
+      const answers=session.turns.slice(Math.max(0,session.turns.findLastIndex(c.transfer))).some(t=>t.kind==="student");
       for(const button of modes){
         const needsAnswer=["transfer","diagnose"].includes(button.dataset.mode);
         button.disabled=on||!code||!data.ready||(needsAnswer&&!answers);
       }
-      $("try").disabled=on||!code||(!data.ready&&!isLab());
+      $("labMode").disabled=on||$("labMode").options.length<2;
+      $("try").disabled=on||!code||(!data.ready&&!experiments().length);
       $("send").disabled=on||!code||!data.ready;
       $("keep").disabled=on||!session.draft.trim();
       $("inspect").disabled=on||!code;
@@ -163,7 +192,7 @@
     const secondary=other||line<0;
     showCode("evidence",secondary?code.related:code,Math.abs(line));
     $("evidence").dataset.source=secondary?"B":"A";
-    $("inspect").textContent="收起代码";
+    $("inspect").textContent=secondary?"查看主代码":"收起代码";
     $("evidence").scrollIntoView({block:"nearest"});
   }
   function message(t,i){
@@ -201,6 +230,8 @@
   }
   function review(){
     const target=$("original"),s=session;
+    const blind=c.blind(s);
+    $("basis").hidden=blind;$("reviewNotes").hidden=blind;$("blindNotice").hidden=!blind;
     target.replaceChildren();
     s.turns.forEach((t,i)=>{
       if(c.eligible(t))opt(target,i,(i+1)+" · "+(t.kind==="lab"?"实验预测":t.text.slice(0,36)));
@@ -214,6 +245,11 @@
     $("pinsLabel").textContent="已记下的错因 · "+s.findings.length;
     $("findings").replaceChildren(...s.findings.map(f=>finding(s,f)));
   }
+  function readPrevious(){
+    if(session&&c.blind(session)){
+      c.record(session,"read","回答前查看了原场景对话");save();review();
+    }
+  }
   function turns(){
     const items=session.turns,box=$("dialogue");
     box.replaceChildren();
@@ -222,9 +258,7 @@
     if(cut>0){
       prior=node("details","","earlier");prior.append(node("summary","查看换场景前的对话"));box.append(prior);
       prior.ontoggle=()=>{
-        if(prior.open&&prior.isConnected&&!items.slice(cut).some(t=>t.kind==="read"||t.kind==="student")){
-          c.record(session,"read","回答前查看了原场景对话");save();
-        }
+        if(prior.open&&prior.isConnected)readPrevious();
       };
     }
     items.forEach((t,i)=>(i<cut?prior:box).append(message(t,i)));
@@ -232,7 +266,7 @@
     box.scrollTop=box.scrollHeight;
     const last=items.at(-1);
     $("writeLabel").textContent=last&&c.transfer(last)?"不看旧答案，试着迁移":"说说你的判断";
-    review();sendLabel();
+    review();sendLabel();loadLabs();
   }
   function sendLabel(){
     if(!session)return;
@@ -260,7 +294,9 @@
     $("currentLevel").value=s.level;$("confirmed").checked=s.confirmed;
     for(const k in c.caps)$(k).value=s[k];
     $("scratch").open=!!(s.thought||s.did);
-    $("try").textContent=isLab()?"动手实验":"设计实验";
+    $("reviewForm").open=!!(s.cause||s.proof||s.fix);
+    for(const id of ["myClaim","pins","originalDetail","jobDetail"])$(id).open=false;
+    $("labMode").replaceChildren();
     turns();busy(false);issue("");window.scrollTo(0,0);
   }
   async function choose(input){
@@ -292,6 +328,9 @@
   }
   async function ask(mode){
     if(working||!session||!code)return;
+    if(mode==="transfer"&&(session.draft.trim()||session.did.trim()||session.thought.trim())){
+      issue("还有未提交的文字。请先点「先留原话」，再切换题目。");$("draft").focus();return;
+    }
     busy(true);issue("");
     note("status","本机模型正在阅读代码与回答…");
     try{
@@ -302,6 +341,7 @@
       }
       c.record(session,control?control.kind:mode,item.text,item.line);
       save();turns();
+      $("dialogue").scrollIntoView({block:"nearest"});
     }catch(err){issue(err.message);}
     finally{note("status");busy(false);}
   }
@@ -339,17 +379,36 @@
     if(keep())return ask("follow");
   }
   async function runLab(){
-    if(working||!isLab())return;
-    const pick=$("prediction"),quality=$("quality");
+    const mode=$("labMode").value;
+    if(working||!experiments().some(([id])=>id===mode))return;
+    const pick=mode==="sync"?$("prediction"):$(mode+"Guess");
+    const quality=mode==="sync"?$("quality"):$(mode);
     if(!pick.value){pick.focus();return;}
     busy(true);issue("");
     try{
-      const {after}=await api("/lab",{quality:quality.value});
-      const states={live:"保留上次可见状态",missing:"记录首次未见",withdrawn:"标记下架"};
-      const details="列表原有 10 条，今天声明 9 条且目标未列出。"+quality.selectedOptions[0].textContent+"。\n"+
-        "我的预测　"+states[pick.value]+"\n实测　"+states[after.state]+"（"+(pick.value===after.state?"相符":"与预测不同")+"）\n"+
-        "详情请求 "+after.detailReads+" 次 · 本批次"+(after.committed?"已提交":"未提交")+" · 目标事件 "+(after.events.join("、")||"无");
+      const result=await api("/lab",{[mode==="sync"?"quality":mode]:quality.value});
+      let context,outcome,fact,why;
+      if(mode==="sync"){
+        const {after}=result;
+        const states={live:"保留上次可见状态",missing:"记录首次未见",withdrawn:"标记下架"};
+        context="列表原有 10 条，今天声明 9 条且目标未列出。";
+        outcome=after.state;fact=states[outcome];
+        why="详情请求 "+after.detailReads+" 次 · 本批次"+(after.committed?"已提交":"未提交")+" · 目标事件 "+(after.events.join("、")||"无");
+      }else if(mode==="batch"){
+        context="SQLite 内存表，预期 3 条。";
+        outcome=String(result.ids.length);fact=outcome+" 行";
+        why="事务中插入成功 "+result.written+" 次 · "+
+          ({none:"无异常，已提交",constraint:"违反主键约束，已回滚",incomplete:"数量检查失败，已回滚"})[result.error]+
+          " · 最终编号 "+(result.ids.join("、")||"无");
+      }else{
+        context="Python 缓存示例，源数据从 blue 改为 green。";
+        outcome=result.after;fact=result.after;
+        why="首次读取 "+result.before+" · 两次读取合计加载 "+result.loads+" 次";
+      }
+      const details=context+quality.selectedOptions[0].textContent+"。\n我的预测　"+pick.selectedOptions[0].textContent+
+        "\n实测　"+fact+"（"+(pick.value===outcome?"相符":"与预测不同")+"）\n"+why;
       c.record(session,"lab",details);save();turns();pick.value="";
+      $("dialogue").scrollIntoView({block:"nearest"});
     }catch(err){issue(err.message);}
     finally{busy(false);}
   }
@@ -359,6 +418,7 @@
     catch(err){issue(err.message);busy(false);}
   }
   function list(){
+    readPrevious();
     const box=$("books");box.replaceChildren();
     $("import").disabled=journal.blocked||book.sessions.length>0;$("export").disabled=!book.sessions.length;
     if(!book.sessions.length)box.append(node("p","还没有面试记录。","fine"));
@@ -431,7 +491,12 @@
       if(session.level===1)ask("teach");
     };
     for(const button of modes)button.onclick=()=>ask(button.dataset.mode);
-    $("try").onclick=()=>{if(!isLab())return ask("experiment");$("lab").hidden=!$("lab").hidden;};
+    $("try").onclick=()=>{
+      if(!experiments().length)return ask("experiment");
+      $("lab").hidden=!$("lab").hidden;
+      if(!$("lab").hidden)$("lab").scrollIntoView({block:"nearest"});
+    };
+    $("labMode").onchange=chooseLab;
     $("run").onclick=runLab;
     $("inspectOther").onclick=()=>inspect(0,true);
     $("inspect").onclick=()=>{
@@ -444,7 +509,7 @@
     $("history").onclick=list;$("close").onclick=()=>$("journal").close();
     $("new").onclick=$("finish").onclick=()=>{
       if(!save())return;
-      issue("");setup();save();
+      issue("");$("claim").value="";setup();save();
     };
     $("export").onclick=()=>{
       const a=node("a"),url=URL.createObjectURL(new Blob([JSON.stringify(book)],{type:"application/json"}));

@@ -10,7 +10,7 @@ import threading
 import time
 import webbrowser
 
-from . import __version__, catalog, coach_model, daily, sync_lab
+from . import __version__, catalog, coach_lab, coach_model, daily, sync_lab
 
 ROOT=Path(__file__).resolve().parents[1]
 HOST="127.0.0.1"
@@ -64,7 +64,11 @@ def bootstrap():
 
 
 def experiment(request):
-    """Fixed, synthetic SmartRecruiters fixture. Input is an enum, never source code."""
+    """Only run the built-in fixtures, with exact enums."""
+    if isinstance(request,dict) and set(request)=={"batch"}:
+        return coach_lab.batch(request["batch"])
+    if isinstance(request,dict) and set(request)=={"cache"}:
+        return coach_lab.cache(request["cache"])
     coach_model.check(isinstance(request,dict) and set(request)=={"quality"} and
                       request["quality"] in ("page","detail","ok"))
     with closing(catalog.connect(":memory:")) as db:

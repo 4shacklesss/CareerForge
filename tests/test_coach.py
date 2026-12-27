@@ -24,6 +24,19 @@ def turn():
 
 
 class Inference(unittest.TestCase):
+    def test_transfer_changes_domain_but_preserves_the_engineering_topic(self):
+        req=dict(turn(),action="transfer",snippet="def cached(id):\n    return cache[id]")
+        msg,schema=model.prompt(req)
+        self.assertIn("cache freshness",msg)
+        valid="A train service uses a cache for seat maps. What happens if a seat is sold before the next read?"
+        for t in ["A train has 60 seats and 10 are booked. How many remain?", "Why use a cache?",
+                  "A train is full, how does the database update a ticket?"]:
+            with self.assertRaises(model.Unavailable):
+                model.parse(json.dumps({"line":20,"text":t}),schema,req)
+        self.assertEqual(model.parse(json.dumps({"line":20,"text":valid}),schema,req)["text"],valid)
+        req["history"].append({"role":"coach","text":valid})
+        self.assertEqual(model.transfer_focus(req)[0],"library")
+
     def test_configuration_cannot_select_a_remote_service_or_arbitrary_runner(self):
         for invalid in ("../private.gguf","D:/model.gguf","x.gguf --port 7777","http://example.test/model.gguf"):
             with patch.dict("os.environ",{"FORGE_COACH_MODEL":invalid}),self.assertRaises(model.Unavailable):
@@ -123,6 +136,16 @@ class Inference(unittest.TestCase):
             req=dict(turn(),action=action)
             with self.assertRaises(model.Unavailable):
                 model.parse(json.dumps(dict(line=20,text=text)),model.prompt(req)[1],req)
+
+    def test_transaction_guard_and_cache_controls(self):
+        for which,ids,written,error in [("short",[1,2],2,"none"),("duplicate",[],2,"constraint"),
+                                         ("complete",[1,2,3],3,"none"),("guard",[],2,"incomplete")]:
+            self.assertEqual(coach.experiment({"batch":which}),dict(written=written,error=error,ids=ids))
+        for which,after,loads in [("reuse","blue",1),("invalidate","green",2),("version","green",2)]:
+            self.assertEqual(coach.experiment({"cache":which}),dict(before="blue",after=after,loads=loads))
+        for invalid in [{"cache":"unknown"},{"batch":"fake"},{"cache":"reuse","code":"ignored"}]:
+            with self.assertRaises(ValueError):
+                coach.experiment(invalid)
 
     def test_three_controlled_experiments_use_fresh_memory_only(self):
         with patch.object(coach.catalog,"connect",wraps=coach.catalog.connect) as connect:

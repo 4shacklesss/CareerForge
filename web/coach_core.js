@@ -5,8 +5,13 @@ const CoachCore=(()=>{
   const levels=["","基本概念还不会","只知道基本概念","有些背景，还没串起来","大致能讲通","可以从头推导"];
   const labels={open:"开场问题",follow:"面试追问",teach:"补基础",hint:"提示",counter:"反例",
     answer:"参考思路",diagnose:"待核实的假设",experiment:"实验设计 · 未运行",transfer:"换个场景",
-    student:"我的回答",lab:"本机实验",read:"查看旧答",check:"依据核对 · 项目对照",scenario:"换个场景 · 项目对照题"};
+    student:"我的回答",lab:"本机实验",read:"查看旧答",check:"依据核对 · 项目对照",scenario:"换个场景 · 项目对照题",
+    boundary:"核对前提 · 项目追问"};
   const transfer=t=>t.kind==="transfer"||t.kind==="scenario";
+  function blind(s){
+    const cut=s.turns.findLastIndex(transfer);
+    return cut>=0&&!s.turns.slice(cut).some(t=>t.kind==="student"||t.kind==="read");
+  }
   const jobs={backend:"后端",full:"全栈",ai:"AI 应用",data:"数据工程"};
   const angles={flow:"代码怎样工作",choice:"设计取舍",failure:"异常与恢复",test:"如何验证效果"};
   const caps={draft:1600,thought:800,did:800,cause:800,fix:1200,proof:800};
@@ -164,19 +169,26 @@ const CoachCore=(()=>{
     const from=prior.findLastIndex(transfer);
     const scope=prior.slice(Math.max(0,from));
     const first=!scope.some(t=>t.kind==="student");
-    const helped=scope.some(t=>!["open","student","follow","transfer","scenario"].includes(t.kind));
+    const helped=scope.some(t=>!["open","student","follow","boundary","transfer","scenario"].includes(t.kind));
     return (from>=0?"迁移 · ":"")+(first?"首答":"再答")+(helped?" · 已看帮助":" · 未用帮助");
   }
   // Human-authored controls only for a verified excerpt of the built-in project.
   // Select a question from the latest assertion without grading the assertion.
   function control(s,code,mode){
-    if(!["diagnose","transfer"].includes(mode)||code.path!=="forge/smart.py")return null;
+    if(!["follow","diagnose","transfer"].includes(mode)||code.path!=="forge/smart.py")return null;
     const lines=code.snippet.split("\n");
     const page=lines.findIndex(t=>t.includes("len(rows)!=min(PAGE,count-offset)"));
     const unique=lines.findIndex(t=>t.includes("pid in ids or uid in unique"));
     const prior=s.turns.findLast(t=>t.kind==="student");
     if(!prior||s.turns.some(transfer)&&mode==="diagnose")return null;
     const claim=[prior.text,prior.thought,prior.did].join("\n");
+    if(mode==="follow"){
+      if(s.turns.some(transfer)||s.turns.some(t=>t.kind==="boundary")||page<0)return null;
+      if(!/(?:transaction|roll\s*back|sqlite|事务|回滚)/i.test(prior.text))return null;
+      const ref=/sqlite/i.test(prior.text)?"SQLite":"a transaction";
+      return {kind:"boundary",line:code.start+page,
+        text:"You mentioned "+ref+". What trace would show whether a short page ever reaches a database write?"};
+    }
     const completeness=/transaction|roll\s*back|sqlite|partial|missing|incomplete|事务|回滚|缺页|漏掉|不完整/i.test(claim);
     const duplicate=/\b[pu]id\b|duplicat|overlap|unique|冲突|重复|去重|唯一/i.test(claim);
     const isPage=page>=0&&(completeness||!duplicate||unique<0);
@@ -206,7 +218,7 @@ const CoachCore=(()=>{
     // Never use model explanations or lab summaries as a factual source for
     // later explanations. Keep the learner's own words and actual questions.
     let turns=s.turns.slice(Math.max(0,cut)).filter(t=>
-      ["open","student","follow","transfer","scenario"].includes(t.kind));
+      ["open","student","follow","boundary","transfer","scenario"].includes(t.kind));
     if(["answer","hint","counter","diagnose","experiment","teach"].includes(action)){
       const from=turns.findLastIndex(t=>t.kind==="student");
       if(from>=0)turns=turns.slice(from);
@@ -227,10 +239,14 @@ const CoachCore=(()=>{
   }
   function request(s,code,job,action){
     const related=code.related;
+    if(action!=="transfer"&&s.turns.some(transfer)){
+      return {action,level:s.level,path:"",start:1,snippet:"scenario",job:"",angle:"flow",
+        related:null,claim:"",scenario:true,history:history(s,action)};
+    }
     return {action,level:s.level,path:code.path,start:code.start,snippet:code.snippet,
       angle:s.angle,claim:s.claim,
       related:related?{path:related.path,start:related.start,snippet:related.snippet}:null,
-      scenario:action!=="transfer"&&s.turns.some(transfer),
+      scenario:false,
       job:job?(jobs[job.area]+" "+(job.optional?"可选方向 ":"")+job.quote).slice(0,600).replace(/[\ud800-\udbff]$/,""):"",
       history:history(s,action)};
   }
@@ -296,6 +312,6 @@ const CoachCore=(()=>{
     }};
   }
   return {key,levels,labels,jobs,angles,caps,allowed,safeCode,read,symbols,excerpt,indexFiles,links,fingerprint,begin,
-          record,questionInfo,history,request,restore,notebook,control,transfer,eligible,complete,pin};
+          record,questionInfo,history,request,restore,notebook,control,transfer,eligible,complete,pin,blind};
 })();
 if(typeof module!=="undefined")module.exports=CoachCore;

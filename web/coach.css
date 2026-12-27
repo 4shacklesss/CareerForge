@@ -49,6 +49,8 @@ h3{font-size:16px;margin:6px 0}
 blockquote{margin-block:10px 5px;background:var(--soft);border-left:3px solid #709986;padding:12px;font-size:13px;
   max-height:190px;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}
 .preview{overflow:hidden;background:#142e29;border-color:#142e29}
+#duty{background:#e5f0df;margin:0;padding:14px 19px;border:0;line-height:1.6;max-height:145px;font-size:14px}
+#duty::first-line{color:#265749;font-weight:650}
 .codeHead{padding:16px 18px;color:#f4fff6;border-bottom:1px solid #34534a;font-family:var(--mono)}
 .codeHead small{color:var(--lime);flex-shrink:0}
 .code{font:13px/1.68 var(--mono);background:#142e29;color:#e6f6ec;overflow:auto;
@@ -73,7 +75,7 @@ blockquote{margin-block:10px 5px;background:var(--soft);border-left:3px solid #7
 .turn:last-child{margin-bottom:0}
 .turn p,.record p{white-space:pre-wrap;overflow-wrap:anywhere}
 .turn p{font-size:16px;line-height:1.72}
-.turn.open p,.turn.follow p,.turn.transfer p,.turn.scenario p{font-size:clamp(17px,1.5vw,21px);line-height:1.55;
+.turn.open p,.turn.follow p,.turn.transfer p,.turn.scenario p,.turn.boundary p{font-size:clamp(17px,1.5vw,21px);line-height:1.55;
   font-weight:550;letter-spacing:-.25px}
 .author{display:flex;gap:10px;align-items:center;font-size:12px;font-weight:650;color:#427465;margin-bottom:6px}
 .ref{border:none;font:600 12px var(--mono);background:var(--soft);padding:5px 8px}
@@ -100,6 +102,7 @@ details>p{padding-block:4px}
 input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}
 #lab,#unbound{padding:13px 15px;background:var(--soft);margin:12px 0;border-radius:10px;font-size:14px}
 #run,#bind,#bindFolder{margin:10px 6px 0 0}
+#lab h3,#planTrial{margin-top:12px}
 #warning,#problem,#status{background:#fff3d6;color:#714c10;padding:12px 18px;margin-top:10px;
   border-radius:10px;font-size:14px;overflow-wrap:anywhere}
 #status{background:var(--soft);color:var(--green);margin:0 20px 14px}
@@ -134,4 +137,44 @@ footer{padding:24px 0 35px}
   .codeHead{font-size:13px}
   .cap{letter-spacing:1px;font-size:11px}
   #dialogue{max-height:46vh}
+}
+#practice .intro,#setup .intro{margin-block:20px 17px}
+#regions,#reviewForm{margin-top:7px}
+#regions[open],#options[open],#reviewForm[open]{background:#f6f8f4;border-radius:10px;padding:6px 12px 13px}
+#regions[open] label,#options[open] label{margin-top:7px}
+#options[open] summary,#regions[open] summary,#reviewForm[open] summary{padding-bottom:4px}
+.form .split{margin-top:12px;padding-top:12px}
+.form label{margin-top:10px}
+.form .fine{margin-top:6px}
+.form .wide{margin-top:10px}
+.form .group{margin-top:10px}
+.sourcePick{gap:9px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:480px){.sourcePick{grid-template-columns:1fr;gap:0}}
+@media(min-width:901px){
+  .preview{position:sticky;top:12px}
+  #preview{max-height:clamp(365px,61vh,550px)}
+  .preview.paired #preview{max-height:clamp(260px,42vh,490px)}
+  #secondPreview{max-height:clamp(170px,27vh,320px)}
+  #dialogue{max-height:clamp(190px,calc(100dvh - 408px),430px)}
+  .chat:not(:has(#lab:not([hidden]),#scratch[open])){position:sticky;top:12px}
+}
+@media(min-width:901px) and (max-height:835px){
+  .bar{min-height:59px;padding-block:9px}
+  #setup .intro,#practice .intro{margin-block:13px}
+  .intro h1{font-size:28px;margin:4px 0}
+  .intro .cap{display:none}
+  .form{padding:15px 19px}
+  .form label{margin-block:7px 3px}
+  .form select,.form input{padding-block:7px}
+  .form summary{padding-block:6px}
+  .form #options,.form #regions{margin-top:4px}
+  .form .split{margin-top:9px;padding-top:9px}
+  #preview{max-height:clamp(330px,60vh,467px)}
+  .preview.paired #preview{max-height:35vh}
+  #secondPreview{max-height:19vh}
+}
+@media(max-width:900px){
+  .preview .line{width:100%}
+  .preview .line code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+  .preview .line span{width:41px;padding-right:8px}
 }

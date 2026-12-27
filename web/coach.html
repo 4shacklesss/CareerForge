@@ -39,8 +39,12 @@
           <button id="filePick">选源码文件</button>
         </div>
         <p class="fine" id="fileStats"></p>
-        <label for="source">文件</label><select id="source"></select>
-        <label for="symbol">从函数或类开始</label><select id="symbol"></select>
+        <div class="pair sourcePick">
+          <div><label for="source">文件</label><select id="source"></select></div>
+          <div><label for="symbol">函数或类</label><select id="symbol"></select></div>
+        </div>
+        <details id="regions">
+        <summary id="regionInfo">调整行号和关联代码</summary>
         <div class="pair">
           <div><label for="from">起始行</label><input id="from" type="number" min="1" max="500000"></div>
           <div><label for="span">读取行数</label><input id="span" type="number" min="1" max="48" value="32"></div>
@@ -48,10 +52,10 @@
         <label for="related">关联代码 <small>选填</small></label>
         <select id="related"></select>
         <small id="linkHint"></small>
-        <p class="fine">导入的项目不会被执行。请先核对预览，避免带入敏感内容。</p>
+        </details>
+        <p class="fine">只读源码，不执行。请核对预览，避免带入敏感内容。</p>
         <div class="cap split">02　/　选一个起点</div>
         <label for="role">岗位职责 <small>选填</small></label><select id="role"></select>
-        <blockquote id="duty" hidden></blockquote>
         <label for="level">我对这段代码的理解</label><select id="level"></select>
         <p id="plan" class="fine"></p>
         <details id="options">
@@ -64,6 +68,7 @@
         <button id="begin" class="primary wide">开始面试　→</button>
       </div>
       <div class="card preview">
+        <blockquote id="duty" hidden></blockquote>
         <div class="codeHead"><strong id="fileLabel"></strong><small id="range"></small></div>
         <div class="code" tabindex="0" id="preview" aria-label="即将用于面试的源码"></div>
         <p class="fine" id="limit"></p>
@@ -91,7 +96,7 @@
             <button id="bind">重新选择源码</button><button id="bindFolder">选择原项目目录</button>
           </div>
           <label for="draft" id="writeLabel">说说你的判断</label>
-          <textarea rows="4" maxlength="1600" id="draft" placeholder="可以先用自己的话解释，也可以写下还没想通的地方。"></textarea>
+          <textarea rows="3" maxlength="1600" id="draft" placeholder="可以先用自己的话解释，也可以写下还没想通的地方。"></textarea>
           <details id="scratch"><summary>先自己想想，记下思路和操作</summary>
             <label for="thought">当时为什么这样判断</label><textarea id="thought" rows="2" maxlength="800"></textarea>
             <label for="did">我查了什么、做了什么</label><textarea id="did" rows="2" maxlength="800"></textarea>
@@ -108,6 +113,9 @@
             <button data-mode="answer">直接讲解</button>
           </div>
           <div id="lab" hidden>
+            <label for="labMode">选择对照实验</label>
+            <select id="labMode"></select>
+            <section id="syncLab">
             <h3>缺页会被当成岗位消失吗？</h3>
             <p>昨天列表有 10 条，包含目标岗位。今天声明总数为 9，返回的列表里没有它。请选择一种变化，先预测目标岗位的状态。</p>
             <label for="quality">今天的模拟响应</label>
@@ -115,12 +123,37 @@
             <label for="prediction">我的预测</label>
             <select id="prediction"><option value="">先选一个结果</option><option value="live">保留上次可见状态</option><option value="missing">记录首次未见</option><option value="withdrawn">标记下架</option></select>
             <p class="fine">会调用 CareerForge 的实际同步函数。请求来自模拟数据，数据库仅存在于内存。</p>
+            </section>
+            <section id="batchLab" hidden>
+              <h3>事务会自动发现少了一行吗？</h3>
+              <p>新建空表，预期编号为 1、2、3。用同一笔 SQLite 事务逐条插入。事务内的异常会向外抛出。</p>
+              <label for="batch">只改变本轮输入或检查条件</label>
+              <select id="batch"><option value="short">收到 1、2，未检查数量</option><option value="guard">收到 1、2，插入后检查数量，不足则报错</option>
+                <option value="duplicate">收到 1、2、2，主键要求唯一</option><option value="complete">收到 1、2、3，未检查数量</option></select>
+              <label for="batchGuess">事务结束后表里还剩几行？</label>
+              <select id="batchGuess"><option value="">先选一个结果</option><option value="0">0 行</option>
+                <option value="1">1 行</option><option value="2">2 行</option><option value="3">3 行</option></select>
+              <p class="fine">使用真实的内存数据库，仅验证这里列出的事务逻辑。不能据此推断你的项目调用过回滚。</p>
+            </section>
+            <section id="cacheLab" hidden>
+              <h3>同一个用户改了资料，下一次读到什么？</h3>
+              <p>第一次用键 7 读取颜色，数据源返回 blue。只有键不存在时才加载。接着把源数据改成 green，再读一次。</p>
+              <label for="cache">第二次读取之前</label>
+              <select id="cache"><option value="reuse">同一个键，保留原缓存</option><option value="invalidate">移除键 7 的缓存</option>
+                <option value="version">改用带版本号的新键 7-v2</option></select>
+              <label for="cacheGuess">第二次会读到什么？</label><select id="cacheGuess">
+                <option value="">先选一个结果</option><option>blue</option><option>green</option></select>
+              <p class="fine">运行内置 Python 字典示例。没有执行你导入的代码，结果只适用于这组条件。</p>
+            </section>
             <button id="run" class="primary">锁定预测并运行</button>
+            <button id="planTrial" data-mode="experiment">为当前代码设计实验</button>
           </div>
         </div>
       </div>
       <aside>
         <div class="card side">
+          <p class="fine" id="blindNotice" hidden>先独立作答。打开旧对话或复盘记录后，会标记为看过帮助。</p>
+          <div id="basis">
           <div class="row"><h2>面试依据</h2><button id="inspect">查看代码</button></div>
           <p class="mono" id="location"></p>
           <button id="inspectOther" hidden>查看关联代码</button>
@@ -128,16 +161,19 @@
           <div class="code" tabindex="0" id="evidence" hidden></div>
           <details id="myClaim"><summary>我的项目描述</summary><blockquote id="claimText"></blockquote></details>
           <details id="jobDetail"><summary>岗位职责原文</summary><blockquote id="jobQuote"></blockquote></details>
+          </div>
           <label for="currentLevel">当前理解</label><select id="currentLevel"></select>
           <p class="fine">行号只定位代码。模型可能误解分支或假设，解释请对照原文与实验核实。</p>
         </div>
-        <div class="card side">
+        <div class="card side" id="reviewNotes">
           <div class="row"><h2>这次学到了什么</h2></div>
           <div class="group">
             <button data-mode="diagnose" id="why">查漏补缺</button>
             <button data-mode="transfer" id="other">换场景测试</button>
           </div>
           <p class="fine">保留首答、依据和修改过程。模型的猜测只有经过你的核实才能记为错因。</p>
+          <details id="reviewForm">
+          <summary>记录错因与修正</summary>
           <label for="original">对应哪次回答或预测</label>
           <select id="original"></select>
           <details id="originalDetail"><summary>当时的原话和思路</summary><div id="originalText"></div></details>
@@ -146,6 +182,7 @@
           <label for="fix">现在我会怎么解释</label><textarea id="fix" rows="3" maxlength="1200"></textarea>
           <label class="check"><input type="checkbox" id="confirmed">我已核对并确认这条错因</label>
           <button id="pin" class="wide">记下这条，继续复盘</button>
+          </details>
           <details id="pins" hidden><summary id="pinsLabel"></summary><div id="findings"></div></details>
           <button id="finish" class="wide">保存复盘，结束本次面试</button>
         </div>
