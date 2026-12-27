@@ -7,6 +7,115 @@ const {chromium} = require("playwright-core");
 const {mkdirSync,readFileSync} = require("node:fs");
 const {pdf,docx,sample}=require("./documents.cjs");
 
+async function verifyDeepDive(browser){
+  const context=await browser.newContext({timezoneId:"America/Los_Angeles",viewport:{width:1360,height:900}});
+  try{
+    const page=await context.newPage(),errors=[];
+    page.setDefaultTimeout(6000);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>{if(r.url().startsWith("http"))errors.push(r.url());});
+    const q=s=>page.locator(s),b=name=>page.getByRole("button",{name,exact:true});
+    const open=async()=>q("#diveOpen").click(),close=async()=>q("#diveClose").click();
+    const choices=async ans=>{for(let i=0;i<3;i++)await q("#divePick"+i).selectOption(ans[i]);};
+    const storage=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(DiveLab.key)));
+    await page.goto(url);
+    const practiceKey=await page.evaluate(()=>DiveLab.key);
+    const base=await page.evaluate(()=>Object.keys(localStorage));
+    await open();
+    assert.equal(await q('.labLevel').count(),5);
+    await q('.labLevel').nth(2).click();
+    const note="我认为这是三条同一标题，想用职位名当主键。<svg onload=x>";
+    await choices(['grad','grad','intern']);
+    await q('#diveReason').fill(note);
+    await q('#diveActions').fill("只检查了标题。");
+    await q('#diveCheck').click();
+    assert.equal((await storage()).active.attempts[0].reason,note);
+    assert.equal((await storage()).active.helps.length,0);
+    await close();
+    await page.reload();await open();
+    assert.equal(await q('#diveReason').inputValue(),note);
+    await b("提示").click();await b("反例").click();
+    await b('运行实验').click();
+    await b("替换类型再跑一次").click();
+    assert.match(await q("#diveHelp").textContent(),/9 组输入/);
+    await b('参考答案').click();
+    await choices(['intern','skip','grad']);
+    await q('#diveReason').fill("招聘类型不同，保留两个不同编号的职位。");
+    await q('#diveCheck').click();
+    await q('#diveProbe summary').click();
+    await q('#diveGuess').selectOption('merge');
+    await q('#diveProbeWhy').fill("两条相同职称，应当被合并。");
+    await b("对照数据库实测结果").click();
+    assert.match(await q('#diveProbe').textContent(),/updated/);
+    await shot(page,"lab-probe");
+    await q('#diveFinish').click();
+    assert.match(await q('#diveAlert').textContent(),/证据/);
+    await q('#diveEvidence').fill("去掉招聘类型就无法识别，只有编号才能标明原始记录。");
+    await q('#diveCorrection').fill("我混淆了存储键与分类，所以错误地合并。");
+    await q('#diveFinish').click();
+    await shot(page,"lab-finished");
+    const saved=(await storage()).history[0];assert.equal(saved.attempts.length,2);
+    assert.equal(saved.attempts[0].reason,note);assert.equal(saved.helps[0].before,1);assert.equal(saved.runs.length,3);
+    assert(saved.finished); assert.equal(saved.probe.guess,"merge");
+    await b("换一组陌生题").click();
+    assert.equal((await storage()).active.id,"transfer");
+    await choices(['skip','intern','skip']);await q('#diveReason').fill("FullTime 不声明职级，Intern 是实习，Senior 优先排除。");
+    await q("#diveCheck").click();
+    await q("#diveEvidence").fill("对照 employmentType。");await q('#diveCorrection').fill("平台字段要先映射再消费。");
+    await q("#diveFinish").click();
+    await b("复盘记录").click();
+    const views=await q('.labMetrics').textContent();
+    assert(views.includes("1 / 2"));assert(views.includes("1 / 1"));assert(views.includes("暂无记录"));
+    await q('.labEntry summary').filter({hasText:"三条同名"}).first().click();
+    assert.equal(await q('#diveBody svg').count(),0);
+    assert((await q('#diveBody').innerText()).includes(note));
+    await shot(page,"lab-memory");
+    const downloadPromise=page.waitForEvent('download');
+    await q('#diveExport').click();
+    const file=await downloadPromise;const parsed=JSON.parse(readFileSync(await file.path(),"utf8"));
+    assert.deepEqual(parsed,await storage());
+    const recovery=await browser.newContext(),fresh=await recovery.newPage();
+    fresh.setDefaultTimeout(5000);
+    try{
+      await fresh.goto(url);
+      await fresh.locator("#diveOpen").click();
+      await fresh.locator("#diveHistory").click();
+      await fresh.locator("#diveFile").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+      await fresh.locator("#diveAlert").filter({hasText:"无法识别"}).waitFor();
+      await fresh.locator("#diveFile").setInputFiles({name:"lab.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(parsed))});
+      await fresh.locator("#diveAlert").filter({hasText:"已恢复 2 组"}).waitFor();
+      assert.equal(await fresh.locator("#diveFile").count(),0);
+      assert.deepEqual(await fresh.evaluate(()=>JSON.parse(localStorage.getItem(DiveLab.key))),parsed);
+    }finally{await recovery.close();}
+    await close();
+    const beforeTime=(await storage()).history.at(-1).end;
+    await page.clock.setFixedTime(new Date(beforeTime+86400000+6000));
+    await open();
+    await b("开始间隔复测").click();
+    assert.equal((await storage()).active.id,"review");
+    assert.equal((await storage()).active.delayed,true);
+    await choices(['skip','intern','skip']);await q('#diveReason').fill('新场景仍需证据；冲突保留待核。');await q("#diveCheck").click();
+    await q("#diveEvidence").fill('检查了三组输入。');await q('#diveCorrection').fill('依据合同类型、职级和地点。');await q("#diveFinish").click();
+    await b("复盘记录").click();
+    assert.equal((await q('.labMetrics strong').last().innerText()),'1 / 1');
+    await close();
+    const keys=await page.evaluate(()=>Object.keys(localStorage));
+    assert.deepEqual(keys.filter(k=>k!==practiceKey),base);
+    await page.reload();await open();
+    await q('.labLevel').last().click();
+    assert.match(await q('#diveBody').innerText(),/先记住三个概念/);
+    assert.equal(await q('#diveReason').count(),0);
+    await b("合上讲解，试着复述").click();
+    await q('#diveReason').fill("在阅读帮助前的原话");
+    await b("提示").click();await q('#diveReason').fill("改动后");
+    assert.equal((await storage()).active.helps[1].draft.reason,"在阅读帮助前的原话");
+    await page.setViewportSize({width:320,height:670});
+    assert.ok(await q("#diveBody").evaluate(n=>n.scrollWidth<=n.clientWidth));
+    await shot(page,"lab-mobile");
+    assert.deepEqual(errors,[]);
+  }finally{await context.close();}
+}
+
 async function verifyExtraction(page){
   const read=(name,buffer)=>page.evaluate(async f=>{
     try{return await ResumeReader.extract(f);}catch(e){return "Failed: "+e.message;}
@@ -946,6 +1055,7 @@ async function run(){
     await verifyBoardFields(browser);
     await verifyEducation(browser);
     await verifySnapshotClock(browser);
+    await verifyDeepDive(browser);
     await verifyLiveDeadline(browser);
     await verifyTimezones(browser);
     assert.deepEqual(failures,[]);

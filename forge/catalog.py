@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               duties, levels, records, technical, tracks, watchlist, worksites)
+               duties, lab, levels, records, technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -415,7 +415,9 @@ def document(data):
         "/*LOGIC*/":read("model.js"), "/*PROFILE*/":read("profile.js"),
         "/*READER*/":insert("reader.js","/*PDFJS*/null",reader.bundle()),
         "/*REVIEW*/":read("review.js"), "/*EDITOR*/":read("editor.js"),
-        "/*BACKUP*/":read("backup.js"), "/*COMPARE*/":read("compare.js"), "/*VIEW*/":read("app.js")
+        "/*BACKUP*/":read("backup.js"), "/*COMPARE*/":read("compare.js"), "/*VIEW*/":read("app.js"),
+        "/*DIVE_STYLE*/":read("dive.css"),"/*DIVE_CORE*/":read("dive.js"),
+        "/*DIVE_PANEL*/":insert("dive_panel.js","/*CASES*/{}",lab.bundle())
     }
     if (any(template.count(key)!=1 for key in parts) or not template.rstrip().endswith("</html>") or
             '<script id="feed" type="application/json"><!--CATALOG--></script>' not in template):

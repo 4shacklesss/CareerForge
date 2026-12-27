@@ -1,0 +1,119 @@
+/* This sheet belongs to the single offline practice dialog. */
+#dive{width:min(880px,95vw);max-width:95vw;max-height:min(92vh,1020px);max-height:min(92dvh,1020px);
+  padding:0;overflow:hidden;box-shadow:0 24px 86px #132b2438}
+#dive[open]{display:flex;flex-direction:column;gap:0}
+#dive .labBar,#dive .labFoot{display:flex;align-items:center;gap:14px;padding:14px 25px;
+  background:white;flex:none;border-bottom:1px solid var(--line)}
+#diveTitle{flex:1;font-size:19px;letter-spacing:-.4px;margin:0}
+#dive .labSwitch{display:flex;gap:2px;padding:3px;background:var(--paper);border-radius:12px}
+#dive .labSwitch button{border:1px solid transparent;padding:6px 12px;background:none;color:var(--muted)}
+#dive .labSwitch button[aria-pressed=true]{color:var(--green);background:white;border-color:var(--line);font-weight:650}
+#dive button{font-size:14px}
+#diveClose{border:none;color:var(--green);padding:7px}
+#diveBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px 28px 28px;outline:none;
+  scroll-padding:18px;overflow-wrap:anywhere}
+#dive p,#dive summary{font-size:14px;color:var(--fg);line-height:1.68;margin:0}
+#dive h3,#dive h4{font-size:16px;line-height:1.5;margin:0;color:var(--green)}
+#dive .labCap{font-size:11px;font-weight:700;letter-spacing:1.05px;color:#4a6a5e}
+#dive .labTitle{font-size:23px;font-weight:700;margin:4px 0 7px;letter-spacing:-.6px}
+#dive .labNote,#dive small{font-size:13px;line-height:1.65;color:var(--muted);display:block}
+#dive p.labNote{margin:6px 0}
+#dive .labHero{background:#153e35;color:white;border-radius:16px;padding:24px 26px}
+#dive .labHero .labCap{color:var(--lime)}
+#dive .labHero h3{color:white;font-size:26px;margin-top:8px}
+#dive .labHero p{color:#dfebe5;max-width:650px}
+#dive .labStart{margin-top:22px}
+#dive .labLevels{display:grid;gap:7px;margin-top:13px}
+#dive .labLevel{display:grid;grid-template-columns:30px minmax(150px,1fr) minmax(180px,1.38fr) 20px;
+  align-items:center;gap:12px;text-align:left;padding:12px 15px;border-radius:13px}
+#dive .labLevel:hover,#dive .labLevel:focus-visible{background:#f1f8ec;border-color:#79a48b}
+#dive .labLevelNum{display:grid;place-items:center;background:var(--soft);color:var(--green);border-radius:9px;
+  width:30px;height:30px;font-size:13px;font-weight:700}
+#dive .labArrow{font-size:18px;color:var(--green)}
+#dive .labPath{color:var(--muted);font-size:13px}
+#dive .labRows{border:1px solid var(--line);border-radius:13px;margin:16px 0;overflow:hidden}
+#dive .labRow{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) 150px;
+  align-items:center;gap:12px;padding:13px 15px}
+#dive .labRow+.labRow{border-top:1px solid var(--line)}
+#dive .labRole{font-size:14px}
+#dive .labRole small,#dive .labField small{font-size:12px;margin-top:2px}
+#dive .labField code,#dive .labRun span{font-size:13px;color:var(--green);font-family:Consolas,monospace}
+#dive .labRow select{min-width:0;background:var(--paper);padding:10px 9px}
+#dive .labForm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dive .labInput{display:block;margin:0;font-size:14px;color:var(--fg);font-weight:600}
+#dive .labInput textarea{display:block;margin:6px 0 0;width:100%;min-height:77px;resize:vertical;
+  font:400 14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;border:1px solid #cadad2;border-radius:11px;
+  background:white;color:var(--fg);padding:11px}
+#dive .labActions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#dive .labAssist{border-top:1px solid var(--line);margin-top:16px}
+#dive .labAssist .labActions button{padding:7px 13px}
+#dive .labAssist button[aria-pressed=true]{background:var(--soft);border-color:#89af9a;color:var(--green)}
+#dive .labHelp,#dive .labDue,#dive .labFirst,#dive .labMetrics>div{background:var(--soft);border:1px solid #ccdfd2;
+  border-radius:13px;padding:14px 17px;margin:13px 0}
+#dive .labHelp h4{margin-bottom:7px}
+#dive .labHelp p+p{margin-top:7px}
+#dive .labHelp button,#dive .labDue button{margin-top:9px}
+#dive .labSample,#dive .labQuote{white-space:pre-wrap;margin:12px 0;padding:12px 14px;background:white;
+  border-radius:9px;border:1px solid var(--line);font-size:14px}
+#dive .labQuote p{margin-top:3px}
+#dive .labRun{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;align-items:center;gap:5px 12px;
+  padding:11px 0;border-bottom:1px solid #c8dbcf;font-size:13px}
+#dive .labChanged{grid-column:1/-1}
+#dive .labRun .labObserved{font-weight:700}
+#dive .labVerified{color:var(--green);font-weight:600;margin-top:12px}
+#dive .labCode,#dive .labMemory{margin:9px 0 0}
+#dive .labMemory p{white-space:pre-wrap}
+#dive .labMemory summary,#dive .labCode summary{font-size:13px;color:var(--green);cursor:pointer}
+#dive pre{font-size:12px;line-height:1.55;color:#f1fff2;background:#17362e;
+  border-radius:10px;white-space:pre-wrap;padding:13px;overflow-wrap:anywhere}
+#dive .labReflection{border-top:1px solid var(--line);margin-top:18px;padding-top:17px}
+#dive .labReflection label,#dive .labReflection button{margin-top:12px}
+#dive .labProbe{padding:14px 16px;margin:14px 0;background:#f4f7ed;border:1px solid #d8e3c7;border-radius:12px}
+#dive .labProbe summary{color:var(--green);font-weight:650;cursor:pointer}
+#dive .labProbe :is(select,label,button,strong){display:block;margin-top:10px;max-width:100%}
+#dive .labProbe .labOriginal{white-space:pre-wrap;border-left:3px solid #a6c6ad;padding-left:10px}
+#dive .labProbe select{width:100%}
+#dive .labDue{background:var(--paper);border-color:var(--line);margin-bottom:0;font-size:14px}
+#dive .labMetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#dive .labMetrics>div{margin:10px 0;padding:12px 15px}
+#dive .labMetrics strong{font-size:18px}
+#dive .labEntry{border:1px solid var(--line);border-radius:13px;padding:14px 17px;margin-top:12px}
+#dive .labEntry>summary{cursor:pointer;color:var(--green)}
+#dive .labEntry>summary small{margin-top:4px;padding-left:15px}
+#dive .labEntry[open]>summary{border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}
+#dive .labAttempt{display:flex;flex-wrap:wrap;gap:7px;justify-content:space-between;font-size:13px;margin:6px 0}
+#dive .labMiss,#dive .labWarn{color:#88411d}
+#diveAlert{padding:9px 24px;color:#793b13;background:#fff0da;font-weight:600}
+#dive .labFoot{border-top:1px solid var(--line);border-bottom:none;justify-content:space-between;padding-block:12px}
+#diveExport{white-space:nowrap;font-size:13px;padding:7px 11px}
+@media(max-width:1150px){
+  .utilities #diveOpen,.utilities #compareOpen,.utilities #recent,.utilities #settings{padding-inline:9px}
+  .utilities #compareOpen span,.utilities #recent span,.utilities #settings span{display:none}
+}
+@media(max-width:650px){
+  #dive[open]{width:100vw;max-width:100vw;max-height:100vh;max-height:100dvh;height:100dvh;border:0;border-radius:0}
+  #dive .labBar,#dive .labFoot{gap:6px;padding:11px 14px}
+  #diveTitle{font-size:16px;white-space:nowrap}
+  #dive .labSwitch button{font-size:12px;padding:6px 8px}
+  #diveBody{flex:1;padding:16px 14px 24px}
+  #dive .labHero{padding:19px 17px}
+  #dive .labTitle,#dive .labHero h3{font-size:21px}
+  #dive .labLevel{grid-template-columns:28px 1fr 18px;gap:3px 10px;padding:11px 12px}
+  #dive .labLevelNum{grid-row:1/3;width:27px;height:27px}
+  #dive .labPath{grid-row:2;grid-column:2}
+  #dive .labArrow{grid-row:1/3;grid-column:3}
+  #dive .labRow{grid-template-columns:minmax(0,1fr) 114px;gap:5px 8px;padding:10px 12px}
+  #dive .labRole{grid-column:1/-1}
+  #dive .labRow select{font-size:13px;padding:9px 4px}
+  #dive .labForm{grid-template-columns:1fr}
+  #dive .labRun{grid-template-columns:repeat(2,1fr)}
+  #dive .labRun strong{grid-column:1/-1}
+  #dive .labMetrics{gap:5px}
+  #dive .labMetrics>div{padding:8px 6px;text-align:center}
+  #dive .labMetrics strong{font-size:15px}
+  #dive .labMetrics small,#diveSaved{font-size:11px}
+  #dive .labAssist .labActions button{font-size:13px;padding:7px 9px}
+}
+@media(max-width:390px){
+  .bar .utilities #diveOpen,.bar .utilities #compareOpen,.bar .utilities #recent,.bar .utilities #settings{padding-inline:5px}
+}

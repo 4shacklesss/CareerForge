@@ -6,7 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
 <title>CareerForge · 求职工作台</title>
-<style>/*STYLE*/</style>
+<style>/*STYLE*/
+/*DIVE_STYLE*/</style>
 </head>
 <body>
 <header><div class="bound bar">
@@ -14,6 +15,9 @@
   <nav id="nav" aria-label="求职视图"></nav>
   <div class="utilities">
     <button id="personal" class="primary">我的资料</button>
+    <button id="diveOpen" title="项目深挖 · Project Deep Dive" aria-label="项目深挖" aria-haspopup="dialog" aria-controls="dive">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14.5 3l-5 18"/></svg><span>项目深挖</span>
+    </button>
     <button id="compareOpen" aria-label="岗位对比" title="岗位对比" aria-haspopup="dialog" aria-controls="comparePanel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="7.5" height="16" rx="1.5"/><rect x="14" y="4" width="7.5" height="16" rx="1.5"/><path d="M3 9h6.5M14.5 9H21"/></svg><span>岗位对比</span><small id="compareCount" hidden></small>
     </button>
@@ -275,6 +279,18 @@
   <p id="watchState"></p>
   <input id="findSource" type="search" aria-label="查找公司来源" placeholder="搜索公司、平台或更新失败"><div id="sources"></div>
 </dialog>
+<dialog id="dive" aria-labelledby="diveTitle">
+  <div class="labBar">
+    <h2 id="diveTitle">项目深挖</h2>
+    <div class="labSwitch" role="group" aria-label="练习视图">
+      <button id="diveLearn" aria-pressed="true">练习</button><button id="diveHistory" aria-pressed="false">复盘记录</button>
+    </div>
+    <button id="diveClose" aria-label="关闭项目深挖">关闭</button>
+  </div>
+  <div id="diveBody" tabindex="-1"></div>
+  <p id="diveAlert" role="alert" hidden></p>
+  <div class="labFoot"><small id="diveSaved"></small><button id="diveExport">导出练习记录</button></div>
+</dialog>
 <div id="toast" role="status"></div>
 <script id="feed" type="application/json"><!--CATALOG--></script>
 <script>/*MATCH*/</script>
@@ -285,6 +301,8 @@
 <script>/*EDITOR*/</script>
 <script>/*BACKUP*/</script>
 <script>/*COMPARE*/</script>
+<script>/*DIVE_CORE*/</script>
+<script>/*DIVE_PANEL*/</script>
 <script>/*VIEW*/</script>
 </body>
 </html>

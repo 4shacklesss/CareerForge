@@ -1,0 +1,454 @@
+"use strict";
+function practicePanel({$,el,btn,download,today}){
+  const {sets,change}=/*CASES*/{},d=DiveLab,panel=$("dive"),body=$("diveBody");
+  const at=stamp=>new Date(stamp).toLocaleString("zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",year:"numeric"});
+  const note=text=>el("p","labNote",text);
+  const group=(...nodes)=>{const line=el("div","labActions");line.append(...nodes);return line;};
+  const cap=text=>el("div","labCap",text);
+  const head=text=>el("h3","labTitle",text);
+  const keyName=(s,i)=>d.names[s[i]]||"未选择";
+  const values=items=>items.length?items.join("  /  "):"字段缺失";
+  const caseNo=i=>"ABC"[i];
+  const runName={original:"原字段",masked:"隐藏类型",changed:"替换类型"};
+  let session,book,page="learn",aid="",intro=false,completed=null;
+  function alert(text=""){
+    $("diveAlert").hidden=!text;
+    $("diveAlert").textContent=text;
+  }
+  function status(){
+    const saved=$("diveSaved");
+    saved.textContent=session.warning||(!book.active&&!book.history.length?
+      "仅存当前浏览器，不上传":"已存当前浏览器 · 单独备份");
+    saved.className=session.warning?"labWarn":"";
+    $("diveExport").disabled=!book.history.length&&!book.active;
+  }
+  function save(){session.save();status();}
+  function jump(node){
+    if(node?.scrollIntoView)node.scrollIntoView({block:"nearest"});
+  }
+  function begin(level,id){
+    try{
+      const s=d.start(book,sets,level,id);
+      page="learn";completed=null;intro=level<=2;
+      aid=level<=2?s.helps[0].type:"";
+      save();paint();
+    }catch{alert("本次题目暂不可用，请回到练习查看复测时间。");}
+  }
+  function retest(node){
+    const due=d.dueAt(book);
+    if(!due)return;
+    const box=el("div","labDue");
+    if(Date.now()>=due&&!book.active){
+      box.append(el("strong","","已间隔至少 24 小时"),note("先独立重做，再决定是否查看帮助。"),
+        btn("开始间隔复测","primary",()=>begin(3,d.reviewCase(book,sets))));
+    }else{
+      box.append(el("strong","","下次间隔复测"),note(at(due)+" 起可在这里练习。不会自动启动或发通知。"));
+    }
+    node.append(box);
+  }
+  function home(){
+    const hero=el("div","labHero");
+    hero.append(cap("CAREERFORGE　/　01　 ·　PROJECT DEEP DIVE"),head("同名职位，为什么会漏掉？"),
+      el("p","","纽约有三条同名的 Software Engineer，筛选器最初把它们全排除了。用这个真实案例，试着解释代码、设计反例和验证修复。"));
+    body.append(hero);
+    const section=el("section","labStart");
+    section.append(el("h3","","你现在能把这个问题讲到哪一步？"),
+      note("选择后直接开始。中途可以随时补基础、要提示或看答案。"));
+    const paths=["","看完整例子，再合上复述","给一个小例子，剩下的自己试","先保留原始推理，独立排查",
+      "先处理证据矛盾的边界条件","换一个招聘平台，独立推演"];
+    const list=el("div","labLevels");
+    for(const n of [5,4,3,2,1]){
+      const pick=btn("","labLevel",()=>begin(n));
+      pick.append(el("span","labLevelNum",String(n)),el("strong","",d.levels[n]),
+        el("span","labPath",paths[n]),el("span","labArrow","→"));
+      list.append(pick);
+    }
+    section.append(list);body.append(section);
+    retest(body);
+  }
+  function teaching(target,type){
+    if(type==="foundation"){
+      target.append(el("h4","","先记住三个概念"),
+        el("p","","岗位编号用来区分职位。标题说的是工作内容。招聘类型有时会单独写实习、应届或有经验。"),
+        el("div","labSample","例子　Seattle · Backend Engineer · Employment Type = Summer Internship"),
+        el("p","","这条记录位于美国，工作方向符合，招聘类型写明暑期实习，所以归到实习。隐藏类型后，单看 Backend Engineer，就没有足够的初级证据，先不收录。"),
+        el("p","","先确认岗位和地点，再看标题与招聘类型。信息冲突时留待复核。"));
+    }else{
+      target.append(el("h4","","先看一个例子"),
+        el("p","","Seattle 的 Python Developer 只说明方向。如果该岗位的 Employment Type 写了 Intern，就多出一条直接的实习证据。"),
+        note("如果一个字段只写全职，它还缺少哪条信息？"));
+    }
+  }
+  function textarea(label,placeholder,record,field,id){
+    const wrap=el("label","labInput"),area=el("textarea");
+    area.id=id;area.rows=2;area.maxLength=d.maxText;area.placeholder=placeholder;
+    area.value=record[field];area.autocomplete="off";area.spellcheck=false;
+    area.oninput=()=>{record[field]=area.value;alert();save();};
+    wrap.append(el("span","",label),area);
+    return wrap;
+  }
+  function record(s,group,i){
+    const row=group.rows[i],box=el("div","labRow");
+    const info=el("div","labRole");
+    info.append(el("strong","",caseNo(i)+"　"+row.title),
+      el("small","","#"+row.id+"　·　"+row.location));
+    const signal=el("div","labField");
+    signal.append(el("small","",group.field),el("code","",values(row.values)));
+    const choice=el("select");
+    choice.setAttribute("aria-label",caseNo(i)+" 的判断");choice.id="divePick"+i;
+    for(const type of ["",...d.choices]){
+      const option=el("option","",d.names[type]||"选择判断");
+      option.value=type;choice.append(option);
+    }
+    choice.value=s.draft.answers[i];
+    choice.onchange=()=>{s.draft.answers[i]=choice.value;alert();save();};
+    box.append(info,signal,choice);
+    return box;
+  }
+  function observations(s,g,target){
+    const baseline=d.experiment(g,"masked"),normal=d.experiment(g,"original");
+    const changed=s.runs.some(r=>r.mode==="changed")?d.experiment(g,"changed"):null;
+    const all=[...baseline,...normal,...(changed||[])];
+    const ok=all.every(x=>x.result===x.reference);
+    target.append(el("h4","","对照实验 · 每次只改招聘类型"),
+      note("岗位编号、标题和地点保持不变。浏览器运行简化规则，逐行对照构建页面时 Python 筛选器的输出。"));
+    for(const [i,row] of g.rows.entries()){
+      const line=el("div","labRun");
+      line.append(el("strong","",caseNo(i)+"　"+row.title),el("span","","隐藏类型　"+d.names[baseline[i].result]),
+        el("span","labObserved","原字段　"+d.names[normal[i].result]));
+      if(changed)line.append(el("small","labChanged","替换为 "+values(changed[i].values)+"　→　"+d.names[changed[i].result]));
+      target.append(line);
+    }
+    target.append(el("p",ok?"labVerified":"labWarn",ok?
+      "已运行 "+all.length+" 组输入，浏览器输出与 Python 参考值逐项一致。":"两种实现出现差异，以 Python 参考值为准。"));
+    if(!ok)for(const row of all.filter(x=>x.reference!==x.result))
+      target.append(note("#"+row.id+"　Python 结果为"+d.names[row.reference]));
+    if(!changed)target.append(btn("替换类型再跑一次","",()=>{d.run(s,g,"changed");save();paint("diveHelp");}));
+    const code=el("details","labCode");
+    code.append(el("summary","","看运行代码与本机复现方法"),note("在项目根目录运行下面的命令。会调用正式适配和筛选函数，使用固定样本，不联网、不写岗位库。"),
+      el("pre","",".\\Python.cmd -B -m forge.lab --case "+s.id),
+      note("下方是页面刚运行的 JavaScript。它只覆盖本题的受控输入。完整路径见 forge/feeds.py、forge/catalog.py 和 forge/levels.py。"),
+      el("pre","",d.predict.toString()));
+    target.append(code);
+  }
+  function guidance(s,g){
+    const wrap=el("section","labAssist");
+    const tools=el("div","labActions");
+    for(const type of ["hint","counter","experiment","answer","foundation"]){
+      const show=btn(d.assistance[type],"",()=>{
+        if(aid===type){aid="";paint("diveTools");return;}
+        if(type==="experiment"){
+          d.run(s,g,"masked");d.run(s,g,"original");
+        }else d.help(s,type);
+        aid=type;save();paint("diveHelp");
+      });
+      show.setAttribute("aria-pressed",String(type===aid));
+      tools.append(show);
+    }
+    tools.id="diveTools";wrap.append(tools);
+    if(!s.attempts.length)wrap.append(note(s.helps.length?
+      "已用帮助 · "+s.helps.map(h=>d.assistance[h.type]).join("、")+"。本次会标记为有帮助的首答。":
+      "可以先独立研究。提交前使用帮助，会保留此刻的草稿并单独标记。"));
+    if(aid){
+      const area=el("div","labHelp");area.id="diveHelp";
+      if(aid==="foundation"||aid==="example")teaching(area,aid);
+      else if(aid==="experiment")observations(s,g,area);
+      else if(aid==="answer"){
+        area.append(el("h4","","对照答案"));
+        for(const [i,r] of g.rows.entries()){
+          const line=el("p","");
+          line.append(el("strong","",caseNo(i)+"　"+d.names[r.reference.original]+"　"),el("span","",r.why));
+          area.append(line);
+        }
+        area.append(note(g.takeaway));
+      }else area.append(el("h4","",aid==="counter"?"换个条件想一想":"先回答这一个问题"),el("p","",d.prompt(s,g,aid)));
+      area.append(btn("收起，继续自己想","quiet",()=>{aid="";paint("diveQuestions");}));
+      wrap.append(area);
+    }
+    return wrap;
+  }
+  function trace(target,s){
+    const g=sets[s.id];
+    const block=(title,text)=>{
+      if(!text.trim())return;
+      const textBox=el("div","labQuote");
+      textBox.append(el("strong","",title),el("p","",text));target.append(textBox);
+    };
+    target.append(note(g.source+"　·　自评「"+d.levels[s.level]+"」"));
+    const first=s.attempts[0];
+    if(first){
+      target.append(el("h4","","第一次判断"));
+      for(const [i,r] of g.rows.entries()){
+        const row=el("p","labAttempt");
+        row.append(el("strong","",caseNo(i)+"　"+r.title+"　·　"+values(r.values)),
+          el("span",first.answers[i]===s.expected[i]?"":"labMiss",keyName(first.answers,i)+
+            (first.answers[i]===s.expected[i]?" ✓":" → "+d.names[s.expected[i]])));
+        target.append(row);
+      }
+    }
+    for(const [i,attempt] of s.attempts.entries()){
+      const names=attempt.answers.map(x=>d.names[x]).join(" / ");
+      block((i?"第 "+(i+1)+" 次判断 · "+names:"首答原话")+"　·　"+at(attempt.at),attempt.reason);
+      block("当时的尝试",attempt.actions);
+    }
+    if(!first||JSON.stringify(s.draft.answers)!==JSON.stringify(s.attempts.at(-1).answers)||
+       s.draft.reason!==s.attempts.at(-1).reason||s.draft.actions!==s.attempts.at(-1).actions){
+      block("未提交的判断　"+s.draft.answers.map(x=>d.names[x]||"未选").join(" / "),s.draft.reason);
+      block("还在研究的尝试",s.draft.actions);
+    }
+    if(s.helps.length){
+      target.append(el("h4","","用过的帮助"));
+      for(const h of s.helps){
+        const when=h.before?"第 "+h.before+" 次提交后":"首答前";
+        const values=h.draft.answers.map(x=>d.names[x]||"未选").join(" / ");
+        const section=el("details","labMemory");
+        section.append(el("summary","",when+" · "+d.assistance[h.type]+"　"+at(h.at)),
+          note("当时的选择　"+values),el("p","",h.draft.reason||"当时还没写下判断依据。"));
+        if(h.draft.actions)section.append(el("p","",h.draft.actions));
+        target.append(section);
+      }
+    }
+    if(s.runs.length){
+      target.append(el("h4","","实验记录"));
+      for(const run of s.runs){
+        target.append(note(runName[run.mode]+"　"+run.rows.map((r,i)=>caseNo(i)+" "+d.names[r.result]).join("　")+
+          "　·　"+(run.rows.every(r=>r.result===r.reference)?"与 Python 一致":"出现差异")));
+      }
+    }
+    if(s.probe.at){
+      block("工程追问 · "+d.predictions[s.probe.guess],s.probe.why);
+      target.append(note("实验记录　"+probeResult()));
+    }
+    block("证据和尝试",s.evidence);block("我的解释",s.correction);
+  }
+  function probeResult(){
+    const a=change.before,b=change.after;
+    return "库中行数 "+a.count+" → "+b.count+"，原编号从"+d.names[a.kind]+"变为"+d.names[b.kind]+
+      "。事件 "+b.events.join("、")+"。首次发现时间"+(change.sameFirst?"不变":"已变")+
+      "，内容摘要"+(change.sameDigest?"不变":"已变")+"，可能重复的关联数 "+a.related+" → "+b.related+"。";
+  }
+  function followUp(s){
+    const box=el("details","labProbe");box.id="diveProbe";
+    box.append(el("summary","","工程追问 · 只有招聘类型变了，系统能发现吗？"));
+    box.append(note("模拟下一次同步。Jane Street 原先保留两条同名纽约岗位。将 #8599644002 从暑期实习改成应届全职，其他字段都不变。你预期数据库会发生什么？"));
+    if(!s.probe.at){
+      const which=el("select");which.id="diveGuess";which.setAttribute("aria-label","数据库变化预测");
+      for(const [value,label] of Object.entries({"":"选择变化",...d.predictions})){
+        const option=el("option","",label);option.value=value;which.append(option);
+      }
+      which.value=s.probe.guess;
+      which.onchange=()=>{s.probe.guess=which.value;alert();save();};
+      box.append(which,textarea("我为什么这么预测","尝试解释招聘板编号、内容摘要和去重的关系。",s.probe,"why","diveProbeWhy"),
+        btn("对照数据库实测结果","",()=>{
+          const problem=d.predictChange(s);
+          if(problem){alert(problem);return;}
+          save();paint("diveProbe");$("diveProbe").open=true;jump($("diveProbe"));
+        }));
+    }else{
+      const actual=change.after.events.includes("updated")&&change.before.count===change.after.count&&change.sameFirst;
+      box.append(el("p","","你的预测　"+d.predictions[s.probe.guess]),el("p","labOriginal",s.probe.why),
+        el("strong","",s.probe.guess==="update"&&actual?"预测与本次运行一致":"再对照一下存储逻辑"),
+        el("p","",probeResult()),
+        note("招聘板和职位编号组成存储键。旧内容摘要没有覆盖这个字段，单看摘要会漏掉更新。同步时还要比较招聘类型。两条记录现在类型相同，系统可以提醒可能重复，但不会自动合并。"),
+        note("以上为构建时在内存数据库运行两次同步的结果。第二次是假设变化。可在项目目录复现，不会改动工作库。"),
+        el("pre","",".\\Python.cmd -B -m forge.lab --reconcile"));
+      box.open=true;
+    }
+    return box;
+  }
+  function inputs(g){
+    const box=el("details","labMemory");
+    box.append(el("summary","","自行研究 · 查看最小输入与代码位置"),
+      note("以下是用于复现的字段节选。分别看 forge/feeds.py 的 adapt、forge/catalog.py 的 extract 和 forge/levels.py 的 resolve。"));
+    for(const row of g.rows){
+      const fields=g.provider==="gh"?{metadata:row.values.map(value=>({name:g.field,value_type:"single_select",value}))}:
+        g.provider==="lv"?{categories:{location:row.location,commitment:row.values[0]}}:{employmentType:row.values[0]};
+      const source=g.provider==="lv"?{text:row.title,...fields}:
+        {title:row.title,location:g.provider==="gh"?{name:row.location}:row.location,...fields};
+      box.append(el("pre","","#"+row.id+"\n"+JSON.stringify(source,null,2)));
+    }
+    return box;
+  }
+  function solve(){
+    const s=book.active,g=sets[s.id];
+    const first=s.attempts[0],last=s.attempts.at(-1),turns=s.attempts.length;
+    const section=el("div","labQuestion");
+    section.append(cap(g.platform+"　/　"+d.levels[s.level]),head(g.name),note(g.source));
+    body.append(section);
+    if(intro){
+      const basics=el("div","labHelp labBasics");
+      teaching(basics,s.level===1?"foundation":"example");
+      basics.append(btn(s.level===1?"合上讲解，试着复述":"换一组数据自己试","primary",()=>{intro=false;aid="";paint();}));
+      body.append(basics);
+      return;
+    }
+    section.append(el("p","",g.task),inputs(g));
+    const rows=el("div","labRows");rows.id="diveQuestions";
+    for(let i=0;i<g.rows.length;i++)rows.append(record(s,g,i));
+    body.append(rows);
+    if(first){
+      const info=el("div","labFirst");
+      info.id="diveFirst";
+      const result=d.score(s,turns-1);
+      info.append(el("strong","",result===3?"三条分类都与筛选器一致。":"第 "+turns+" 次核对，"+(3-result)+" 条判断不同。"),
+        note(result===3?"现在请用具体证据解释为什么。系统只核对分类。":
+          "先自己查一下。可以在下面改判断，或按需调用提示和反例。"));
+      const locked=el("details","labMemory");
+      locked.append(el("summary","","首答已保留　·　"+(d.independent(s)?"独立":"用过帮助")+"　·　"+d.score(s)+" / 3 相符"),
+        note(first.answers.map(a=>d.names[a]).join(" / ")),el("p","",first.reason));
+      if(first.actions)locked.append(el("p","",first.actions));
+      info.append(locked);body.append(info);
+    }
+    const form=el("div","labForm");
+    form.append(textarea(first?"更新判断依据（修改时填写）":"我是怎么想的",
+      "我先看了哪个字段？为什么据此保留或排除？",s.draft,"reason","diveReason"),
+      textarea("我做过的尝试（可选）","例如对照两个编号，或者检查了筛选函数。",s.draft,"actions","diveActions"));
+    body.append(form);
+    const check=btn(first?"再次核对":"保存首答并核对","primary",()=>{
+      const result=d.check(s);
+      if(result){alert(result);return;}
+      aid="";save();paint("diveFirst");
+    });
+    check.id="diveCheck";
+    const park=btn("存为待复习","quiet",()=>{
+      d.finish(book,Date.now(),true);save();page="history";completed=null;paint();
+    });
+    const ctrl=group(check,park);
+    const answer=last&&d.score(s,turns-1)===3;
+    if(answer)ctrl.append(btn("写下复盘","",()=>{$("diveEvidence").focus();}));
+    body.append(ctrl,guidance(s,g));
+    if(answer||s.probe.at)body.append(followUp(s));
+    if(first){
+      const reflection=el("section","labReflection");
+      reflection.append(el("h3","","把思路的变化记下来"),
+        note("想清楚哪里发生了变化，下次遇到相似问题才有东西可核对。"),
+        textarea("哪条证据支持或推翻了原判断？","记录你看到了什么或运行了哪个实验。",s,"evidence","diveEvidence"),
+        textarea(d.score(s)===3?"能从头解释规则和一个边界条件吗？":"最初哪里想错了？你现在会怎么解释？",
+          "我原来以为…… 现在会先…… 因为……",s,"correction","diveCorrection"));
+      const done=btn("保存复盘","primary",()=>{
+        const problem=d.finish(book);
+        if(problem){alert(problem);return;}
+        completed=s;aid="";save();paint();
+      });
+      done.id="diveFinish";reflection.append(done);body.append(reflection);
+    }
+  }
+  function finished(){
+    const s=completed,target=el("section","labFinish"),g=sets[s.id];
+    const wasRight=d.score(s)===3;
+    const description=!d.independent(s)?"有帮助的首答":s.delayed?"间隔复测首答":
+      s.fresh&&["transfer","alternate"].includes(s.id)?"陌生场景独立首答":"独立首答";
+    target.append(cap("已记录　/　"+g.platform),head(wasRight?"完成本次复盘":"纠正了首次判断"),
+      el("p","",description+" "+d.score(s)+" / 3，最后一次核对 3 / 3。"),
+      note("分类结果可以复查。文字解释由你自己判断，完成复盘不会自动标记为掌握。"));
+    const review=el("details","labMemory");
+    review.append(el("summary","","对照最初的思路与现在的解释"));
+    trace(review,s);target.append(review);
+    const next=d.nextTransfer(book);
+    const title=book.history.some(h=>h.id===next)?"再练一组平台题":"换一组陌生题";
+    target.append(group(btn(title,"primary",()=>begin(5,next)),btn("选择练习起点","",()=>{completed=null;paint();}),
+      btn("查看复盘记录","quiet",()=>{page="history";paint();})));
+    body.append(target);retest(body);
+  }
+  function history(){
+    const stats=d.stats(book);
+    body.append(cap("只在本机　/　独立表现"),head("回看我当时怎么想的"));
+    const metrics=el("div","labMetrics");
+    for(const [kind,label] of [["first","无帮助首答"],["transfer","陌生题迁移"],["recall","间隔复测"]]){
+      const {correct,total}=stats[kind];
+      const stat=el("div","");
+      stat.append(el("small","",label),el("strong","",total?correct+" / "+total:"暂无记录"));
+      metrics.append(stat);
+    }
+    body.append(metrics,note("数字按题组计算，三条都判断一致记作一次通过。仅统计归档练习的首答。开始本题后，先用帮助再答和后来的纠正另行记录。"));
+    if(book.active){
+      body.append(group(btn("继续当前练习","primary",()=>{page="learn";paint();})));
+      if(!book.active.attempts.length&&book.history.length)body.append(note("首答前展开旧记录会计入使用帮助。"));
+    }else retest(body);
+    if(!book.history.length){
+      body.append(note("还没有归档记录。先做一次预测，看看实验会不会改变你的想法。"));
+      if(!book.active){
+        const tools=group(btn("选一道练习","primary",()=>{completed=null;page="learn";paint();}));
+        if(!session.warning){
+          const picker=el("input");
+          picker.type="file";picker.accept=".json,application/json";picker.hidden=true;picker.id="diveFile";
+          const source=session;
+          const restore=btn("恢复练习记录","",()=>picker.click());
+          picker.onchange=async()=>{
+            const file=picker.files?.[0];picker.value="";
+            if(!file)return;
+            if(file.size>7200000){alert("文件过大，请选择本页导出的练习记录。");return;}
+            restore.disabled=true;
+            try{
+              const raw=await file.text();
+              if(source!==session||!picker.isConnected||!panel.open)return;
+              const issue=source.restore(raw);
+              if(issue){alert(issue);status();return;}
+              resume();paint();
+              alert("已恢复 "+book.history.length+" 组归档练习"+(book.active?"和当前草稿":"")+"。");
+            }catch{if(source===session&&picker.isConnected)alert("文件读取失败，未恢复记录。");}
+            finally{restore.disabled=false;}
+          };
+          tools.append(restore,picker);
+        }
+        body.append(tools,note("可在空白浏览器中恢复单独导出的练习备份，不会覆盖已有练习。"));
+      }
+      return;
+    }
+    const miss=d.misses(book.history,sets);
+    const repeat=d.revisit(book.history,sets);
+    if(miss.size)body.append(el("p","labFirst","独立首答中判断不同的记录　"+
+      [...miss].sort((a,b)=>b[1]-a[1]).map(([t,n])=>t+" "+n+" 条").join("　")));
+    if(repeat.tested)body.append(note("独立间隔复测中，"+repeat.tested+" 条记录涉及以前出错的条件，其中 "+
+      repeat.repeated+" 条再次判断不同。按题目涉及的条件归类，具体原因以你的复盘原话为准。"));
+    for(const s of [...book.history].reverse()){
+      const g=sets[s.id],detail=el("details","labEntry");
+      const summary=el("summary","");
+      summary.append(el("strong","",g.name),el("small","",at(s.end)+"　·　"+(s.finished?"已复盘":"待复习")+"　·　"+
+        (!s.attempts.length?"未提交首答":(d.independent(s)?"独立":"有帮助")+"首答 "+d.score(s)+" / 3")));
+      detail.append(summary);
+      detail.ontoggle=()=>{
+        if(!detail.open||detail.children.length>1)return;
+        if(book.active){d.help(book.active,"history");save();}
+        trace(detail,s);
+        if(!book.active&&!d.reviews.includes(s.id))detail.append(group(btn("重练这组","",()=>begin(3,s.id))));
+      };
+      body.append(detail);
+    }
+  }
+  function paint(target=""){
+    alert();
+    const offset=body.scrollTop;
+    body.replaceChildren();status();
+    $("diveLearn").setAttribute("aria-pressed",String(page==="learn"));
+    $("diveHistory").setAttribute("aria-pressed",String(page==="history"));
+    if(page==="history")history();
+    else if(book.active)solve();
+    else if(completed)finished();
+    else home();
+    body.scrollTop=target?offset:0;
+    if(target)jump($(target));
+  }
+  function resume(){
+    const s=book.active;
+    completed=null;aid="";intro=false;
+    if(s&&!s.attempts.length&&!s.draft.reason&&!s.draft.answers.some(Boolean)&&s.level<=2){
+      intro=true;aid=s.level===1?"foundation":"example";
+    }
+  }
+  $("diveOpen").onclick=()=>{
+    if(!session||!session.warning){
+      session=d.notebook({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},sets);
+      book=session.book;
+    }
+    page="learn";resume();
+    panel.showModal();paint();$("diveLearn").focus();
+  };
+  $("diveHistory").onclick=()=>{page="history";paint();};
+  $("diveLearn").onclick=()=>{page="learn";paint();};
+  $("diveClose").onclick=()=>panel.close();
+  $("diveExport").onclick=()=>{
+    const file=new Blob([JSON.stringify(book)],{type:"application/json"});
+    download(file,"CareerForge-DeepDive-"+today()+".json");
+  };
+}

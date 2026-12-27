@@ -1130,6 +1130,7 @@
   }
   $("grad").onchange=()=>{persist({...state,grad:$("grad").value}); selected=""; draw();};
   backupPanel({$,el,index,draw,today,download,get:()=>state,commit:replaceFromBackup,canWrite:()=>writable});
+  practicePanel({$,el,btn,download,today});
   sources();
   initReport();
   $("dismissLink").onclick=()=>$("unavailableJob").close();
