@@ -493,7 +493,7 @@
    "43ffba97-b64a-4c6a-ac13-c803253c9413",
    "{\"board\": \"ash-notion\", \"id\": \"43ffba97-b64a-4c6a-ac13-c803253c9413\", \"title\": \"Software Engineering Intern, Full Stack (Summer 2027)\", \"location\": \"San Francisco, California\", \"kind\": \"intern\", \"areas\": [\"full\"], \"skills\": [\"React\", \"TypeScript\", \"LLM\"], \"window\": \"student\", \"reason\": \"\\u5173\\u6ce8 React\\u3001TypeScript \\u548c\\u5168\\u6808\\u5f00\\u53d1\\uff0c\\u9700\\u8981\\u6838\\u5bf9\\u65e2\\u5f80\\u5b9e\\u4e60\\u6761\\u4ef6\\u3002\", \"check\": \"\\u5728\\u8bfb\\u672c\\u79d1\\u6216\\u7855\\u58eb\\uff0c\\u6bd5\\u4e1a\\u65f6\\u95f4\\u65e9\\u4e8e 2028 \\u5e74\\u590f\\u5b63\\u3002\\u987b\\u6838\\u5b9e\\u65e7\\u91d1\\u5c71\\u5230\\u5c97\\u548c\\u6691\\u671f\\u65f6\\u95f4\\u3002\", \"quote\": \"Must graduate before Summer 2028\", \"reviewed\": \"2026-12-25\", \"changed\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a bachelor's or master\\u2019s degree in computer science, engineering, or another related field.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"React\", \"TypeScript\"], \"quote\": \"Proficienct in React / TypeScript\", \"heading\": \"QUALIFICATIONS:\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"AI enthusiast: You have built or prototyped features with AI technologies (LLMs, Embeddings, ML) and are interested in learning more.\", \"heading\": \"SKILLS YOU\\u2019LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"TypeScript\", \"React\"], \"quote\": \"You have expertise with specific technologies that are part of our stack, including TypeScript and React.\", \"heading\": \"NICE TO HAVES:\"}], \"areaEvidence\": [{\"area\": \"full\", \"kind\": \"work\", \"quote\": \"Ship full stack features to real users.\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"attendance\", \"source\": \"description\", \"quote\": \"you will need to be able to work out of our San Francisco office during this time\"}, {\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in New York City, the estimated hourly range for this role is $57/hr for Bachelors\", \"unit\": \"hour\", \"low\": \"57\", \"high\": \"57\", \"market\": \"New York City\", \"degree\": \"Bachelors\"}, {\"quote\": \"For roles based in New York City, the estimated hourly range for this role is $57/hr for Bachelors and $61/hr for Master\\u2019s\", \"unit\": \"hour\", \"low\": \"61\", \"high\": \"61\", \"market\": \"New York City\", \"degree\": \"Master\\u2019s\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"This internship will take place from May 24 - August 13 or June 14 - September 3 (based on your summer schedule)\"}, {\"type\": \"experience\", \"quote\": \"Previous internship experience\"}], \"submission\": [{\"kind\": \"delay\", \"quote\": \"Please only apply to the internship role that best fits your interest / experience. Multiple applications may result in delayed review of your application.\"}], \"fieldsChecked\": true, \"published\": \"2026-11-06\"}",
    "2026-12-25",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:00+00:00",
    null
   ],
   [
@@ -653,7 +653,7 @@
    4962456101,
    "{\"board\": \"imc\", \"id\": 4962456101, \"title\": \"Machine Learning Engineer Intern - Summer 2027\", \"location\": \"New York, United States\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"C++\", \"Python\"], \"window\": \"fall\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"dateQuote\": \"graduating between September 2027 - July 2028\", \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"C++\", \"Python\"], \"quote\": \"Must have proficient experience in a programming language (C++ or Python preferred)\"}], \"pay\": [{\"quote\": \"Base Salary: $200,000\", \"unit\": \"unknown\", \"low\": \"200,000\", \"high\": \"200,000\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"Must be able to start internship on June 7, 2027\", \"startMonth\": \"2027-06\"}], \"submission\": [{\"kind\": \"annual\", \"quote\": \"You may submit one application per role each year.\"}, {\"kind\": \"season\", \"quote\": \"If you have already applied for this position during the current recruitment season and were not selected, you may reapply when the next recruitment season begins in 2027.\"}, {\"kind\": \"recommend\", \"quote\": \"We strongly encourage you to focus on applying to a single role that best matches your skills and interests. Though you may apply to multiple roles, please note that each application will be evaluated based on the specific criteria established for that particular role.\"}], \"published\": \"2026-10-08\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:08+00:00",
    null
   ],
   [
@@ -661,7 +661,7 @@
    4796143101,
    "{\"board\": \"imc\", \"id\": 4796143101, \"title\": \"Software Engineer, Early Career\", \"location\": \"Chicago, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Java\", \"C++\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"experienceQuote\": \"This role requires 3-5 years of full-time, post-graduation work experience\", \"ruleLimit\": \"\\u6bd5\\u4e1a\\u540e\\u5168\\u804c\\u7ecf\\u9a8c \\u2265 3 \\u5e74\", \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"Java\", \"C++\"], \"quote\": \"Proficiency in a programming language is required (Java or C++ preferred)\"}], \"pay\": [{\"quote\": \"Base Salary: $200,000\", \"unit\": \"unknown\", \"low\": \"200,000\", \"high\": \"200,000\"}], \"published\": \"2026-09-30\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:08+00:00",
    null
   ],
   [
@@ -693,7 +693,7 @@
    8187334,
    "{\"board\": \"rubrik\", \"id\": 8187334, \"title\": \"Software Engineering Intern, Summer 2027\", \"location\": \"Palo Alto, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Java\", \"Go\", \"Python\", \"C++\", \"Objective-C\", \"JavaScript\"], \"window\": \"dec\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a BS, MS, or PhD in Computer Science or a closely related field.\"}]}, \"dateQuote\": \"graduation date in December 2027 or Spring 2028\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"Go\", \"Python\", \"C++\", \"Objective-C\", \"JavaScript\"], \"quote\": \"Proficiency in one or more industry-standard programming languages (e.g., Java, Go, Python, C++, Objective-C, JavaScript).\"}], \"pay\": [{\"quote\": \"US Pay Range $60 \\u2014 $63 USD\", \"unit\": \"unknown\", \"low\": \"60\", \"high\": \"63\"}], \"published\": \"2026-12-18\", \"areaEvidence\": [{\"area\": \"data\", \"kind\": \"option\", \"quote\": \"Designing and implementing machine learning models to enhance core functionalities.\", \"lead\": \"Projects could include:\"}]}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:22+00:00",
    null
   ],
   [
@@ -765,7 +765,7 @@
    "85947779-6b87-466a-98bc-30a640448c28",
    "{\"board\": \"ash-notion\", \"id\": \"85947779-6b87-466a-98bc-30a640448c28\", \"title\": \"Software Engineer, Early Career (AI)\", \"location\": \"San Francisco, California\", \"kind\": \"grad\", \"areas\": [\"ai\"], \"skills\": [\"PostgreSQL\", \"MySQL\", \"React\", \"TypeScript\", \"Node.js\", \"Elasticsearch\", \"LLM\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"PostgreSQL\", \"MySQL\"], \"quote\": \"You\\u2019re comfortable learning how different parts of a product fit together (UI, APIs, data), have some familiarity with relational databases like Postgres or MySQL, and can take an idea from prototype to a working feature with guidance.\", \"heading\": \"SKILLS YOU'LL NEED TO BRING\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Node.js\", \"PostgreSQL\", \"Elasticsearch\"], \"quote\": \"You have experience with any part of our technology stack: React, TypeScript, Node.js, Postgres, and Elasticsearch.\", \"heading\": \"NICE TO HAVES\"}, {\"kind\": \"work\", \"skills\": [\"LLM\"], \"quote\": \"You'll work on cutting-edge AI-powered features, leveraging LLMs, embeddings, and other AI technologies to make Notion more intelligent and capable.\", \"heading\": \"ABOUT THE ROLE\"}], \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"You'll work on cutting-edge AI-powered features, leveraging LLMs, embeddings, and other AI technologies to make Notion more intelligent and capable.\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in San Francisco and New York, the estimated base salary range for this role is $130,000-$150,000\", \"unit\": \"unknown\", \"low\": \"130,000\", \"high\": \"150,000\", \"market\": \"San Francisco and New York\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"You have less than two years of engineering experience\"}], \"fieldsChecked\": true, \"published\": \"2026-07-06\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:00+00:00",
    null
   ],
   [
@@ -773,7 +773,7 @@
    "297b4ece-765f-4eea-b1b8-46057cb6501f",
    "{\"board\": \"ash-notion\", \"id\": \"297b4ece-765f-4eea-b1b8-46057cb6501f\", \"title\": \"Software Engineer, Growth (Early Career)\", \"location\": \"San Francisco, California\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"React\", \"TypeScript\", \"Node.js\", \"PostgreSQL\", \"Elasticsearch\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Node.js\", \"PostgreSQL\", \"Elasticsearch\"], \"quote\": \"You have experience with any part of our technology stack: React, TypeScript, Node.js, Postgres, and Elasticsearch.\", \"heading\": \"NICE TO HAVES\"}], \"pay\": [{\"quote\": \"For roles based in San Francisco or New York City, the estimated salary range for this role is $130,000 - $150,000\", \"unit\": \"unknown\", \"low\": \"130,000\", \"high\": \"150,000\", \"market\": \"San Francisco or New York City\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"You have less than two years of engineering experience\"}], \"fieldsChecked\": true, \"published\": \"2026-07-06\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:00+00:00",
    null
   ],
   [
@@ -781,7 +781,7 @@
    "3fba1c39-c5cb-47d7-9ad2-1cec4d7e9d0c",
    "{\"board\": \"ash-notion\", \"id\": \"3fba1c39-c5cb-47d7-9ad2-1cec4d7e9d0c\", \"title\": \"Software Engineer Intern (Summer 2027)\", \"location\": \"San Francisco, California; New York, New York\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"TypeScript\", \"Node.js\", \"Python\", \"LLM\", \"React\"], \"window\": \"student\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a bachelor's or master\\u2019s degree in computer science, engineering, or another related field.\"}]}, \"dateQuote\": \"Must graduate before Summer 2028\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"TypeScript\", \"Node.js\", \"Python\"], \"quote\": \"Working towards a proficiency of one or more programming languages such as Typescript, Node.js, or Python.\", \"heading\": \"QUALIFICATIONS:\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"AI enthusiast: You have built or prototyped features with AI technologies (LLMs, Embeddings, ML) and are interested in learning more\", \"heading\": \"SKILLS YOU\\u2019LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"TypeScript\", \"React\", \"Python\"], \"quote\": \"You have expertise with specific technologies that are part of our stack, including Typescript, React, Python.\", \"heading\": \"NICE TO HAVES:\"}], \"areaEvidence\": [{\"area\": \"full\", \"kind\": \"work\", \"quote\": \"Develop, fix and debug software for across our full stack: web services, databases, applications, tools while leveraging modern frameworks and tooling.\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"attendance\", \"source\": \"description\", \"quote\": \"you will need to be able to work out of our NY or SF office during this time\"}, {\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in San Francisco or New York City, the estimated hourly range for this role is $57/hr for Bachelors\", \"unit\": \"hour\", \"low\": \"57\", \"high\": \"57\", \"market\": \"San Francisco or New York City\", \"degree\": \"Bachelors\"}, {\"quote\": \"For roles based in San Francisco or New York City, the estimated hourly range for this role is $57/hr for Bachelors and $61/hr for Master\\u2019s\", \"unit\": \"hour\", \"low\": \"61\", \"high\": \"61\", \"market\": \"San Francisco or New York City\", \"degree\": \"Master\\u2019s\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"This internship will take place from May 24 - August 13 or June 14 - Sept 3 (based on your summer schedule)\", \"issue\": \"different\"}, {\"type\": \"schedule\", \"quote\": \"This internship will take place from May 17 - August 6 or June 14 - Sept 3 (based on your summer schedule)\", \"issue\": \"different\"}, {\"type\": \"experience\", \"quote\": \"Previous internship experience\"}], \"fieldsChecked\": true, \"published\": \"2026-08-14\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:00+00:00",
    null
   ],
   [
@@ -789,7 +789,7 @@
    "e32799d2-8ef8-4803-8189-c72514afa816",
    "{\"board\": \"ash-notion\", \"id\": \"e32799d2-8ef8-4803-8189-c72514afa816\", \"title\": \"Software Engineer, New Grad (Dec 2026)\", \"location\": \"San Francisco, California\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"TypeScript\", \"Node.js\", \"Python\", \"HTML\", \"CSS\", \"JavaScript\", \"React\", \"PostgreSQL\", \"MySQL\", \"MongoDB\", \"Elasticsearch\"], \"window\": \"unknown\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a bachelor's or master\\u2019s degree in computer science, engineering, or another related field. - To be eligible for this role, you need to graduate by Dec 2026 and be able to start FTE by\"}]}, \"dateQuote\": \"you need to graduate in December 2026\", \"ruleLimit\": \"\\u9700\\u5728 2026 \\u5e74\\u5e95\\u524d\\u6bd5\\u4e1a\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"TypeScript\", \"Node.js\", \"Python\"], \"quote\": \"Working towards a proficiency of one or more programming languages such as TypeScript, Node.js, or Python.\", \"heading\": \"QUALIFICATIONS:\"}, {\"kind\": \"qualification\", \"skills\": [\"HTML\", \"CSS\", \"JavaScript\", \"React\"], \"quote\": \"Passion for web applications: You can work with others to build and maintain quality user interfaces for a big audience, using Web technologies like HTML, CSS, JavaScript, and a modern UI framework like React.\", \"heading\": \"SKILLS YOU'LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"PostgreSQL\", \"MySQL\", \"MongoDB\"], \"quote\": \"Familiarity with database systems like Postgres, MySQL or MongoDB is a plus.\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Node.js\", \"PostgreSQL\", \"Elasticsearch\"], \"quote\": \"You have experience with any part of our technology stack: React, TypeScript, Node.js, Postgres, and Elasticsearch.\", \"heading\": \"NICE TO HAVES:\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in San Francisco or New York City, the estimated salary range for this role is $135,000 - $155,000\", \"unit\": \"unknown\", \"low\": \"135,000\", \"high\": \"155,000\", \"market\": \"San Francisco or New York City\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"Previous internship experience\"}], \"fieldsChecked\": true, \"published\": \"2026-08-14\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:00+00:00",
    null
   ],
   [
@@ -797,7 +797,7 @@
    "27090d0f-07d3-419b-adaa-837b5e22f947",
    "{\"board\": \"ash-notion\", \"id\": \"27090d0f-07d3-419b-adaa-837b5e22f947\", \"title\": \"Software Engineering Intern, iOS (Summer 2027)\", \"location\": \"New York, New York\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Swift\", \"TypeScript\", \"React\", \"LLM\", \"Python\", \"iOS\", \"CI/CD\", \"Rust\"], \"window\": \"student\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Pursuing a bachelor's or master\\u2019s degree in computer science, engineering, or another related field.\"}]}, \"dateQuote\": \"Must graduate before Summer 2028\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Swift\", \"TypeScript\", \"React\"], \"quote\": \"Working towards proficiency of one or more programming languages such as Swift, Typescript, and React.\", \"heading\": \"QUALIFICATIONS:\"}, {\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"AI enthusiast: You have built or prototyped features with AI technologies (LLMs, Embeddings, ML) and are interested in learning more.\", \"heading\": \"SKILLS YOU\\u2019LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"TypeScript\", \"React\", \"Python\"], \"quote\": \"You have expertise with specific technologies that are part of our stack, including Typescript, React, and Python.\", \"heading\": \"NICE TO HAVES:\"}, {\"kind\": \"work\", \"skills\": [\"iOS\"], \"quote\": \"Help build the iOS platform that lets engineers ship confidently.\", \"heading\": \"ABOUT THE ROLE\"}, {\"kind\": \"work\", \"skills\": [\"CI/CD\"], \"quote\": \"As Notion\\u2019s mobile team grows, we\\u2019re turning our first generation of mobile foundations into a durable platform: clearer architecture, easier testing, dependable observability, and faster CI/CD.\", \"heading\": \"ABOUT THE ROLE\"}, {\"kind\": \"work\", \"skills\": [\"iOS\", \"Rust\"], \"quote\": \"Learn how a production iOS platform works: Get exposure to shared frameworks, build systems, release quality, and our shared Rust layer.\", \"heading\": \"WHAT YOU\\u2019LL ACHIEVE\"}], \"workplace\": {\"mode\": \"onsite\", \"evidence\": [{\"mode\": \"attendance\", \"source\": \"description\", \"quote\": \"you will need to be able to work out of our NY office during this time\"}, {\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}]}, \"pay\": [{\"quote\": \"For roles based in New York City, the estimated hourly range for this role is $57/hr for Bachelors\", \"unit\": \"hour\", \"low\": \"57\", \"high\": \"57\", \"market\": \"New York City\", \"degree\": \"Bachelors\"}, {\"quote\": \"For roles based in New York City, the estimated hourly range for this role is $57/hr for Bachelors and $61/hr for Master\\u2019s\", \"unit\": \"hour\", \"low\": \"61\", \"high\": \"61\", \"market\": \"New York City\", \"degree\": \"Master\\u2019s\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"This internship will take place from May 24 - August 13 or June 14 - Sept 3 (based on your summer schedule)\"}, {\"type\": \"experience\", \"quote\": \"Previous internship experience\"}], \"submission\": [{\"kind\": \"delay\", \"quote\": \"Please only apply to the internship role that best fits your interest / experience. Multiple applications may result in delayed review of your application.\"}], \"fieldsChecked\": true, \"published\": \"2026-11-06\"}",
    "2026-12-26T12:27:27+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:00+00:00",
    null
   ],
   [
@@ -1213,7 +1213,7 @@
    4716932005,
    "{\"board\": \"xgh-chicagotradingcampus\", \"id\": 4716932005, \"title\": \"Software Engineering Internship - Summer 2027\", \"location\": \"Chicago, Illinois, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Java\", \"C++\", \"Python\"], \"window\": \"dec\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"pursuing a Bachelor\\u2019s or Master\\u2019s degree in Computer Science, Computer Engineering or a similar technical field with Java, C++, or Python experience You will graduate between December 2027-June\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"C++\", \"Python\"], \"quote\": \"There are a variety of languages you could get practical experience working with including (but not limited to): Java, C++, and Python.\"}, {\"kind\": \"work\", \"skills\": [\"Java\", \"C++\", \"Python\"], \"quote\": \"You are pursuing a Bachelor\\u2019s or Master\\u2019s degree in Computer Science, Computer Engineering or a similar technical field with Java, C++, or Python experience\", \"heading\": \"The Role\"}], \"pay\": [{\"quote\": \"Monthly Salary of $16,500\", \"unit\": \"month\", \"low\": \"16,500\", \"high\": \"16,500\"}], \"published\": \"2026-08-03\", \"conditions\": [{\"type\": \"schedule\", \"quote\": \"You can participate in the full duration of the 8-week program from mid-June to early August 2027\"}], \"dateQuote\": \"You will graduate between December 2027-June 2028\"}",
    "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:25+00:00",
    null
   ],
   [
@@ -1238,6 +1238,110 @@
    "{\"board\": \"lv-matchgroup\", \"id\": \"cda906dd-c02a-4bbc-b533-1636d58958ef\", \"title\": \"iOS Engineer Intern\", \"location\": \"Los Angeles, California; Palo Alto, California, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"iOS\", \"Swift\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a BS/BA, MS, or PhD in Computer Science or a related field.\"}]}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"iOS\"], \"quote\": \"Aspiring iOS developer who\\u2019s excited to work on large scale challenges with cutting-edge technology.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"qualification\", \"skills\": [\"Swift\"], \"quote\": \"Proficiency in coding with Swift.\", \"heading\": \"What we're looking for:\", \"headingSource\": \"list\"}, {\"kind\": \"work\", \"skills\": [\"iOS\"], \"quote\": \"As an iOS Engineer Intern at Tinder, you will partner directly with senior members of the mobile team and be empowered to contribute solutions to the Tinder codebase.\", \"heading\": \"About the Role\"}], \"workplace\": {\"mode\": \"hybrid\", \"evidence\": [{\"mode\": \"hybrid\", \"source\": \"description\", \"quote\": \"This is a hybrid role that requires in-office collaboration three days per week\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}]}, \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The internship program will run from June 1 through August 31, 2027\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"salaryRange\", \"unit\": \"hour\", \"interval\": \"per-hour-wage\", \"currency\": \"USD\", \"low\": \"47\", \"high\": \"47\"}]}",
    "2026-12-26T16:09:46+00:00",
    "2026-12-26T16:09:46+00:00",
+   null
+  ],
+  [
+   "anthropic",
+   5446014008,
+   "{\"board\": \"anthropic\", \"id\": 5446014008, \"title\": \"Associate Applied AI, Rotational Program\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [\"ai\"], \"skills\": [\"Python\", \"TypeScript\", \"JavaScript\", \"LLM\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree or an equivalent combination of education, training, and/or experience Required field of study: A field relevant to the role as demonstrated through\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"experience\", \"quote\": \"Preferred qualifications 0- 2 years of experience of software engineering, technical consulting, or solutions architecture experience\"}, \"roleQuote\": \"Build production-ready agents, Skills, and solutions using Claude\\u2019s SDK and API\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"TypeScript\", \"JavaScript\"], \"quote\": \"Strong coding fundamentals with experience in Python, TypeScript/JavaScript, or similar languages\", \"heading\": \"Minimum qualifications\"}, {\"kind\": \"work\", \"skills\": [\"LLM\"], \"quote\": \"Document and share best practices for LLM prompting, evaluation, agentic workflows, and architecture design\", \"heading\": \"Key Responsibilities\"}], \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"Build production-ready agents, Skills, and solutions using Claude\\u2019s SDK and API\"}], \"pay\": [{\"quote\": \"Annual Salary: $190,000 \\u2014 $190,000 USD\", \"unit\": \"year\", \"low\": \"190,000\", \"high\": \"190,000\"}], \"deadline\": {\"kind\": \"time\", \"when\": \"2027-01-04T02:45:00-05:00\", \"evidence\": [{\"source\": \"field\", \"quote\": \"2027-01-04T02:45:00-05:00\"}]}, \"published\": \"2026-12-18\"}",
+   "2026-12-27T01:36:58+00:00",
+   "2026-12-27T01:36:58+00:00",
+   null
+  ],
+  [
+   "ash-langchain",
+   "0f35c8e1-9318-411d-929b-04c60e6d8522",
+   "{\"board\": \"ash-langchain\", \"id\": \"0f35c8e1-9318-411d-929b-04c60e6d8522\", \"title\": \"Deployed Engineer (Early Career- SF)\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"LLM\", \"AWS\", \"GCP\", \"Azure\", \"Kubernetes\", \"Python\", \"JavaScript\", \"LangChain\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"roleQuote\": \"Co-architect and co-build production AI agents with customer engineering teams and customers\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"LLM\"], \"quote\": \"Hands-on experience building and deploying agent-based or LLM-powered applications beyond simple API calls, including multi-step workflows, orchestration, and failure handling\", \"heading\": \"WHAT YOU\\u2019LL BRING\"}, {\"kind\": \"choice\", \"skills\": [\"AWS\", \"GCP\", \"Azure\", \"Kubernetes\"], \"quote\": \"Have experience with cloud environments (AWS, GCP, Azure), containers, and Kubernetes concepts\"}, {\"kind\": \"qualification\", \"skills\": [\"Python\", \"JavaScript\"], \"quote\": \"Strong Python, JavaScript and systems fundamentals\", \"heading\": \"WHAT YOU\\u2019LL BRING\"}, {\"kind\": \"work\", \"skills\": [\"LangChain\"], \"quote\": \"The focus is on achieving the technical win, co-designing agent architectures, and helping customers operate agents reliably at scale using the LangChain suite.\", \"heading\": \"ABOUT THE ROLE\"}, {\"kind\": \"mention\", \"skills\": [\"LangChain\"], \"quote\": \"At LangChain, our mission is to enable every company to own its intelligence.\", \"heading\": \"ABOUT US\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Worked with LLM evaluation, observability, or guardrails\"}], \"areaEvidence\": [{\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"Co-architect and co-build production AI agents with customer engineering teams and customers\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"1-3 years of experience in software engineering, customer engineering, solutions engineering, founding engineering, or a similarly technical role, ideally at a startup or high-growth company\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"compensationTiers\", \"unit\": \"year\", \"interval\": \"1 YEAR\", \"currency\": \"USD\", \"low\": \"160000\", \"high\": \"185000\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"onsite\", \"quote\": \"OnSite\"}], \"mode\": \"onsite\"}, \"published\": \"2026-10-07\"}",
+   "2026-12-27T01:37:00+00:00",
+   "2026-12-27T01:37:00+00:00",
+   null
+  ],
+  [
+   "ash-notion",
+   "06c2599d-4dd5-4f97-843f-7194b546f042",
+   "{\"board\": \"ash-notion\", \"id\": \"06c2599d-4dd5-4f97-843f-7194b546f042\", \"title\": \"Software Engineer, Web Infrastructure\", \"location\": \"San Francisco, California; New York, New York\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"JavaScript\", \"TypeScript\", \"React\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"description\", \"field\": \"career\", \"quote\": \"As a junior engineer on the team\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"JavaScript\", \"TypeScript\", \"React\"], \"quote\": \"Solid programming fundamentals and some experience building software with JavaScript or TypeScript; familiarity with React or another component-based UI framework is helpful.\", \"heading\": \"SKILLS YOU'LL NEED TO BRING:\"}, {\"kind\": \"preferred\", \"skills\": [\"React\"], \"quote\": \"Experience with performance profiling, browser developer tools, React profiling, bundlers, code splitting, service workers, asset caching, or performance testing is a plus\\u2014not a prerequisite.\"}], \"workplace\": {\"mode\": \"conflict\", \"evidence\": [{\"mode\": \"onsite\", \"source\": \"tag\", \"quote\": \"#LI-Onsite\"}, {\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"Hybrid\"}]}, \"pay\": [{\"quote\": \"For roles based in San Francisco or New York City, the estimated base salary range for this role is $150,000 - $168,000 per year\", \"unit\": \"year\", \"low\": \"150,000\", \"high\": \"168,000\", \"market\": \"San Francisco or New York City\"}], \"fieldsChecked\": true, \"published\": \"2026-11-09\"}",
+   "2026-12-27T01:37:00+00:00",
+   "2026-12-27T01:37:00+00:00",
+   null
+  ],
+  [
+   "imc",
+   4823836101,
+   "{\"board\": \"imc\", \"id\": 4823836101, \"title\": \"Quant Performance Engineer\", \"location\": \"Chicago, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Python\", \"LLM\"], \"window\": \"july\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"dateQuote\": \"Current university student graduating between September 2026 \\u2013 July 2027\", \"levelEvidence\": {\"source\": \"description\", \"field\": \"graduation\", \"quote\": \"Current university student graduating between September 2026 \\u2013 July 2027\"}, \"roleQuote\": \"Develop ETL pipelines and algorithms in Python\", \"technical\": [{\"kind\": \"mention\", \"skills\": [\"Python\"], \"quote\": \"Develop ETL pipelines and algorithms in Python to optimize IMC\\u2019s ultra-low-latency trading strategies\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Explore novel uses of frontier LLMs to accelerate data and research tasks\"}], \"areaEvidence\": [{\"area\": \"data\", \"kind\": \"work\", \"quote\": \"Develop ETL pipelines and algorithms in Python\"}], \"pay\": [{\"quote\": \"Base Salary: $200,000\", \"unit\": \"unknown\", \"low\": \"200,000\", \"high\": \"200,000\"}], \"submission\": [{\"kind\": \"annual\", \"quote\": \"You may submit one application per role each year.\"}, {\"kind\": \"recommend\", \"quote\": \"We strongly encourage you to focus on applying to a single role that best matches your skills and interests. Though you may apply to multiple roles, please note that each application will be evaluated based on the specific criteria established for that particular role.\"}], \"published\": \"2026-08-27\"}",
+   "2026-12-27T01:37:08+00:00",
+   "2026-12-27T01:37:08+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   8631973002,
+   "{\"board\": \"janestreet\", \"id\": 8631973002, \"title\": \"Data Engineer\", \"location\": \"New York, New York, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\", \"SQL\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Summer Internship\"}, \"roleQuote\": \"You'll write code to ingest and transform data and to monitor its quality\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"SQL\"], \"quote\": \"Comfortable manipulating data in Python, SQL, R, or similar.\", \"heading\": \"About You\"}, {\"kind\": \"mention\", \"skills\": [\"Python\", \"SQL\"], \"quote\": \"You'll write Python, SQL, and OCaml; use open-source tools and proprietary software; and work with a mix of structured and unstructured data (think world news, decades of weather patterns, deidentified credit card spending, or packet captures of stock exchange market data feeds).\", \"heading\": \"About the Position\"}], \"areaEvidence\": [{\"area\": \"data\", \"kind\": \"work\", \"quote\": \"You'll write code to ingest and transform data and to monitor its quality\"}], \"published\": \"2026-07-13\"}",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   8611307002,
+   "{\"board\": \"janestreet\", \"id\": 8611307002, \"title\": \"Machine Learning Engineer\", \"location\": \"New York, New York, United States\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"An undergraduate or PhD student with practical experience training an ML model, working on an ML library, or optimizing an ML workflow A top-notch programmer with a love for technology\"}]}, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Summer Internship\"}, \"published\": \"2026-07-06\"}",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   8599644002,
+   "{\"board\": \"janestreet\", \"id\": 8599644002, \"title\": \"Software Engineer\", \"location\": \"New York, New York, United States\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"Python\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Summer Internship\"}, \"technical\": [{\"kind\": \"mention\", \"skills\": [\"Python\"], \"quote\": \"Some teams also use Python, so depending on the project, you might do some work with Python as well.\", \"heading\": \"About the Position\"}], \"published\": \"2026-07-06\"}",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   8594541002,
+   "{\"board\": \"janestreet\", \"id\": 8594541002, \"title\": \"Software Engineer\", \"location\": \"New York, New York, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Python\"], \"window\": \"unknown\", \"reason\": \"\\u62db\\u8058\\u677f\\u6ce8\\u660e\\u4e86\\u5c97\\u4f4d\\u7c7b\\u578b\\uff0c\\u8bf7\\u53e6\\u884c\\u6838\\u5bf9\\u6bd5\\u4e1a\\u65f6\\u95f4\\u4e0e\\u4efb\\u804c\\u6761\\u4ef6\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"metadata\", \"field\": \"Employment Type\", \"quote\": \"Full-Time: New Grad\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\"], \"quote\": \"We don\\u2019t expect you to have a background in functional programming, OCaml, Python, finance, or any other specific field\\u2014we\\u2019re looking for smart programmers who enjoy solving interesting problems.\", \"heading\": \"About You\"}, {\"kind\": \"mention\", \"skills\": [\"Python\"], \"quote\": \"More recently, Python has become a vital part of Jane Street\\u2019s research and trading work, acting as the go-to language for data analysis, visualization, and machine learning.\", \"heading\": \"About the Position\"}], \"published\": \"2026-07-06\"}",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "launchdarkly",
+   8234657003,
+   "{\"board\": \"launchdarkly\", \"id\": 8234657003, \"title\": \"Demo Engineer\", \"location\": \"Remote - US Central\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"JavaScript\", \"TypeScript\", \"Python\", \"React\", \"Node.js\", \"AWS\", \"Git\", \"LLM\", \"CI/CD\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"description\", \"field\": \"career\", \"quote\": \"This is an early-career role\"}, \"roleQuote\": \"You'll build the demo applications and hands-on workshops\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"JavaScript\", \"TypeScript\", \"Python\"], \"quote\": \"Working proficiency in JavaScript or TypeScript and Python.\", \"heading\": \"About You:\"}, {\"kind\": \"choice\", \"skills\": [\"React\", \"Node.js\", \"Python\"], \"quote\": \"Experience with a frontend framework such as React and a backend such as Node.js or Python.\", \"heading\": \"About You:\"}, {\"kind\": \"qualification\", \"skills\": [\"AWS\"], \"quote\": \"Experience building and deploying an application on AWS.\", \"heading\": \"About You:\"}, {\"kind\": \"qualification\", \"skills\": [\"Git\"], \"quote\": \"Comfort working with APIs, databases, and Git.\", \"heading\": \"About You:\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"LLM or agent-based application development\", \"heading\": \"Nice to have\"}, {\"kind\": \"preferred\", \"skills\": [\"CI/CD\"], \"quote\": \"CI/CD pipelines and DevOps practices\", \"heading\": \"Nice to have\"}, {\"kind\": \"work\", \"skills\": [\"LLM\"], \"quote\": \"Create LLM and agent-based apps that show how teams control AI behavior at runtime with AI Configs.\", \"heading\": \"Responsibilities:\"}, {\"kind\": \"work\", \"skills\": [\"AWS\"], \"quote\": \"Create integrations and joint demos with technology partners such as AWS.\", \"heading\": \"Responsibilities:\"}], \"workplace\": {\"mode\": \"remote\", \"evidence\": [{\"mode\": \"remote\", \"source\": \"location\", \"quote\": \"Remote - US Central\"}]}, \"conditions\": [{\"type\": \"experience\", \"quote\": \"One to two years of software engineering experience. Internships, co-ops, and substantial personal projects count.\"}], \"published\": \"2026-12-14\"}",
+   "2026-12-27T01:37:09+00:00",
+   "2026-12-27T01:37:09+00:00",
+   null
+  ],
+  [
+   "rubrik",
+   8314058,
+   "{\"board\": \"rubrik\", \"id\": 8314058, \"title\": \"Software Engineer - Data Protection\", \"location\": \"Palo Alto, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"C++\", \"Scala\", \"Java\", \"SQL\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"description\", \"field\": \"experience\", \"quote\": \"0 - 2 years of product development experience\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"C++\", \"Scala\", \"Java\"], \"quote\": \"Proficiency in either C++ and Scala or Java\"}, {\"kind\": \"mention\", \"skills\": [\"SQL\"], \"quote\": \"The Database Data Protection team builds products to protect Rubrik customers' database deployments (SQL Server, Oracle) in data centers and in the cloud.\", \"heading\": \"About The Team:\"}], \"pay\": [{\"quote\": \"US Pay Range $131,400 \\u2014 $197,200 USD\", \"unit\": \"unknown\", \"low\": \"131,400\", \"high\": \"197,200\"}], \"published\": \"2026-11-24\"}",
+   "2026-12-27T01:37:22+00:00",
+   "2026-12-27T01:37:22+00:00",
+   null
+  ],
+  [
+   "rubrik",
+   8243737,
+   "{\"board\": \"rubrik\", \"id\": 8243737, \"title\": \"Software Engineer - Product Platform Security\", \"location\": \"Palo Alto, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"Java\", \"Python\", \"C++\", \"Linux\", \"Git\", \"AWS\", \"Azure\", \"GCP\", \"Scala\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor's degree in CS, Software Engineering, or related field, or equivalent practical experience. 0-2 years of software development experience (internships, personal\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"experience\", \"quote\": \"0-2 years of software development experience (internships, personal projects, and bootcamps count)\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"Java\", \"Python\", \"C++\"], \"quote\": \"Strong fundamentals in at least one language (Go, Java, Python, C++, or similar) and in data structures, algorithms, and testing.\", \"heading\": \"What We're Looking For\"}, {\"kind\": \"choice\", \"skills\": [\"Linux\", \"Git\"], \"quote\": \"Comfort with Linux/Unix, Git, and basic networking (TCP/IP, HTTP/HTTPS, DNS).\", \"heading\": \"What We're Looking For\"}, {\"kind\": \"choice\", \"skills\": [\"AWS\", \"Azure\", \"GCP\"], \"quote\": \"Exposure to cloud platforms (AWS, Azure, GCP).\", \"heading\": \"What We're Looking For\"}, {\"kind\": \"work\", \"skills\": [\"Go\", \"Scala\", \"Python\"], \"quote\": \"Design and steer AI to write clean, well-tested code in Go, Scala, or Python for scalable, secure platform services.\", \"heading\": \"What You'll Do\"}], \"pay\": [{\"quote\": \"US Pay Range $131,400 \\u2014 $197,200 USD\", \"unit\": \"unknown\", \"low\": \"131,400\", \"high\": \"197,200\"}], \"published\": \"2026-10-06\"}",
+   "2026-12-27T01:37:22+00:00",
+   "2026-12-27T01:37:22+00:00",
+   null
+  ],
+  [
+   "rubrik",
+   8351288,
+   "{\"board\": \"rubrik\", \"id\": 8351288, \"title\": \"Software Engineer - Virtual Platform\", \"location\": \"Palo Alto, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"C++\", \"Java\", \"Scala\", \"AWS\", \"Azure\", \"GCP\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor / Master in Computer Science or equivalent with 0-1 years of experience.\"}]}, \"levelEvidence\": {\"source\": \"description\", \"field\": \"experience\", \"quote\": \"0-1 years of experience\"}, \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"C++\", \"Java\", \"Scala\"], \"quote\": \"Programming and debugging knowledge in C++, Java, Scala\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"Azure\", \"GCP\"], \"quote\": \"Knowledge in public cloud (AWS, Azure, GCP, OCI)\", \"heading\": \"Preferred Qualifications\"}], \"pay\": [{\"quote\": \"US Pay Range $131,400 \\u2014 $197,200 USD\", \"unit\": \"unknown\", \"low\": \"131,400\", \"high\": \"197,200\"}], \"published\": \"2026-11-11\"}",
+   "2026-12-27T01:37:22+00:00",
+   "2026-12-27T01:37:22+00:00",
+   null
+  ],
+  [
+   "xgh-chicagotradingcampus",
+   4716937005,
+   "{\"board\": \"xgh-chicagotradingcampus\", \"id\": 4716937005, \"title\": \"Associate Engineer - 2027 Start\", \"location\": \"Chicago, IL; New York, NY\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Java\", \"C++\", \"Python\"], \"window\": \"june\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"pursuing a Bachelor\\u2019s or Master\\u2019s degree in Computer Science, Computer Engineering or a similar technical field with Java, C++, or Python experience Strong foundation in an object oriented\"}]}, \"dateQuote\": \"Graduation timeframe between May 2026 - June 2027\", \"levelEvidence\": {\"source\": \"description\", \"field\": \"graduation\", \"quote\": \"Graduation timeframe between May 2026 - June 2027\"}, \"roleQuote\": \"software engineers to join our engineering teams in designing, coding, and testing sophisticated trading tools and risk applications\", \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Java\", \"C++\", \"Python\"], \"quote\": \"You are pursuing a Bachelor\\u2019s or Master\\u2019s degree in Computer Science, Computer Engineering or a similar technical field with Java, C++, or Python experience\", \"heading\": \"What We're Looking For\"}], \"pay\": [{\"quote\": \"Salary Range $200,000 \\u2014 $200,000 USD\", \"unit\": \"unknown\", \"low\": \"200,000\", \"high\": \"200,000\"}], \"submission\": [{\"kind\": \"sameRole\", \"quote\": \"The Chicago and New York job posts are the same job. Please do not apply to both. Pick one and select your location preferences in the application.\"}], \"published\": \"2026-08-03\"}",
+   "2026-12-27T01:37:25+00:00",
+   "2026-12-27T01:37:25+00:00",
    null
   ]
  ],
@@ -1483,12 +1587,6 @@
    null
   ],
   [
-   "launchdarkly",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "fastly",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
@@ -1615,37 +1713,13 @@
    null
   ],
   [
-   "anthropic",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "togetherai",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
   ],
   [
-   "janestreet",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "imc",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "coreweave",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "rubrik",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
@@ -1712,12 +1786,6 @@
   ],
   [
    "ash-ramp",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "ash-notion",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
@@ -1807,12 +1875,6 @@
    null
   ],
   [
-   "ash-langchain",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "ash-attio",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
@@ -1861,12 +1923,6 @@
    null
   ],
   [
-   "xgh-chicagotradingcampus",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
    "ash-harvey",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
@@ -1888,6 +1944,54 @@
    "lv-matchgroup",
    "2026-12-26T16:09:46+00:00",
    "2026-12-26T16:09:46+00:00",
+   null
+  ],
+  [
+   "anthropic",
+   "2026-12-27T01:36:58+00:00",
+   "2026-12-27T01:36:58+00:00",
+   null
+  ],
+  [
+   "ash-langchain",
+   "2026-12-27T01:37:00+00:00",
+   "2026-12-27T01:37:00+00:00",
+   null
+  ],
+  [
+   "ash-notion",
+   "2026-12-27T01:37:00+00:00",
+   "2026-12-27T01:37:00+00:00",
+   null
+  ],
+  [
+   "imc",
+   "2026-12-27T01:37:08+00:00",
+   "2026-12-27T01:37:08+00:00",
+   null
+  ],
+  [
+   "janestreet",
+   "2026-12-27T01:36:57+00:00",
+   "2026-12-27T01:36:57+00:00",
+   null
+  ],
+  [
+   "launchdarkly",
+   "2026-12-27T01:37:09+00:00",
+   "2026-12-27T01:37:09+00:00",
+   null
+  ],
+  [
+   "rubrik",
+   "2026-12-27T01:37:22+00:00",
+   "2026-12-27T01:37:22+00:00",
+   null
+  ],
+  [
+   "xgh-chicagotradingcampus",
+   "2026-12-27T01:37:25+00:00",
+   "2026-12-27T01:37:25+00:00",
    null
   ]
  ],
@@ -2821,6 +2925,84 @@
    "cda906dd-c02a-4bbc-b533-1636d58958ef",
    "7e3118d57e256538fad403585db90a97d567f41cbe9463bfeaf0175bd654e793",
    null
+  ],
+  [
+   "anthropic",
+   "5446014008",
+   "e806dc616844cf2f0eb22043224827fe84a0ca86f905b820cf3df2aac3010a94",
+   null
+  ],
+  [
+   "ash-langchain",
+   "0f35c8e1-9318-411d-929b-04c60e6d8522",
+   "867a062591524ed2ec68c3cde6e9b15ceb62f922de8e34e3ce2fcc8ed68054eb",
+   null
+  ],
+  [
+   "ash-notion",
+   "06c2599d-4dd5-4f97-843f-7194b546f042",
+   "067e195df4f2d584819ea1ca540f47142000d2ab2af87646690cb1d78a836a71",
+   null
+  ],
+  [
+   "imc",
+   "4823836101",
+   "986035f8299550c17214dad61eb27a45dd873ccf1321309cfa2d4efa28c6eae9",
+   null
+  ],
+  [
+   "janestreet",
+   "8631973002",
+   "a7e75efd436865a2d84459c5ebb71dc642ca067b0d4dc38df093821436708328",
+   null
+  ],
+  [
+   "janestreet",
+   "8611307002",
+   "820010225c72210a0648e36e545dd3b16a44a9a56414d009b7d7da2db25a5c72",
+   null
+  ],
+  [
+   "janestreet",
+   "8599644002",
+   "926942d33f68ae927732a31756c60f7e5aa8d6cddaaeca55b7774d58f6039bb9",
+   null
+  ],
+  [
+   "janestreet",
+   "8594541002",
+   "3a61b7b7d70d3996fcf6007cef2b8e17f8cd9332f45d298be478316c32ced3f1",
+   null
+  ],
+  [
+   "launchdarkly",
+   "8234657003",
+   "a212244e2ba1b788278ba14d6af5d5e12e4f903c36a6fea46cbac868fdef88d3",
+   null
+  ],
+  [
+   "rubrik",
+   "8314058",
+   "34585466d828809515999f8762c265691fbf253ef182b0f462bf618881bdf3b0",
+   null
+  ],
+  [
+   "rubrik",
+   "8243737",
+   "cb5d931fb2c42e0b8ab3404737ceeaee665af24f90bbfa88bdd3fb7ab56523ac",
+   null
+  ],
+  [
+   "rubrik",
+   "8351288",
+   "4cd975052a8636a5c540dd125a26a18f1f1f6d2b5e6579daaa8e9eeb3d1e1d2c",
+   null
+  ],
+  [
+   "xgh-chicagotradingcampus",
+   "4716937005",
+   "fc92dd2bf74d1061f9e10d32e79803d119caa3be140c12c44028a911b1a42c53",
+   null
   ]
  ],
  "events": [
@@ -3747,6 +3929,97 @@
    "cda906dd-c02a-4bbc-b533-1636d58958ef",
    "new",
    "2026-12-26T16:09:46+00:00"
+  ],
+  [
+   "2026-12-26",
+   "anthropic",
+   "5446014008",
+   "new",
+   "2026-12-27T01:36:58+00:00"
+  ],
+  [
+   "2026-12-26",
+   "ash-langchain",
+   "0f35c8e1-9318-411d-929b-04c60e6d8522",
+   "new",
+   "2026-12-27T01:37:00+00:00"
+  ],
+  [
+   "2026-12-26",
+   "ash-notion",
+   "06c2599d-4dd5-4f97-843f-7194b546f042",
+   "new",
+   "2026-12-27T01:37:00+00:00"
+  ],
+  [
+   "2026-12-26",
+   "imc",
+   "4823836101",
+   "new",
+   "2026-12-27T01:37:08+00:00"
+  ],
+  [
+   "2026-12-26",
+   "janestreet",
+   "8631973002",
+   "new",
+   "2026-12-27T01:36:57+00:00"
+  ],
+  [
+   "2026-12-26",
+   "janestreet",
+   "8611307002",
+   "new",
+   "2026-12-27T01:36:57+00:00"
+  ],
+  [
+   "2026-12-26",
+   "janestreet",
+   "8599644002",
+   "new",
+   "2026-12-27T01:36:57+00:00"
+  ],
+  [
+   "2026-12-26",
+   "janestreet",
+   "8594541002",
+   "new",
+   "2026-12-27T01:36:57+00:00"
+  ],
+  [
+   "2026-12-26",
+   "launchdarkly",
+   "8234657003",
+   "new",
+   "2026-12-27T01:37:09+00:00"
+  ],
+  [
+   "2026-12-26",
+   "rubrik",
+   "8314058",
+   "new",
+   "2026-12-27T01:37:22+00:00"
+  ],
+  [
+   "2026-12-26",
+   "rubrik",
+   "8243737",
+   "new",
+   "2026-12-27T01:37:22+00:00"
+  ],
+  [
+   "2026-12-26",
+   "rubrik",
+   "8351288",
+   "new",
+   "2026-12-27T01:37:22+00:00"
+  ],
+  [
+   "2026-12-26",
+   "xgh-chicagotradingcampus",
+   "4716937005",
+   "new",
+   "2026-12-27T01:37:25+00:00"
   ]
  ],
  "runs": [
