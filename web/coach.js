@@ -466,7 +466,7 @@
   async function init(){
     wire();
     data=await api("/start",{});
-    $("model").textContent=data.ready?"本机模型 · Qwen3 4B":"模型未安装";
+    $("model").textContent=data.ready?"本机模型 · "+data.model:"模型未安装";
     $("version").textContent="CareerForge "+data.version+"　·　127.0.0.1";
     $("saved").textContent="面试记录仅保存在当前浏览器";
     if(journal.blocked)note("warning","本机记录受到限制或无法读取。不会覆盖原记录，请及时导出。");
@@ -479,7 +479,7 @@
     if(s&&!linked)showSession(s,await matchCode(s,data.files));
     else setup();
     if(data.problem)issue("未找到可核对的岗位职责，可以继续练项目。");
-    if(!data.ready)issue("缺少本地模型，请按 docs/COACH.md 安装。已有面试仍可查看和导出。");
+    if(!data.ready)issue("缺少本地模型。Windows x64 可在项目目录运行 python -m forge.coach_setup --install，完成后刷新。已有面试仍可查看和导出。");
   }
   init().catch(err=>issue(err.message));
 })();

@@ -1,6 +1,8 @@
 """Exercise the local coach with synthetic dialogue, without loading a model."""
 from contextlib import closing
+import hashlib
 import http.client
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -9,8 +11,9 @@ import threading
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
+from zipfile import ZipFile
 
-from forge import coach, coach_model as model
+from forge import coach, coach_model as model, coach_setup as setup
 
 
 def turn():
@@ -21,6 +24,13 @@ def turn():
 
 
 class Inference(unittest.TestCase):
+    def test_configuration_cannot_select_a_remote_service_or_arbitrary_runner(self):
+        for invalid in ("../private.gguf","D:/model.gguf","x.gguf --port 7777","http://example.test/model.gguf"):
+            with patch.dict("os.environ",{"FORGE_COACH_MODEL":invalid}),self.assertRaises(model.Unavailable):
+                model.settings()
+        with patch.dict("os.environ",{"FORGE_COACH_MODEL":"other.gguf","FORGE_COACH_CPU":"1"}):
+            self.assertEqual(model.settings(),("other.gguf",True))
+
     def test_linked_code_uses_distinct_anchors_and_unverified_claims(self):
         req=dict(turn(),angle="failure",claim="I wrote the API.",
                  related={"path":"other.py","start":20,"snippet":"entries = fetch()\nprint(choose(entries))"})
@@ -100,7 +110,7 @@ class Inference(unittest.TestCase):
                 self.assertNotIn("LLAMA_ARG_MODEL_URL",options["env"])
                 self.assertIn("always correct",Path(args[args.index("-f")+1]).read_text("utf8"))
                 return SimpleNamespace(stdout=b'{"line":22,"text":"What if records is empty?"}')
-            with patch.dict("os.environ",{"LLAMA_ARG_MODEL_URL":"unused"}),patch.object(model.subprocess,"run",fake):
+            with patch.dict("os.environ",{"FORGE_COACH_MODEL":model.MODEL,"LLAMA_ARG_MODEL_URL":"unused"}),patch.object(model.subprocess,"run",fake):
                 self.assertEqual(model.generate(turn(),home)["line"],22)
             with patch.object(model.subprocess,"run",side_effect=OSError("private detail")),self.assertRaises(model.Unavailable) as e:
                 model.generate(turn(),home)
@@ -146,6 +156,48 @@ class Inference(unittest.TestCase):
             rows=coach.duties(Path(folder))
             self.assertTrue(rows)
             self.assertTrue(all(item["date"] and item["quote"] for item in rows))
+
+
+class Setup(unittest.TestCase):
+    def test_install_is_explicit_verified_and_never_overwrites_existing_files(self):
+        sample=b"small synthetic asset"
+        item=("fixture.gguf",len(sample),hashlib.sha256(sample).hexdigest(),"https://example.test/fixture")
+        def fail(*args,**kwargs):
+            raise AssertionError("unexpected download")
+        with TemporaryDirectory() as folder,patch.object(setup.shutil,"disk_usage",return_value=SimpleNamespace(free=200_000_000)):
+            home=Path(folder)
+            with self.assertRaises(ValueError):
+                setup.asset(home,item,False,fail)
+            for bad in (sample[1:],b"x"*len(sample),sample+b"x"):
+                with self.assertRaises(ValueError):
+                    setup.asset(home,item,True,lambda *a,**k:BytesIO(bad))
+                self.assertFalse((home/item[0]).exists())
+            path=setup.asset(home,item,True,lambda *a,**k:BytesIO(sample))
+            self.assertEqual(path,setup.asset(home,item,False,fail))
+            self.assertEqual(path,setup.asset(home,item,True,fail))
+            path.write_bytes(b"existing")
+            with self.assertRaises(ValueError):
+                setup.asset(home,item,True,fail)
+            self.assertEqual(path.read_bytes(),b"existing")
+
+    def test_unpack_allows_only_flat_runtime_files_and_detects_changes(self):
+        with TemporaryDirectory() as folder:
+            home=Path(folder)
+            archive=home/"engine.zip"
+            with ZipFile(archive,"w") as z:
+                for name in ("llama-completion.exe","llama.dll","extra.exe","LICENSE-test"):
+                    z.writestr(name,b"synthetic")
+            setup.engine(home,archive,True)
+            setup.engine(home,archive,False)
+            self.assertFalse((home/"bin"/"extra.exe").exists())
+            (home/"bin"/"llama.dll").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                setup.engine(home,archive,True)
+            with ZipFile(archive,"a") as z:
+                z.writestr("../outside.dll",b"bad")
+            with self.assertRaises(ValueError):
+                setup.engine(home,archive,True)
+            self.assertFalse((home/"outside.dll").exists())
 
 
 class Loopback(unittest.TestCase):

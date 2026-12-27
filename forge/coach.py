@@ -57,7 +57,9 @@ def bootstrap():
     except (sqlite3.Error,OSError,ValueError,KeyError,TypeError,RuntimeError):
         jobs=[]
         problem=True
+    name,cpu=coach_model.settings()
     return dict(version=__version__,ready=coach_model.ready(),jobs=jobs,problem=problem,
+                model=("Qwen3 4B" if name==coach_model.MODEL else "自选 GGUF")+(" · CPU" if cpu else ""),
                 files=[dict(path=p,text=(ROOT/p).read_text(encoding="utf8")) for p in FILES])
 
 
@@ -162,6 +164,12 @@ def main():
     cli=argparse.ArgumentParser(description="CareerForge local project interview")
     cli.add_argument("--open",action="store_true",help="open the interview page")
     args=cli.parse_args()
+    try:
+        if not coach_model.ready():
+            print("当前没有检测到本地模型。安装默认模型请运行 python -m forge.coach_setup --install。")
+    except coach_model.Unavailable as exc:
+        print(str(exc))
+        return 1
     try:
         server=LocalServer()
     except OSError:

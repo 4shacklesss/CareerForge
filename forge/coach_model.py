@@ -168,12 +168,22 @@ def parse(raw,schema,request):
         raise Unavailable("模型没有给出可核对的回复。原话已保留，可以重试或切换帮助。") from exc
 
 
+def settings():
+    """No model path or runner flags are accepted from browser requests."""
+    name=os.environ.get("FORGE_COACH_MODEL",MODEL)
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,159}\.gguf",name):
+        raise Unavailable("模型名无效。请配置 .local/coach 下的 GGUF 文件名。")
+    return name,os.environ.get("FORGE_COACH_CPU")=="1"
+
+
 def ready(home=HOME):
-    return (home/"bin"/RUNNER).is_file() and (home/MODEL).is_file()
+    name,_=settings()
+    return (home/"bin"/RUNNER).is_file() and (home/name).is_file()
 
 
 def generate(request,home=HOME):
     message,schema=prompt(request)
+    model,cpu=settings()
     if not ready(home):
         raise Unavailable("未找到本地模型。请按 docs/COACH.md 安装后重试。")
     try:
@@ -182,10 +192,12 @@ def generate(request,home=HOME):
             format_file=Path(tmp)/"response.json"
             source.write_text(message,encoding="utf8",newline="\n")
             format_file.write_text(json.dumps(schema),encoding="utf8")
-            args=[str(home/"bin"/RUNNER),"-m",str(home/MODEL),"--offline","-f",str(source),
+            args=[str(home/"bin"/RUNNER),"-m",str(home/model),"--offline","-f",str(source),
                   "--json-schema-file",str(format_file),"--no-display-prompt","--no-conversation",
                   "--no-warmup","--no-escape","--no-context-shift","-c","8192","-n","430",
-                  "-ngl","99","-t","4","--temp","0.45","--no-perf"]
+                  "-ngl","0" if cpu else "99","-t","4","--temp","0.35","--no-perf"]
+            if cpu:
+                args.extend(["--device","none"])
             # Prompt stays out of command line, process logs and any network server.
             env={k:v for k,v in os.environ.items() if not k.upper().startswith(("LLAMA_","GGML_"))}
             result=subprocess.run(args,cwd=home/"bin",env=env,stdin=subprocess.DEVNULL,

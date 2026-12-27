@@ -12,6 +12,7 @@ __pycache__/
 *.mbox
 *.zip
 *.bundle
+*.gguf
 *.backup.json
 *.pdf
 *.docx
