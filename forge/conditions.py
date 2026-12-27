@@ -76,6 +76,10 @@ US=r"(?:U\.?S\.?|United States)"
 CLEARANCE=r"active (?:Full Scope Poly level )?"+US+r" security clearance"
 ALTERNATIVE=r",? or eligibility and willingness to obtain (?:a "+US+r" security clearance|one)"
 REQUIREMENTS=[
+    ("schedule",r"ability to commit to a full-time \(40 hours/week\) schedule for the duration of "
+                r"the 10-week summer program\."),
+    ("schedule",r"the duration of the internship is 12 weeks\."),
+    ("experience",r"strong experience with Kubernetes in production and container technologies\b"),
     ("authorization",r"this position requires U\.S\. citizenship and a willingness and ability to "
                      r"obtain and maintain a security clearance\."),
     ("education",r"complete your master['’]s degree in Computer Science while gaining professional "

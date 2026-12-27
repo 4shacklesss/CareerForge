@@ -309,7 +309,7 @@
    8929545002,
    "{\"board\": \"twitch\", \"id\": 8929545002, \"title\": \"Software Dev Engineer I - Security Platform\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"AWS\", \"DynamoDB\", \"CI/CD\", \"LLM\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor's degree in Computer Science, Engineering, or equivalent practical experience.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\"], \"quote\": \"Fluency in a modern language (Go or similar).\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as ECS, DynamoDB, Lambda, SQS, and Step Functions\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"CI/CD\"], \"quote\": \"Experience with infrastructure-as-code (e.g., AWS CDK) or CI/CD pipelines.\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Experience integrating AI-assisted development or analysis tools into engineering workflows, such as using LLM-powered tooling, automation, or MCP-style platforms to improve developer productivity or system insight.\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, WA, Seattle - Annually $110,500 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"110,500\", \"high\": \"160,000\", \"market\": \"US, WA, Seattle\"}, {\"quote\": \"US, CA, San Francisco - Annually $127,100 \\u2014 $185,000 USD\", \"unit\": \"year\", \"low\": \"127,100\", \"high\": \"185,000\", \"market\": \"US, CA, San Francisco\"}, {\"quote\": \"US, CA, Irvine - Annually $122,600 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"122,600\", \"high\": \"160,000\", \"market\": \"US, CA, Irvine\"}], \"published\": \"2026-11-04\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Maintain and improve our existing backend services.\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -317,7 +317,7 @@
    8931343002,
    "{\"board\": \"twitch\", \"id\": 8931343002, \"title\": \"Software Dev Engineer I - Security Platform\", \"location\": \"Seattle, WA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"AWS\", \"DynamoDB\", \"CI/CD\", \"LLM\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor's degree in Computer Science, Engineering, or equivalent practical experience.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\"], \"quote\": \"Fluency in a modern language (Go or similar).\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as ECS, DynamoDB, Lambda, SQS, and Step Functions\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"CI/CD\"], \"quote\": \"Experience with infrastructure-as-code (e.g., AWS CDK) or CI/CD pipelines.\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Experience integrating AI-assisted development or analysis tools into engineering workflows, such as using LLM-powered tooling, automation, or MCP-style platforms to improve developer productivity or system insight.\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, WA, Seattle - Annually $110,500 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"110,500\", \"high\": \"160,000\", \"market\": \"US, WA, Seattle\"}, {\"quote\": \"US, CA, San Francisco - Annually $127,100 \\u2014 $185,000 USD\", \"unit\": \"year\", \"low\": \"127,100\", \"high\": \"185,000\", \"market\": \"US, CA, San Francisco\"}, {\"quote\": \"US, CA, Irvine - Annually $122,600 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"122,600\", \"high\": \"160,000\", \"market\": \"US, CA, Irvine\"}], \"published\": \"2026-11-04\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Maintain and improve our existing backend services.\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -325,15 +325,15 @@
    8931345002,
    "{\"board\": \"twitch\", \"id\": 8931345002, \"title\": \"Software Dev Engineer I - Security Platform\", \"location\": \"Irvine, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"AWS\", \"DynamoDB\", \"CI/CD\", \"LLM\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor's degree in Computer Science, Engineering, or equivalent practical experience.\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\"], \"quote\": \"Fluency in a modern language (Go or similar).\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as ECS, DynamoDB, Lambda, SQS, and Step Functions\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"CI/CD\"], \"quote\": \"Experience with infrastructure-as-code (e.g., AWS CDK) or CI/CD pipelines.\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Experience integrating AI-assisted development or analysis tools into engineering workflows, such as using LLM-powered tooling, automation, or MCP-style platforms to improve developer productivity or system insight.\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, WA, Seattle - Annually $110,500 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"110,500\", \"high\": \"160,000\", \"market\": \"US, WA, Seattle\"}, {\"quote\": \"US, CA, San Francisco - Annually $127,100 \\u2014 $185,000 USD\", \"unit\": \"year\", \"low\": \"127,100\", \"high\": \"185,000\", \"market\": \"US, CA, San Francisco\"}, {\"quote\": \"US, CA, Irvine - Annually $122,600 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"122,600\", \"high\": \"160,000\", \"market\": \"US, CA, Irvine\"}], \"published\": \"2026-11-04\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Maintain and improve our existing backend services.\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
    "twitch",
    8971865002,
-   "{\"board\": \"twitch\", \"id\": 8971865002, \"title\": \"Software Engineer I, Ads\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"LLM\", \"Go\", \"TypeScript\", \"React\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or equivalent experience\"}]}, \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Experience using AI coding assistants and LLMs to accelerate development workflows\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"Go\", \"TypeScript\", \"React\"], \"quote\": \"Experience with languages/frameworks we use at Twitch: Golang, Typescript/React\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as DynamoDB, Lambda, SQS, and Kinesis\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"published\": \"2026-12-04\"}",
+   "{\"board\": \"twitch\", \"id\": 8971865002, \"title\": \"Software Engineer I, Ads\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"LLM\", \"Go\", \"TypeScript\", \"React\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or equivalent experience\"}]}, \"experienceQuote\": \"2+ years experience developing software in a professional environment\", \"ruleLimit\": \"\\u76f8\\u5173\\u5f00\\u53d1\\u7ecf\\u9a8c \\u2265 2 \\u5e74\", \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Experience using AI coding assistants and LLMs to accelerate development workflows\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"Go\", \"TypeScript\", \"React\"], \"quote\": \"Experience with languages/frameworks we use at Twitch: Golang, Typescript/React\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as DynamoDB, Lambda, SQS, and Kinesis\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"published\": \"2026-12-04\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -341,7 +341,7 @@
    8949388002,
    "{\"board\": \"twitch\", \"id\": 8949388002, \"title\": \"Software Engineer I, Commerce\", \"location\": \"Seattle, WA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"React\", \"Kotlin\", \"Swift\", \"Objective-C\", \"TypeScript\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or equivalent experience\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"React\", \"Kotlin\", \"Swift\", \"Objective-C\"], \"quote\": \"Proficient coding skills in modern languages and frameworks such as Go, React, Kotlin, Swift, Objective-C etc\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Go\"], \"quote\": \"Experience with languages/frameworks we use at Twitch: React, Typescript, Golang\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as ECS, DynamoDB, Lambda, SQS, and Step Functions\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, WA, Seattle - Annually $110,500 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"110,500\", \"high\": \"160,000\", \"market\": \"US, WA, Seattle\"}, {\"quote\": \"US, CA, San Francisco - Annually $127,100 \\u2014 $185,000 USD\", \"unit\": \"year\", \"low\": \"127,100\", \"high\": \"185,000\", \"market\": \"US, CA, San Francisco\"}], \"published\": \"2026-11-17\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -349,7 +349,7 @@
    8934067002,
    "{\"board\": \"twitch\", \"id\": 8934067002, \"title\": \"Software Engineer I, Commerce\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"React\", \"Kotlin\", \"Swift\", \"Objective-C\", \"TypeScript\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or equivalent experience\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"React\", \"Kotlin\", \"Swift\", \"Objective-C\"], \"quote\": \"Proficient coding skills in modern languages and frameworks such as Go, React, Kotlin, Swift, Objective-C etc\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Go\"], \"quote\": \"Experience with languages/frameworks we use at Twitch: React, Typescript, Golang\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as ECS, DynamoDB, Lambda, SQS, and Step Functions\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, WA, Seattle - Annually $110,500 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"110,500\", \"high\": \"160,000\", \"market\": \"US, WA, Seattle\"}, {\"quote\": \"US, CA, San Francisco - Annually $127,100 \\u2014 $185,000 USD\", \"unit\": \"year\", \"low\": \"127,100\", \"high\": \"185,000\", \"market\": \"US, CA, San Francisco\"}], \"published\": \"2026-11-11\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -357,7 +357,7 @@
    8879673002,
    "{\"board\": \"twitch\", \"id\": 8879673002, \"title\": \"Software Engineer I - Community Growth\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"React Native\", \"AWS\", \"DynamoDB\", \"React\", \"Go\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or prior relevant engineering experiences 1+ years of professional engineering experience building consumer-facing products at scale\"}]}, \"technical\": [{\"kind\": \"preferred\", \"skills\": [\"React Native\"], \"quote\": \"React Native experience\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"AWS experience (ECS, DynamoDB, Lambda, SQS, Step Functions)\", \"heading\": \"Bonus Points\"}, {\"kind\": \"work\", \"skills\": [\"React\"], \"quote\": \"This position is primarily focused on web & mobile frontend development (React heavy for both Web & Mobile) but is expected to be fullstack, with some responsibilities around supporting and maintaining backend systems.\", \"heading\": \"About the Role\"}, {\"kind\": \"work\", \"skills\": [\"Go\"], \"quote\": \"Go, or other backend languages we use at Twitch\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"1+ years of professional engineering experience building consumer-facing products at scale\"}], \"published\": \"2026-10-08\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"This position is primarily focused on web & mobile frontend development (React heavy for both Web & Mobile) but is expected to be fullstack, with some responsibilities around supporting and maintaining backend systems.\"}, {\"area\": \"full\", \"kind\": \"work\", \"quote\": \"This position is primarily focused on web & mobile frontend development (React heavy for both Web & Mobile) but is expected to be fullstack, with some responsibilities around supporting and maintaining backend systems.\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -365,7 +365,7 @@
    8986120002,
    "{\"board\": \"twitch\", \"id\": 8986120002, \"title\": \"Software Engineer I, Creator Monetization\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"TypeScript\", \"Ruby\", \"Java\", \"C++\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or prior relevant engineering experiences 1+ years of software engineering experience Strong understanding of data structures,\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"TypeScript\", \"Ruby\", \"Java\", \"C++\"], \"quote\": \"Proficient experience level in one or more of the following language: Go, Typescript, Ruby, Java, C++\", \"heading\": \"You Have:\"}, {\"kind\": \"work\", \"skills\": [\"Go\", \"TypeScript\"], \"quote\": \"Deliver code with impact : Write and maintain code in Go, TypeScript, or other languages in our stack, with mentorship from senior engineers and tech leads who will help you grow\", \"heading\": \"You Will:\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"1+ years of software engineering experience\"}], \"published\": \"2026-12-17\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -373,7 +373,7 @@
    8906750002,
    "{\"board\": \"twitch\", \"id\": 8906750002, \"title\": \"Software Engineer I - Engagement Growth\", \"location\": \"Seattle, WA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"Java\", \"Python\", \"AWS\", \"React\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"A Bachelor's degree in Computer Science or equivalent industry experience as a Software Engineer Willingness to learn new things and work with a diverse group of people A\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"Java\", \"Python\"], \"quote\": \"Proficiency in Go, Java, Python or another Object-oriented language\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\"], \"quote\": \"Familiarity with AWS infrastructure\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"React\"], \"quote\": \"Coding experience with React\", \"heading\": \"Bonus Points\"}, {\"kind\": \"work\", \"skills\": [\"Go\", \"React\"], \"quote\": \"Backend (Go), Frontend (React)\", \"heading\": \"You Will:\"}], \"pay\": [{\"quote\": \"US, WA, Seattle - Annually $110,500 \\u2014 $160,000 USD\", \"unit\": \"year\", \"low\": \"110,500\", \"high\": \"160,000\", \"market\": \"US, WA, Seattle\"}], \"published\": \"2026-10-21\", \"areaEvidence\": [{\"area\": \"full\", \"kind\": \"work\", \"quote\": \"Learn and contribute across the full stack of our software\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -381,7 +381,7 @@
    8917377002,
    "{\"board\": \"twitch\", \"id\": 8917377002, \"title\": \"Software Engineer I - Engagement Growth\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"React\", \"Kotlin\", \"Swift\", \"Objective-C\", \"TypeScript\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or equivalent experience\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"React\", \"Kotlin\", \"Swift\", \"Objective-C\"], \"quote\": \"Proficient coding skills in modern languages and frameworks such as Go, React, Kotlin, Swift, Objective-C etc\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"React\", \"TypeScript\", \"Go\"], \"quote\": \"Experience with languages/frameworks we use at Twitch: React, Typescript, Golang\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience building software and services using AWS technologies such as ECS, DynamoDB, Lambda, SQS, and Step Functions\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"published\": \"2026-10-26\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"This role is full stack, with responsibilities that include developing for both web and mobile clients, creating backend services, and maintaining those systems.\"}, {\"area\": \"full\", \"kind\": \"work\", \"quote\": \"This role is full stack, with responsibilities that include developing for both web and mobile clients, creating backend services, and maintaining those systems.\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -389,7 +389,7 @@
    8700578002,
    "{\"board\": \"twitch\", \"id\": 8700578002, \"title\": \"Software Engineer I, Payments\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"Ruby\", \"Java\", \"C++\", \"AWS\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Bachelor\\u2019s degree in Computer Science or prior relevant engineering experiences Strong understanding of data structures, algorithms, data modeling and schema design 1+\"}]}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"Ruby\", \"Java\", \"C++\"], \"quote\": \"Proficient experience level in one or more of the following language: Go, Ruby, Java, C++\", \"heading\": \"You Have:\"}, {\"kind\": \"qualification\", \"skills\": [\"AWS\"], \"quote\": \"Familiar with AWS ecosystem\", \"heading\": \"You Have:\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"published\": \"2026-08-14\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -397,7 +397,7 @@
    8993679002,
    "{\"board\": \"twitch\", \"id\": 8993679002, \"title\": \"Software Engineer I, Product Engineering - Discovery & Recommendations\", \"location\": \"San Francisco, CA\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Go\", \"Java\", \"Python\", \"React\", \"GraphQL\", \"iOS\", \"Android\", \"Kafka\", \"Spark\", \"Airflow\", \"AWS\", \"DynamoDB\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Go\", \"Java\", \"Python\", \"React\", \"GraphQL\"], \"quote\": \"Proficiency in at least one backend language (Go, Java, Python or similar) and front-end stack (React, GraphQL), and willingness to work across both\", \"heading\": \"You Have:\"}, {\"kind\": \"preferred\", \"skills\": [\"iOS\", \"Android\"], \"quote\": \"Experience developing mobile experiences on iOS or Android\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"Kafka\", \"Spark\", \"Airflow\"], \"quote\": \"Experience with streaming or batch data processing (Flink, Kafka, Spark, Airflow)\", \"heading\": \"Bonus Points\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"DynamoDB\"], \"quote\": \"Experience with AWS services such as ECS, DynamoDB, Lambda, and SQS, and infrastructure as code\", \"heading\": \"Bonus Points\"}], \"pay\": [{\"quote\": \"US, CA, San Francisco $127,100 \\u2014 $185,000 USD\", \"unit\": \"unknown\", \"low\": \"127,100\", \"high\": \"185,000\", \"lead\": \"The base salary range for this position is listed below.\", \"market\": \"US, CA, San Francisco\"}], \"conditions\": [{\"type\": \"experience\", \"quote\": \"1+ years of industry software development experience (internships do not count toward this)\"}], \"published\": \"2026-12-18\", \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Design, build, and ship backend services that retrieve and rank content at high request volume and low latency.\"}, {\"area\": \"full\", \"kind\": \"work\", \"quote\": \"We are looking for a full-stack product-minded engineer who wants to own features from the ranking logic all the way from ranking logic to what the users see on screen.\"}]}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -405,7 +405,7 @@
    8886748002,
    "{\"board\": \"twitch\", \"id\": 8886748002, \"title\": \"Undergrad Software Engineering Intern (Grad Year: Spring 2028)\", \"location\": \"San Francisco, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"title\", \"quote\": \"Undergrad Software Engineering Intern (Grad Year: Spring 2028)\"}, {\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"undergraduate students at North American colleges/universities with Spring 2028 graduation dates.\"}]}, \"pay\": [{\"quote\": \"base pay for this position ranges from $42.5/hr in our lowest geographic market up to $88.94/hr\", \"unit\": \"hour\", \"low\": \"42.5\", \"high\": \"88.94\"}], \"published\": \"2026-10-22\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -413,7 +413,7 @@
    8886605002,
    "{\"board\": \"twitch\", \"id\": 8886605002, \"title\": \"Undergrad Software Engineering Intern (Grad Year: Winter 2027)\", \"location\": \"San Francisco, CA\", \"kind\": \"intern\", \"areas\": [], \"skills\": [], \"window\": \"winter\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"title\", \"quote\": \"Undergrad Software Engineering Intern (Grad Year: Winter 2027)\"}, {\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"undergraduate students at North American colleges/universities with Winter 2027**\"}]}, \"dateQuote\": \"Graduation Year: Winter 2027 or Spring/Summer 2028\", \"pay\": [{\"quote\": \"base pay for this position ranges from $42.5/hr in our lowest geographic market up to $88.94/hr\", \"unit\": \"hour\", \"low\": \"42.5\", \"high\": \"88.94\"}], \"published\": \"2026-10-22\"}",
    "2026-12-26T02:40:04+00:00",
-   "2026-12-26T16:01:31+00:00",
+   "2026-12-27T01:37:24+00:00",
    null
   ],
   [
@@ -1823,6 +1823,38 @@
    "2026-12-27T01:55:30+00:00",
    "2026-12-27T01:55:30+00:00",
    null
+  ],
+  [
+   "xlv-bosonai",
+   "2b520a0f-556a-4dc2-a5a7-d8845a921335",
+   "{\"board\": \"xlv-bosonai\", \"id\": \"2b520a0f-556a-4dc2-a5a7-d8845a921335\", \"title\": \"Software Engineer - Platform & Application\", \"location\": \"Santa Clara HQ, United States\", \"kind\": \"grad\", \"areas\": [], \"skills\": [\"Python\", \"Go\", \"Java\", \"Rust\", \"C++\", \"AWS\", \"GCP\", \"Docker\", \"Kubernetes\", \"CI/CD\", \"LLM\", \"Kafka\", \"Spark\", \"Airflow\"], \"window\": \"unknown\", \"reason\": \"\\u5c97\\u4f4d\\u6b63\\u6587\\u5305\\u542b\\u521d\\u7ea7\\u62db\\u8058\\u7ebf\\u7d22\\u3002\\u8bf7\\u6838\\u5bf9\\u7ecf\\u9a8c\\u8981\\u6c42\\u3001\\u6bd5\\u4e1a\\u65f6\\u95f4\\u548c\\u5b9e\\u9645\\u5de5\\u4f5c\\u5185\\u5bb9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"levelEvidence\": {\"source\": \"description\", \"field\": \"experience\", \"quote\": \"0\\u20132 years of professional software engineering experience (internships, co-ops, and strong personal or open-source projects count), or a recent CS degree with equivalent hands-on work\"}, \"technical\": [{\"kind\": \"choice\", \"skills\": [\"Python\", \"Go\", \"Java\", \"Rust\", \"C++\"], \"quote\": \"Proficiency in at least one language such as Python, Go, Java, Rust, or C++, and a willingness to pick up new ones.\", \"heading\": \"Qualifications\", \"headingSource\": \"list\"}, {\"kind\": \"choice\", \"skills\": [\"AWS\", \"GCP\", \"Docker\", \"Kubernetes\", \"CI/CD\"], \"quote\": \"Familiarity with the basics of cloud infrastructure (AWS/GCP), containers (Docker/K8s), version control, and CI/CD \\u2014 or clear enthusiasm to learn them quickly.\", \"heading\": \"Qualifications\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"LLM\"], \"quote\": \"Coursework, projects, or internship experience touching LLM serving, retrieval, or agentic systems.\", \"heading\": \"Bonus points\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"Kafka\", \"Spark\", \"Airflow\"], \"quote\": \"Exposure to data pipeline tools (Kafka/Kinesis, Spark/Flink, Airflow) or agent frameworks.\", \"heading\": \"Bonus points\", \"headingSource\": \"list\"}, {\"kind\": \"mention\", \"skills\": [\"LLM\"], \"quote\": \"Driven by a passion for cutting-edge AI research, particularly in the transformative areas of large language models and agentic systems, our mission is to tackle the most complex real-world problems for businesses and unlock significant value.\"}], \"areaEvidence\": [{\"area\": \"backend\", \"kind\": \"work\", \"quote\": \"Help build and maintain distributed services that back our model API products, including request routing, rate limiting, and multi-tenant isolation, under the guidance of senior engineers.\"}, {\"area\": \"ai\", \"kind\": \"work\", \"quote\": \"Contribute to the core platform infrastructure: the API serving layer, state management, policy enforcement, and execution runtime for agentic workflows \\u2014 starting with well-scoped components and taking on broader ownership as you grow.\"}, {\"area\": \"data\", \"kind\": \"work\", \"quote\": \"Build and maintain pieces of our data pipelines (ETL/ELT) for API logs, usage analytics, and billing, with a focus on data correctness and freshness.\"}], \"fieldsChecked\": true, \"boardPay\": [{\"source\": \"salaryRange\", \"unit\": \"year\", \"interval\": \"per-year-salary\", \"currency\": \"USD\", \"low\": \"150000\", \"high\": \"270000\"}], \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"onsite\", \"quote\": \"onsite\"}], \"mode\": \"onsite\"}}",
+   "2026-12-27T08:00:07+00:00",
+   "2026-12-27T08:00:07+00:00",
+   null
+  ],
+  [
+   "xlv-woven-by-toyota",
+   "11749443-9b77-4ab9-8f88-3a60a73fcbcd",
+   "{\"board\": \"xlv-woven-by-toyota\", \"id\": \"11749443-9b77-4ab9-8f88-3a60a73fcbcd\", \"title\": \"Machine Learning Engineer, Vehicle Pose Sensor Fusion (Internship)\", \"location\": \"Palo Alto, CA, United States\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Python\", \"PyTorch\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": true, \"degree\": {\"status\": \"advanced\", \"evidence\": [{\"kind\": \"track\", \"source\": \"description\", \"quote\": \"Currently pursuing a Master's or PhD degree in Computer Science, Robotics, Electrical Engineering, or a related field with a focus on Deep Learning, Computer Vision, or Automated Driving.\"}]}, \"technical\": [{\"kind\": \"required\", \"skills\": [\"Python\", \"PyTorch\"], \"quote\": \"Strong programming skills in Python and ML development with PyTorch\", \"heading\": \"MINIMUM QUALIFICATIONS\", \"headingSource\": \"list\"}], \"pay\": [{\"quote\": \"base pay for this position ranges from $30 - $55 per hour\", \"unit\": \"hour\", \"low\": \"30\", \"high\": \"55\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The duration of the internship is 12 weeks.\"}], \"fieldsChecked\": true, \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}], \"mode\": \"hybrid\"}}",
+   "2026-12-27T08:00:09+00:00",
+   "2026-12-27T08:00:09+00:00",
+   null
+  ],
+  [
+   "xlv-woven-by-toyota",
+   "bdfc9bba-b623-4c73-a45e-88341a15bc4c",
+   "{\"board\": \"xlv-woven-by-toyota\", \"id\": \"bdfc9bba-b623-4c73-a45e-88341a15bc4c\", \"title\": \"Machine Learning Platform Engineer (Internship)\", \"location\": \"Palo Alto, CA, United States\", \"kind\": \"intern\", \"areas\": [\"data\"], \"skills\": [\"Kubernetes\", \"Python\", \"Go\", \"AWS\", \"GCP\", \"CI/CD\"], \"window\": \"unknown\", \"reason\": \"\\u6807\\u9898\\u548c\\u5730\\u70b9\\u7b26\\u5408\\u521d\\u7b5b\\u3002\\u6280\\u80fd\\u6765\\u81ea\\u63cf\\u8ff0\\u4e2d\\u7684\\u5173\\u952e\\u8bcd\\uff0c\\u5177\\u4f53\\u8981\\u6c42\\u5f85\\u6838\\u5bf9\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a Bachelor's or Master's degree in Computer Science, AI/ML, or a similar field\"}]}, \"technical\": [{\"kind\": \"required\", \"skills\": [\"Kubernetes\"], \"quote\": \"Strong experience with Kubernetes in production and container technologies\", \"heading\": \"MINIMUM QUALIFICATIONS\", \"headingSource\": \"list\"}, {\"kind\": \"choice\", \"skills\": [\"Python\", \"Go\"], \"quote\": \"Experience with Python, Golang, or related programming languages\", \"heading\": \"MINIMUM QUALIFICATIONS\", \"headingSource\": \"list\"}, {\"kind\": \"preferred\", \"skills\": [\"AWS\", \"GCP\"], \"quote\": \"Working knowledge of cloud infrastructure (e.g., AWS, GCP)\", \"heading\": \"NICE TO HAVES\", \"headingSource\": \"list\"}, {\"kind\": \"work\", \"skills\": [\"CI/CD\"], \"quote\": \"Work closely with teammates to establish and improve development standardsImplement CI/CD best practices for our services.\", \"heading\": \"RESPONSIBILITIES\", \"headingSource\": \"list\"}], \"pay\": [{\"quote\": \"base pay for this position ranges from $30 - $55 per hour\", \"unit\": \"hour\", \"low\": \"30\", \"high\": \"55\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"The duration of the internship is 12 weeks.\"}, {\"type\": \"experience\", \"quote\": \"Strong experience with Kubernetes in production and container technologies\"}], \"fieldsChecked\": true, \"workplace\": {\"evidence\": [{\"source\": \"field\", \"mode\": \"hybrid\", \"quote\": \"hybrid\"}], \"mode\": \"hybrid\"}}",
+   "2026-12-27T08:00:09+00:00",
+   "2026-12-27T08:00:09+00:00",
+   null
+  ],
+  [
+   "xgh-appian",
+   8041237,
+   "{\"board\": \"xgh-appian\", \"id\": 8041237, \"title\": \"Software Engineering Intern\", \"location\": \"McLean, Virginia\", \"kind\": \"intern\", \"areas\": [], \"skills\": [\"LLM\"], \"window\": \"student\", \"reason\": \"\\u5df2\\u4ece\\u5c97\\u4f4d\\u63cf\\u8ff0\\u4e2d\\u63d0\\u53d6\\u6bd5\\u4e1a\\u6761\\u4ef6\\uff0c\\u8bf7\\u5bf9\\u7167\\u539f\\u6587\\u786e\\u8ba4\\u5b66\\u671f\\u548c\\u65f6\\u95f4\\u8303\\u56f4\\u3002\", \"check\": \"\\u8bf7\\u786e\\u8ba4\\u62db\\u8058\\u5e74\\u4efd\\u3001\\u6bd5\\u4e1a\\u7a97\\u53e3\\u3001\\u5de5\\u4f5c\\u5730\\u70b9\\u4e0e\\u7ecf\\u9a8c\\u8981\\u6c42\\u3002\", \"quote\": \"\", \"reviewed\": null, \"higher\": false, \"degree\": {\"status\": \"bachelor\", \"evidence\": [{\"kind\": \"bachelor\", \"source\": \"description\", \"quote\": \"Currently pursuing a Bachelor\\u2019s or Master\\u2019s degree in Computer Science or Computer Engineering with a strong academic record.Must be returning to school following the completion of the Summer 2027\"}]}, \"dateQuote\": \"Must be returning to school following the completion of the Summer 2027 internship to continue degree requirements\", \"noSponsorQuote\": \"At this time, Appian will not sponsor a new applicant for employment authorization for this position\", \"technical\": [{\"kind\": \"qualification\", \"skills\": [\"LLM\"], \"quote\": \"Proven fluency in AI and LLMs, encompassing both the strategic development of AI-powered platform capabilities and the hands-on application of AI tools to accelerate daily workflows.\"}], \"areaEvidence\": [{\"area\": \"full\", \"kind\": \"work\", \"quote\": \"Develop Clean Software: Apply your knowledge of data structures, algorithms, and object-oriented programming to contribute to full-stack components and engineering tasks.\"}], \"conditions\": [{\"type\": \"schedule\", \"quote\": \"Ability to commit to a full-time (40 hours/week) schedule for the duration of the 10-week summer program.\"}], \"published\": \"2026-07-23\"}",
+   "2026-12-27T08:00:15+00:00",
+   "2026-12-27T08:00:15+00:00",
+   null
   ]
  ],
  "syncs": [
@@ -1924,12 +1956,6 @@
   ],
   [
    "pinterest",
-   "2026-12-26T16:01:31+00:00",
-   "2026-12-26T16:01:31+00:00",
-   null
-  ],
-  [
-   "twitch",
    "2026-12-26T16:01:31+00:00",
    "2026-12-26T16:01:31+00:00",
    null
@@ -2520,6 +2546,30 @@
    "xash-benchling",
    "2026-12-27T01:55:30+00:00",
    "2026-12-27T01:55:30+00:00",
+   null
+  ],
+  [
+   "twitch",
+   "2026-12-27T01:37:24+00:00",
+   "2026-12-27T01:37:24+00:00",
+   null
+  ],
+  [
+   "xlv-bosonai",
+   "2026-12-27T08:00:07+00:00",
+   "2026-12-27T08:00:07+00:00",
+   null
+  ],
+  [
+   "xlv-woven-by-toyota",
+   "2026-12-27T08:00:09+00:00",
+   "2026-12-27T08:00:09+00:00",
+   null
+  ],
+  [
+   "xgh-appian",
+   "2026-12-27T08:00:15+00:00",
+   "2026-12-27T08:00:15+00:00",
    null
   ]
  ],
@@ -3890,6 +3940,30 @@
    "xash-benchling",
    "d82e6d15-38c5-401c-b5fb-62eee2567005",
    "562c210a44eb2b10217863f7beda5105191d322eae09e6d6eec2fb950e720144",
+   null
+  ],
+  [
+   "xlv-bosonai",
+   "2b520a0f-556a-4dc2-a5a7-d8845a921335",
+   "73a204641c33fa8df87e542b8944266287e219bc1c006b9ba39c51dfa553a2df",
+   null
+  ],
+  [
+   "xlv-woven-by-toyota",
+   "11749443-9b77-4ab9-8f88-3a60a73fcbcd",
+   "cc31c23d3f53f5d979d67ca26f0679d9d3c5bb98f3080e392dc6191a6729167a",
+   null
+  ],
+  [
+   "xlv-woven-by-toyota",
+   "bdfc9bba-b623-4c73-a45e-88341a15bc4c",
+   "17e376a293954958085730e3509c2d6e33608daa94f462f307087bbcbb608887",
+   null
+  ],
+  [
+   "xgh-appian",
+   "8041237",
+   "72190fe9528f571c23f89322c96298cfeef187fd2665d143ee30572b6b1f1249",
    null
   ]
  ],
@@ -5328,6 +5402,34 @@
    "d82e6d15-38c5-401c-b5fb-62eee2567005",
    "new",
    "2026-12-27T01:55:30+00:00"
+  ],
+  [
+   "2026-12-27",
+   "xlv-bosonai",
+   "2b520a0f-556a-4dc2-a5a7-d8845a921335",
+   "baseline",
+   "2026-12-27T08:00:07+00:00"
+  ],
+  [
+   "2026-12-27",
+   "xlv-woven-by-toyota",
+   "11749443-9b77-4ab9-8f88-3a60a73fcbcd",
+   "baseline",
+   "2026-12-27T08:00:09+00:00"
+  ],
+  [
+   "2026-12-27",
+   "xlv-woven-by-toyota",
+   "bdfc9bba-b623-4c73-a45e-88341a15bc4c",
+   "baseline",
+   "2026-12-27T08:00:09+00:00"
+  ],
+  [
+   "2026-12-27",
+   "xgh-appian",
+   "8041237",
+   "baseline",
+   "2026-12-27T08:00:15+00:00"
   ]
  ],
  "runs": [
@@ -7607,6 +7709,270 @@
    "tracked",
    143,
    7,
+   "more:"
+  ],
+  [
+   "xash-mintlify",
+   "ash",
+   "Mintlify",
+   "Mintlify",
+   "2026-12-27",
+   "empty",
+   5,
+   0,
+   "more:"
+  ],
+  [
+   "xlv-bosonai",
+   "lv",
+   "bosonai",
+   "bosonai",
+   "2026-12-27",
+   "tracked",
+   9,
+   1,
+   "more:"
+  ],
+  [
+   "xgh-coursera",
+   "gh",
+   "coursera",
+   "coursera",
+   "2026-12-27",
+   "error",
+   0,
+   0,
+   "more:network"
+  ],
+  [
+   "xash-cartesia",
+   "ash",
+   "cartesia",
+   "cartesia",
+   "2026-12-27",
+   "empty",
+   22,
+   0,
+   "more:"
+  ],
+  [
+   "xlv-woven-by-toyota",
+   "lv",
+   "woven-by-toyota",
+   "woven-by-toyota",
+   "2026-12-27",
+   "tracked",
+   183,
+   1,
+   "more:"
+  ],
+  [
+   "xgh-gleanwork",
+   "gh",
+   "gleanwork",
+   "Glean",
+   "2026-12-27",
+   "empty",
+   111,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-anaplan",
+   "gh",
+   "anaplan",
+   "Anaplan",
+   "2026-12-27",
+   "empty",
+   122,
+   0,
+   "more:"
+  ],
+  [
+   "xash-cohere",
+   "ash",
+   "cohere",
+   "cohere",
+   "2026-12-27",
+   "empty",
+   141,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-atomicmachines",
+   "gh",
+   "atomicmachines",
+   "Atomic Machines",
+   "2026-12-27",
+   "empty",
+   16,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-axon",
+   "gh",
+   "axon",
+   "Axon",
+   "2026-12-27",
+   "empty",
+   447,
+   0,
+   "more:"
+  ],
+  [
+   "xash-d-matrix",
+   "ash",
+   "d-Matrix",
+   "d-Matrix",
+   "2026-12-27",
+   "empty",
+   39,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-attentive",
+   "gh",
+   "attentive",
+   "Attentive",
+   "2026-12-27",
+   "empty",
+   35,
+   0,
+   "more:"
+  ],
+  [
+   "xash-crusoe",
+   "ash",
+   "Crusoe",
+   "Crusoe",
+   "2026-12-27",
+   "empty",
+   243,
+   0,
+   "more:"
+  ],
+  [
+   "xlv-asapp-2",
+   "lv",
+   "asapp-2",
+   "asapp-2",
+   "2026-12-27",
+   "empty",
+   14,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-appian",
+   "gh",
+   "appian",
+   "Appian Corporation",
+   "2026-12-27",
+   "tracked",
+   157,
+   1,
+   "more:"
+  ],
+  [
+   "xash-astronomer",
+   "ash",
+   "astronomer",
+   "astronomer",
+   "2026-12-27",
+   "empty",
+   19,
+   0,
+   "more:"
+  ],
+  [
+   "xlv-shieldai",
+   "lv",
+   "shieldai",
+   "shieldai",
+   "2026-12-27",
+   "error",
+   0,
+   0,
+   "more:unlisted"
+  ],
+  [
+   "xgh-eventsandinterns",
+   "gh",
+   "eventsandinterns",
+   "eventsandinterns",
+   "2026-12-27",
+   "error",
+   0,
+   0,
+   "more:unlisted"
+  ],
+  [
+   "xgh-internshiplist2000",
+   "gh",
+   "internshiplist2000",
+   "internshiplist2000",
+   "2026-12-27",
+   "error",
+   0,
+   0,
+   "more:unlisted"
+  ],
+  [
+   "xgh-acluinternships",
+   "gh",
+   "acluinternships",
+   "ACLU - Internships",
+   "2026-12-27",
+   "empty",
+   15,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-ctccampusboard",
+   "gh",
+   "ctccampusboard",
+   "CTC Campus - External, Not Advertised",
+   "2026-12-27",
+   "duplicate",
+   2,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-integrainterns",
+   "gh",
+   "integrainterns",
+   "Integra FEC - Internships",
+   "2026-12-27",
+   "empty",
+   6,
+   0,
+   "more:"
+  ],
+  [
+   "xgh-alphaawmnaearlycareers",
+   "gh",
+   "alphaawmnaearlycareers",
+   "alphaawmnaearlycareers",
+   "2026-12-27",
+   "error",
+   0,
+   0,
+   "more:network"
+  ],
+  [
+   "xgh-fccincinnati",
+   "gh",
+   "fccincinnati",
+   "Fussball Club Cincinnati LLC (“FC Cincinnati”)",
+   "2026-12-27",
+   "empty",
+   23,
+   0,
    "more:"
   ]
  ]

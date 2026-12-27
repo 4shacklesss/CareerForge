@@ -33,20 +33,23 @@ _EXCLUDE = re.compile(
 # Keep a duty verb close to the technology and its object. In particular,
 # 'collaborate with backend engineers' is not a server implementation task.
 _BACK = re.compile(
+    r"\bdistributed services that back (?:the|our) model API products\b|"
     r"\bback[ -]?end (?:[\w-]+ ){0,2}(?:applications?|architectures?|code|"
     r"infrastructure|services?|systems?|APIs?|platforms?|components?|features?|workflows?)\b|"
     r"\b(?:frontend|front-end)\b.{0,72}\b(?:and|to) (?:[\w/.-]+ ){0,3}back[ -]?end\b", re.I)
-_FULL = re.compile(r"\bfull[ -]?stack (?:[\w-]+ ){0,3}(?:features?|software|products?|"
+_FULL = re.compile(r"\bfull[ -]?stack (?:[\w-]+ ){0,3}(?:features?|software|products?|components?|"
                    r"development|applications?|services?|experiences?|systems?|solutions?)\b|"
                    r"\bacross (?:the |our )?full[ -]?stack\b|"
                    r"\bUI components and back[- ]?end workflows\b", re.I)
 _AI = re.compile(r"\b(?:agentic (?:AI )?(?:applications?|solutions?|workflows?|services?)|"
                  r"LLM[- ](?:based |powered )?(?:workflows?|integrations?|applications?|features?|pipelines?)|"
                  r"(?:AI|model)[- ]powered (?:features?|applications?|experiences?)|"
-                 r"AI (?:agents?|applications?|features?)|generative AI|large language models?)\b", re.I)
+                 r"AI (?:agents?|applications?|features?)|generative AI|large language models?|"
+                 r"distributed services that back (?:the|our) model API products)\b", re.I)
 _ML = re.compile(r"\b(?:(?:machine[- ]learning|ML)[- ](?:models?|algorithms?|solutions?|"
                  r"frameworks?|pipelines?|systems?|infrastructure|applications?)|"
-                 r"(?:training|deployment|serving) of [\w-]+ ML models?|big data pipelines?)\b", re.I)
+                 r"(?:training|deployment|serving) of [\w-]+ ML models?|big data pipelines?|"
+                 r"data pipelines(?= \(ETL/ELT\) for API logs))\b", re.I)
 _PATTERNS = (("backend", _BACK), ("full", _FULL), ("ai", _AI), ("data", _ML))
 _AI_TOOL = re.compile(r"\b(?:AI[- ](?:powered |assisted )?(?:development |coding )?tools?|"
                       r"developer productivity|accelerate development|engineering workflows?|"

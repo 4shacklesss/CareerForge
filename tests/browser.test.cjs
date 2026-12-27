@@ -83,6 +83,9 @@ test("midyear cutoffs preserve the exact month while summer is unresolved",()=>{
   const a={...jobs[0],limit:"",higher:false,missing:null,levelEvidence:proof};
   assert.equal(Forge.filter([a],blank,{...opt,conditionMode:"experience"}).length,1);
   assert.equal(Forge.filter([{...a,levelEvidence:alternative}],blank,{...opt,conditionMode:"experience"}).length,1);
+  const required={...a,limit:"相关开发经验 ≥ 2 年",levelEvidence:null,experienceQuote:"2+ years of professional software engineering experience"};
+  assert.equal(Forge.filter([required],blank,{...opt,conditionMode:"experience"}).length,0);
+  assert.equal(Forge.filter([required],blank,{...opt,conditionMode:"experience",more:true}).length,1);
 });
 
 test("differences use source evidence while omitting personal text, dated activity and stale conditions",()=>{

@@ -35,6 +35,10 @@ def install(db):
 
 
 def identity(name):
+    # A campus board may publish parallel pages for its website and external
+    # links with different posting IDs. Compare the campus label, preserving
+    # the original name and board for display and historical links.
+    name=re.sub(r"(?i)(\bcampus)\s*-\s*(?:website|external, not advertised)$",r"\1",name)
     return re.sub("[^a-z0-9]","",name.lower())
 
 
@@ -181,7 +185,14 @@ def evaluate(board,provider,slug,data,sites,qualifies):
     posts=feeds.validate(data,provider)
     name=slug
     if provider=="gh":
-        names={r.get("company_name") for r in posts.values()}
+        # Only ordinary outer spaces are formatting. Control characters,
+        # ambiguous identities and invalid types still fail closed.
+        names=set()
+        for r in posts.values():
+            raw=r.get("company_name")
+            if not isinstance(raw,str) or len(raw)>120 or not valid_name(raw.strip(" ")):
+                raise ValueError("invalid company identity")
+            names.add(raw.strip(" "))
         if len(names)!=1 or not valid_name(name:=names.pop()):
             raise ValueError("inconsistent company identity")
     # Lever and Ashby hosts and paths are verified by feeds.adapt. Their
@@ -189,6 +200,8 @@ def evaluate(board,provider,slug,data,sites,qualifies):
     identities={identity(t) for _,s,n in sites.values() for t in (s,n)}
     if {identity(name),identity(slug)} & identities:
         return name,"duplicate",len(posts),0
+    if re.search(r"\b(?:not advertised|internal only|do not publish)\b",name,re.I):
+        raise ValueError("not a public discovery board")
     matched=sum(1 for post in posts.values() if qualifies(board,post))
     return name,"tracked" if matched else "empty",len(posts),matched
 

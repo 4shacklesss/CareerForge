@@ -35,7 +35,8 @@ REQUIRED = re.compile(
     r"|must be (?:currently )?(?:pursuing|enrolled in|working towards?))"
     r"\s+(?:an? )?(?:"+GRAD+r"|graduate (?:degree|program) \((?:master['’]?s or )?ph\.?d\.?\))"
     r"(?!\w)(?:(?: or |/)(?:"+GRAD+r"|m\.?s\.?)(?!\w))?(?: (?:degree|program))?",re.I)
-TRACK = re.compile(r"\bopen to masters or PhD students entering their final year of study\b",re.I)
+TRACK = re.compile(r"\b(?:open to masters or PhD students entering their final year of study|"
+                   r"currently pursuing a master['’]?s or ph\.?d\.? degree in\b)",re.I)
 PREFERENCE = re.compile(
     r"\b(?:we prefer|preferred qualifications|desirable candidates|nice[- ]to[- ]have)\b"
     r"[: -]{1,6}(?:(?:currently )?(?:pursuing|(?:students )?enrolled in|working towards?) )?"
@@ -105,6 +106,9 @@ def classify(title,text):
                 if re.match(r"\s+(?:are |is )?(?:not (?:eligible|accepted|sufficient)|excluded)",after,re.I):
                     continue
             if kind in ("required","track"):
+                if kind=="track" and re.search(r"\b(?:mentors?|mentoring|team members?|working with|"
+                                               r"colleagues|former interns?|collaborate with)\b",before,re.I):
+                    continue
                 if SOFT.search(after) or ALTERNATIVE.search(after) or TITLE_BA.search(after) or "?" in after[:45]:
                     continue
                 if re.match(r"\s*(?:or\b|/|,?\s*unless\b)",after,re.I):

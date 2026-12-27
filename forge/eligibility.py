@@ -33,6 +33,8 @@ DATE_RULES = (
                 r"(?=\.|$|[; ]+(?:you (?:have|are|will|can)|required skills|must have)\b)"),
     ("dec", "", r"graduating (?:in )?december 2027 or later"),
     ("student", "", r"(?:must graduate before summer|graduating by june) 2028"),
+    ("student", "", r"must be returning to school following the completion of the Summer 2027 internship "
+                    r"to continue degree requirements(?=\.|$)"),
     ("student", "", r"on track to graduate with a bachelor[’']s in computer science or a related "
                      r"technical field by june 2028"),
     ("winter", "", r"graduation (?:date of|year:) winter 2027 or spring(?:/summer)? 2028"),
@@ -41,6 +43,12 @@ DATE_RULES = (
 DATES = [(window,limit,re.compile(r"\b"+pattern+r"\b",re.I)) for window,limit,pattern in DATE_RULES]
 EXPERIENCE = re.compile(r"\bthis role requires ([3-9])(?:[-–][4-9])? years of full-time,? "
                         r"post-graduation work experience\b",re.I)
+WORK_MINIMUM = re.compile(
+    r"\b([2-9])\+ years (?:experience developing software in a professional environment|"
+    r"of full[- ]stack development(?: \([^()]{1,68}\))?|of professional software engineering experience)"
+    r"(?!\w|\s*\()",re.I)
+WORK_HEADING=re.compile(r"\b(?:you have|what you bring|required qualifications|minimum qualifications|"
+                        r"minimum requirements|what you need)\b",re.I)
 SPONSOR = re.compile(
     r"\b(?:we do sponsor and take over sponsorship of employment visas for this role\.|"
     r"we['’]re happy to sponsor international candidates \(e\.g\., STEM OPT, OPT, H1B, O1, TN\)\.)",re.I)
@@ -53,6 +61,7 @@ NO_SPONSOR = re.compile(
     r"|this (?:role|position) is not eligible for (?:immigration|visa) sponsorship"
     r"|visa sponsorship is not available for (?:this (?:role|position)|our new grad positions)"
     r"|employment visa sponsorship is not offered for this position"
+    r"|at this time, [A-Za-z][\w-]{1,28} will not sponsor a new applicant for employment authorization for this position"
     r"|we (?:do not|cannot) (?:provide|offer) (?:visa|immigration) sponsorship for this (?:role|position))"
     r"(?=\.|$| Location:)",re.I)
 CAUTION = re.compile(r"\bthe company may not be able to employ candidates\b.{0,160}?"
@@ -98,6 +107,19 @@ def extract(text):
     if exp and not contextual(text,exp.start()):
         facts["experienceQuote"]=exp.group()
         facts.setdefault("ruleLimit",f"毕业后全职经验 ≥ {exp.group(1)} 年")
+    if not exp:
+        for work in WORK_MINIMUM.finditer(text):
+            before=text[max(0,work.start()-130):work.start()]
+            tail=text[work.end():work.end()+80]
+            if (not WORK_HEADING.search(before) or contextual(text,work.start()) or
+                    re.search(r"\b(?:equivalent|degree|preferred|optional|not required)\b",work.group(),re.I) or
+                    re.search(r"\b(?:preferred|example|nice to have|bonus|team has|combined|up to|"
+                              r"less than|no more than|other positions?)\b",before,re.I) or
+                    re.match(r"\s*[,;]?\s*(?:or\b|/|unless\b|optional\b|preferred\b|is (?:not|preferred)\b|\?)",tail,re.I)):
+                continue
+            facts["experienceQuote"]=work.group()
+            facts.setdefault("ruleLimit",f"相关开发经验 ≥ {work.group(1)} 年")
+            break
     yes,no,maybe=SPONSOR.search(text),NO_SPONSOR.search(text),CAUTION.search(text)
     if maybe:
         facts["visaCaution"]=maybe.group()

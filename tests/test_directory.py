@@ -27,6 +27,22 @@ def public(name="Sample Tools",pid=10,**kw):
 
 
 class DirectoryTests(unittest.TestCase):
+    def test_trim_spacing_but_not_control_characters_on_public_names(self):
+        def check(data,sites=None):
+            return directory.evaluate("xgh-newco","gh","newco",data,sites or {},catalog.is_target)
+        self.assertEqual(check(public(name="  Sample Inc. ")),("Sample Inc.","tracked",1,1))
+        both=board(dict(post(1),company_name="Sample Inc. "),dict(post(2),company_name="Sample Inc."))
+        self.assertEqual(check(both),("Sample Inc.","tracked",2,2))
+        for raw in [" \tSample",None,"\nSample","Name<"," "*25,"A"*121,"Demo - Internal Only"]:
+            with self.subTest(raw=raw),self.assertRaises(ValueError):
+                check(public(name=raw))
+        sites={"xgh-campus":("gh","campus","Sample Campus - Website")}
+        duplicate=public(name="Sample Campus - External, Not Advertised")
+        self.assertEqual(check(duplicate,sites)[1],"duplicate")
+        with self.assertRaises(ValueError):
+            check(duplicate)
+        self.assertEqual(check(public(name="Another Campus - Website"),sites)[1],"tracked")
+
     def setUp(self):
         root=TemporaryDirectory()
         self.addCleanup(root.cleanup)

@@ -29,7 +29,10 @@ DESCRIPTION={
         r"\bthis position is specifically designed for recent graduates who are ready to continue "
         r"their education while beginning their professional software development careers\b",re.I),
     "experience":re.compile(
-        r"\b(?:0\+ years of professional software development experience|"
+        r"\b(?:0\s*[-–—]\s*2 years of professional software engineering experience "
+        r"\(internships, co-ops, and strong personal or open-source projects count\), "
+        r"or a recent CS degree with equivalent hands-on work|"
+        r"0\+ years of professional software development experience|"
         r"0\s*[-–—]\s*[12] years? of (?:(?:software|product) development experience|experience(?=\.|;|$))"
         r"(?: \(internships, personal projects, and bootcamps count\))?|"
         r"preferred qualifications:? 0\s*[-–—]\s*2 years of experience of software engineering, "

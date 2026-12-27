@@ -1,7 +1,7 @@
 """Adjacent titles require verifiable work, level and placement context."""
 import unittest
 
-from forge import catalog, levels, records, screening
+from forge import catalog, education, eligibility, levels, records, screening
 from test_catalog import board, post
 
 
@@ -16,6 +16,50 @@ STUDY=("This position is specifically designed for recent graduates who are read
 
 
 class PracticalRoles(unittest.TestCase):
+    def test_recent_degree_and_project_credit_are_both_in_the_quote(self):
+        text=("0–2 years of professional software engineering experience (internships, co-ops, "
+              "and strong personal or open-source projects count), or a recent CS degree with equivalent hands-on work")
+        duty="Help build and maintain distributed services that back our model API products."
+        row=self.item("Software Engineer - Platform",duty+" "+text+".")
+        self.assertEqual(row["levelEvidence"]["quote"],text)
+        self.assertEqual({a["area"] for a in row["areaEvidence"]},{"ai","backend"})
+        self.assertIsNone(self.item("Software Engineer - Platform",text+" or four years of engineering experience."))
+
+    def test_specific_advanced_enrollment_track_allows_abstention(self):
+        line="Currently pursuing a Master's or PhD degree in Computer Science"
+        self.assertEqual(education.classify("ML Intern",line+".")["status"],"advanced")
+        for text in ["Preferred: "+line,"Our team members are "+line,line+" or equivalent experience.",
+                     line+" or a bachelor's degree.",line+" is not required.","Mentoring students "+line]:
+            with self.subTest(text=text):
+                self.assertNotEqual((education.classify("ML Intern",text) or {}).get("status"),"advanced")
+
+    def test_required_work_experience_overrides_numeral_in_title(self):
+        for n,line in [(2,"2+ years experience developing software in a professional environment"),
+                       (4,"4+ years of full-stack development (modern JS or TS, backend, cloud)")]:
+            text="What You Bring. A track record of delivery. "+line+"."
+            p=post(title="Full Stack Software Engineer I",text=text)
+            row=catalog.extract("stripe",p,text)
+            self.assertEqual(row["experienceQuote"],line)
+            self.assertIn(str(n),row["ruleLimit"])
+            self.assertFalse(catalog.is_target("stripe",p))
+        self.assertIsNone(self.item("Technical Software Support Engineer I","Answer customer questions."))
+        for lead,tail in [("You have no more than ",""),("Our team has ",""),
+                          ("Minimum qualifications: "," or equivalent education."),
+                          ("What you bring: "," is preferred."),("You have: Nice to have ","")]:
+            with self.subTest(lead=lead,tail=tail):
+                self.assertNotIn("ruleLimit",eligibility.extract(lead+line+tail))
+
+    def test_return_to_school_schedule_and_authorization_are_separate(self):
+        dates="Must be returning to school following the completion of the Summer 2027 internship to continue degree requirements"
+        work="Ability to commit to a full-time (40 hours/week) schedule for the duration of the 10-week summer program."
+        visa="At this time, Example will not sponsor a new applicant for employment authorization for this position"
+        row=self.item("Software Engineering Intern",dates+". "+work+" "+visa+".")
+        self.assertEqual(row["window"],"student")
+        self.assertEqual(row["dateQuote"],dates)
+        self.assertEqual(row["noSponsorQuote"],visa)
+        self.assertTrue(any(c["type"]=="schedule" and c["quote"]==work for c in row["conditions"]))
+        self.assertNotIn("noSponsorQuote",eligibility.extract(visa+"?"))
+
     def item(self,title,text):
         p=post(title=title,text=text)
         row=catalog.extract("stripe",p,text)

@@ -38,7 +38,8 @@ BUILD_SOFTWARE = re.compile(r"\b(?:software (?:engineering|development)|"
 LEVEL = levels.LEVEL
 SENIOR = re.compile(r"\b(?:principal|manager|senior|staff|director|lead|sr)\b", re.I)
 NON_DEVELOPER = re.compile(r"\b(?:(?:semiconductor|manufacturing|hardware|electrical|field) applications? engineer|"
-                           r"software (?:sales|recruiter|account executive)|manufacturing process engineer)\b",re.I)
+                           r"software (?:sales|recruiter|account executive|support engineer)|"
+                           r"manufacturing process engineer)\b",re.I)
 
 
 def restriction(title,location,degree=None):

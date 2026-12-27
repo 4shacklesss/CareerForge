@@ -245,7 +245,7 @@ const Forge = (() => {
     if(f.conditionMode==="education"&&j.degree)return true;
     if(f.conditionMode==="scheduleReview")return !!scheduleStatus(j,now);
     if(f.conditionMode==="authorization"&&j.authQuote)return true;
-    if(f.conditionMode==="experience"&&(experienceOpen(j)||
+    if(f.conditionMode==="experience"&&(j.experienceQuote||experienceOpen(j)||
        ["experience","alternative"].includes(j.levelEvidence?.field)))return true;
     if(f.conditionMode==="submission")return !!j.submission?.length;
     if(f.conditionMode==="applicationLimit")return !!j.submission?.some(row=>["limit","annual"].includes(row.kind));
