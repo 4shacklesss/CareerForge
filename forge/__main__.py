@@ -31,6 +31,7 @@ def main():
     mode=cli.add_mutually_exclusive_group()
     mode.add_argument("--pristine",action="store_true",help="rebuild only the original reviewed fixtures")
     mode.add_argument("--refresh",action="store_true",help="fetch all configured public boards now")
+    mode.add_argument("--explore",action="store_true",help="try a limited batch of additional public boards only")
     mode.add_argument("--startup",action="store_true",help="catch up if due, otherwise rebuild offline")
     mode.add_argument("--daily",action="store_true",help="run if today's scheduled scan is due")
     mode.add_argument("--watch",action="store_true",help="keep the daily scheduler running")
@@ -42,8 +43,8 @@ def main():
     cli.add_argument("--review-screening",action="store_true",
                      help="review the same public responses during a single --daily or --refresh run")
     args=cli.parse_args()
-    if args.open_page and not (args.startup or args.refresh or args.repair_page):
-        cli.error("--open-page requires --startup, --refresh or --repair-page")
+    if args.open_page and not (args.startup or args.refresh or args.repair_page or args.explore):
+        cli.error("--open-page requires --startup, --refresh, --explore or --repair-page")
     if args.review_screening and not (args.daily or args.refresh):
         cli.error("--review-screening requires --daily or --refresh")
     try:
@@ -69,7 +70,8 @@ def main():
         if args.watch:
             watch(ROOT,args.hour)
             return 0
-        action="startup" if args.startup else "daily" if args.daily else "manual" if args.refresh else "offline"
+        action=("startup" if args.startup else "daily" if args.daily else "manual" if args.refresh else
+                "explore" if args.explore else "offline")
         checked=0
         def progress(key,err):
             nonlocal checked

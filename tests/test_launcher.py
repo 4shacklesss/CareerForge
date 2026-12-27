@@ -19,7 +19,7 @@ class LauncherTests(unittest.TestCase):
             return cli.main()
 
     def test_page_opens_after_publication_including_partial_board_failures(self):
-        for flag,mode in (("--startup","startup"),("--refresh","manual")):
+        for flag,mode in (("--startup","startup"),("--refresh","manual"),("--explore","explore")):
             for code in (0,1,2):
                 actions=[]
                 def build(root,action,hour,progress):
@@ -60,7 +60,8 @@ class LauncherTests(unittest.TestCase):
             stub=folder/"Python.cmd"
             stub.write_text('@echo off\necho %*>>actions.log\nif "%3"=="--watch" exit /b 0\n'
                             'exit /b %STUB_EXIT%\n',encoding="ascii")
-            for script,flag in (("Start.cmd","--startup"),("Refresh.cmd","--refresh"),("RepairPage.cmd","--repair-page")):
+            for script,flag in (("Start.cmd","--startup"),("Refresh.cmd","--refresh"),
+                                ("Explore.cmd","--explore"),("RepairPage.cmd","--repair-page")):
                 source=(cli.ROOT/script).read_text(encoding="ascii")
                 self.assertNotRegex(source.lower(),r"\bstart\s")
                 (folder/script).write_text(source,encoding="ascii")
@@ -74,4 +75,4 @@ class LauncherTests(unittest.TestCase):
                     if watch:
                         expected.append("-m forge --watch")
                     self.assertEqual(log.read_text(encoding="ascii").splitlines(),expected)
-                    self.assertEqual(result.returncode,0 if watch else code if script=="Refresh.cmd" else 2 if code else 0)
+                    self.assertEqual(result.returncode,0 if watch else code if script in ("Refresh.cmd","Explore.cmd") else 2 if code else 0)

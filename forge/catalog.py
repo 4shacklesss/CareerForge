@@ -3,6 +3,7 @@ import html
 import json
 import re
 import sqlite3
+from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from functools import partial
@@ -173,7 +174,7 @@ def is_target(board, post):
                              restriction(job["title"],job["location"],job.get("degree"))))
 
 
-def apply_board(db, board, data, now, run=None, sites=SITES):
+def apply_board(db, board, data, now, run=None, sites=SITES, *, outer_transaction=False):
     """Update one employer atomically. Missing from the feed does not mean closed."""
     posts = validate(data,sites[board][0])
     baseline = not db.execute("SELECT 1 FROM syncs WHERE board=? AND successful IS NOT NULL",(board,)).fetchone()
@@ -184,7 +185,9 @@ def apply_board(db, board, data, now, run=None, sites=SITES):
     missing={pid:since for pid,_,since,_ in rows}
     hashes={pid:d for pid,_,_,d in rows}
     retained={}
-    with db:
+    if outer_transaction and not db.in_transaction:
+        raise ValueError("missing enclosing transaction")
+    with nullcontext() if outer_transaction else db:
         for pid, p in posts.items():
             previous = saved.get(pid)
             # Discard irrelevant titles before decoding large HTML descriptions.

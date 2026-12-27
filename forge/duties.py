@@ -9,6 +9,12 @@ def pattern(value):
 # Both the title and a matching duty are required. Generic phrases such as
 # 'our engineers build software' or a list of preferred languages do not suffice.
 RULES=(
+    (pattern(r"analytics engineer(?:ing)?"),
+     pattern(r"(?:you['’]ll )?build conversational analytics chatbots, automate data pipelines, "
+             r"and create detection agents")),
+    (pattern(r"product security engineer(?:ing)?"),
+     pattern(r"build or improve automation that brings security checks into CI/CD pipelines "
+             r"and developer workflows")),
     (pattern(r"data engineer(?:ing)?|quant performance engineer"),
      pattern(r"(?:you['’]ll |you will )?write code to (?:ingest|transform|process) and (?:transform|validate|monitor) data"
              r"(?: and to monitor its quality)?|develop ETL pipelines and algorithms in Python")),

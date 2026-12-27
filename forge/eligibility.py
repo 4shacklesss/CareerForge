@@ -10,6 +10,9 @@ DATE_RULES = (
     ("other", "需在 2026 年底前毕业",
      r"(?:you need to|must) graduate (?:in|by) dec(?:ember)? 2026(?= and be able to start|\.|$)"),
     ("year", "", r"must be (?:planning on )?graduating in 2027(?=\.|$)"),
+    ("year", "", r"expected graduation date between Spring 2027 and Spring 2028(?=\.|$| - Pursuing\b)"),
+    ("dec", "", r"expected graduation date between Dec(?:ember)? 2027 and Summer 2028(?=\.|$)"),
+    ("other", "限 2028 届", r"college junior with an expected graduation year of 2028(?=, currently pursuing|\.|$)"),
     ("june", "", r"graduation timeframe between May 2026\s*[-–—]\s*June 2027(?=\.|$| You have\b)"),
     ("july", "", r"current university student graduating between September 2026\s*[-–—]\s*July 2027(?=\.|$| that is pursuing\b)"),
     ("spring", "", START+r" in (?:fall|december) 2026 or spring 2027"),
@@ -35,9 +38,16 @@ DATE_RULES = (
 DATES = [(window,limit,re.compile(r"\b"+pattern+r"\b",re.I)) for window,limit,pattern in DATE_RULES]
 EXPERIENCE = re.compile(r"\bthis role requires ([3-9])(?:[-–][4-9])? years of full-time,? "
                         r"post-graduation work experience\b",re.I)
-SPONSOR = re.compile(r"\bwe do sponsor and take over sponsorship of employment visas for this role\.",re.I)
+SPONSOR = re.compile(
+    r"\b(?:we do sponsor and take over sponsorship of employment visas for this role\.|"
+    r"we['’]re happy to sponsor international candidates \(e\.g\., STEM OPT, OPT, H1B, O1, TN\)\.)",re.I)
 NO_SPONSOR = re.compile(
-    r"\b(?:this (?:role|position) is not eligible for (?:immigration|visa) sponsorship"
+    r"\b(?:applicants must be legally authorized to work in the United States for any employer without "
+    r"requiring current or future visa sponsorship(?: \(for example, employment-based visas such as H-1B, "
+    r"F-1/OPT, or similar\), and must be authorized to begin work in the U\.S\. on their first day of employment)?"
+    r"|sponsorship of new applicants for employment authorization, or any other immigration-related support, "
+    r"is not available for this position at this time"
+    r"|this (?:role|position) is not eligible for (?:immigration|visa) sponsorship"
     r"|visa sponsorship is not available for (?:this (?:role|position)|our new grad positions)"
     r"|we (?:do not|cannot) (?:provide|offer) (?:visa|immigration) sponsorship for this (?:role|position))"
     r"(?=\.|$| Location:)",re.I)

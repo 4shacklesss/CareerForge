@@ -1,6 +1,6 @@
 import unittest
 
-from forge import catalog, levels, public_data, screening
+from forge import catalog, eligibility, levels, public_data, screening
 from test_catalog import post, board
 
 
@@ -10,6 +10,69 @@ def read(title,text="Build web services.",where="Seattle, WA"):
 
 
 class EntryDuties(unittest.TestCase):
+    def test_rotation_and_short_term_roles_preserve_distinct_contracts(self):
+        start="Expected Start Date: June 14, 2027 - Candidates must be available to begin full-time employment on this date."
+        job=read("Software Rotation Program Associate",
+                 "0+ years of professional software development experience. "+start,where="Tysons, Virginia")
+        self.assertEqual(job["levelEvidence"]["field"],"experience")
+        self.assertEqual(job["window"],"unknown")
+        self.assertEqual(job["conditions"],[dict(type="schedule",quote=start)])
+        self.assertIsNone(read("Software Engineer","10+ years of professional software development experience."))
+        length=("Associate positions at Company typically last for twelve weeks, and are salaried roles "
+                "designed for new grads who have graduated from a four-year university.")
+        short=read("Flight Software Associate (Summer 2027)",length)
+        self.assertEqual(short["levelEvidence"]["field"],"temporary")
+        self.assertEqual(short["kind"],"grad")
+        self.assertIsNone(read("Flight Software Engineer",length))
+        public_data.posting(short,"stripe",900)
+
+    def test_internship_duties_do_not_remove_graduation_restrictions(self):
+        duty="You'll build conversational analytics chatbots, automate data pipelines, and create detection agents."
+        student="College junior with an expected graduation year of 2028, currently pursuing a Bachelor's degree."
+        title="Analytics Engineer Intern"
+        raw=post(990,title,text=duty+" "+student)
+        job=read(title,raw["content"])
+        self.assertEqual(job["ruleLimit"],"限 2028 届")
+        self.assertIn(job["dateQuote"],student)
+        self.assertFalse(catalog.is_target("stripe",raw))
+        self.assertIsNone(read(title,"Work with data analysts and use AI or Python."))
+        self.assertTrue(read("Product Security Engineering Intern",
+                       "Build or improve automation that brings security checks into CI/CD pipelines and developer workflows."))
+        self.assertIsNone(read("Product Security Engineering Intern","Our software engineers use CI/CD pipelines."))
+
+    def test_internship_calendar_and_school_year_are_not_interchangeable(self):
+        late="Expected graduation date between Dec 2027 and Summer 2028."
+        full="Expected graduation date between Spring 2027 and Spring 2028."
+        self.assertEqual(eligibility.extract(late)["window"],"dec")
+        self.assertEqual(eligibility.extract(full)["window"],"year")
+        self.assertTrue(eligibility.extract(late+" "+full)["dateConflict"])
+        for statement in ["Preferred "+late,"Internship between Spring 2027 and Spring 2028.",
+                          "Expected graduation date between Dec 2027 and Summer 2028 or later."]:
+            self.assertNotIn("window",eligibility.extract(statement))
+        job=read("Software Engineer Intern",late+" A prior software engineering internship or similar experience.")
+        self.assertIn("or similar experience",job["conditions"][0]["quote"])
+        schedule="Willing to take off a semester to work full time in SF. Remote and part-time interns are not accepted."
+        self.assertEqual(read("SWE Intern",schedule)["conditions"],[dict(type="schedule",quote=schedule)])
+
+    def test_work_authorization_is_separate_from_explicit_visa_statements(self):
+        yes="We're happy to sponsor international candidates (e.g., STEM OPT, OPT, H1B, O1, TN)."
+        no=("Applicants must be legally authorized to work in the United States for any employer "
+            "without requiring current or future visa sponsorship.")
+        self.assertEqual(eligibility.extract(yes)["visaQuote"],yes)
+        self.assertIn(eligibility.extract(no)["noSponsorQuote"],no)
+        self.assertIn("visaConflict",eligibility.extract(yes+" "+no))
+        for statement in ["Do you require current or future visa sponsorship?", "Example: "+yes,
+                          "Applicants must be legally authorized to work in the United States.",
+                          "We sponsor some candidates. Not available in this role."]:
+            self.assertFalse({"visaQuote","noSponsorQuote"} & eligibility.extract(statement).keys())
+        restriction=("U.S. Citizenship, Lawful Permanent Residency, or Refugee/Asylee Status Required "
+                     "(To comply with U.S. Government space technology export regulations, applicant must be "
+                     "a U.S. citizen, lawful permanent resident of the United States, or other protected "
+                     "individual as defined by 8 U.S.C. 1324b(a)(3))")
+        job=read("Backend Software Engineer Intern",restriction)
+        self.assertEqual(job["conditions"],[dict(type="authorization",quote=restriction)])
+        self.assertFalse(job.get("ruleLimit") or job.get("noSponsorQuote") or job.get("visaQuote"))
+
     def test_target_titles_still_need_a_level_and_location(self):
         for title in ("Python Developer","AI Applications Engineer","Full-stack Engineer",
                       "SDE","Frontend Web Developer","Software Engineer","AI Application Engineer"):

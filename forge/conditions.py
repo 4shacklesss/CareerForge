@@ -76,6 +76,20 @@ US=r"(?:U\.?S\.?|United States)"
 CLEARANCE=r"active (?:Full Scope Poly level )?"+US+r" security clearance"
 ALTERNATIVE=r",? or eligibility and willingness to obtain (?:a "+US+r" security clearance|one)"
 REQUIREMENTS=[
+    ("authorization",r"U\.S\. Citizenship, Lawful Permanent Residency, or Refugee/Asylee Status Required "
+                     r"\(To comply with U\.S\. Government space technology export regulations, applicant must be "
+                     r"a U\.S\. citizen, lawful permanent resident of the United States, or other protected "
+                     r"individual as defined by 8 U\.S\.C\. 1324b\(a\)\(3\)\)"),
+    ("education",r"hourly roles designed for students who are currently enrolled at a four-year university\."
+                 r"(?: If you have already graduated from a four-year university, please apply to be an Associate Engineer\.)?"),
+    ("experience",r"desired capabilities - 1-3 years of full-stack engineering experience\."),
+    ("experience",r"a prior software engineering internship or similar experience\."),
+    ("schedule",r"dates are currently set for June - (?:August|September) 2027 but please advise "
+                r"your recruiter if you have any timing constraints\."),
+    ("schedule",r"expected start date: June 14, 2027 - candidates must be available to begin "
+                r"full-time employment on this date\."),
+    ("schedule",r"willing to take off a semester to work full time in SF\. "
+                r"Remote and part-time interns are not accepted\."),
     ("authorization",r"applicants must be legally authorized to work in the posting location "
                      r"for the duration of the internship(?=\.|$)"),
     ("authorization",r"applicants must be authorized to work in the U\.S\. to be considered for this position\."

@@ -256,14 +256,15 @@
   </section>
   <p id="result" role="status"></p>
   <button id="undoRestore" hidden>撤销本次合并</button>
-  <h3>公开岗位来源</h3><p>下方显示各招聘平台最近一次检查的结果。运行 Start.cmd 并保持窗口开启，每天本地时间 08:00 自动同步。Refresh.cmd 可随时手动刷新。更新后请重新载入页面。</p>
+  <h3>公开岗位来源</h3><p>双击项目里的 <strong>Explore.cmd</strong> 查找更多公司，<strong>Refresh.cmd</strong> 刷新已接入的招聘板。保持 Start.cmd 窗口开启可在每天本地时间 08:00 同步。更新后请重新载入页面。</p>
   <p id="coverage"></p>
   <details class="expand directoryInfo">
     <summary id="directoryTitle">自动发现招聘板</summary>
     <p id="directoryState"></p>
+    <div id="extraReport"></div>
     <div id="directoryChecks"></div>
     <button id="showDiscovered">查看自动发现的岗位</button>
-    <p>正式日报从随版本提供的公开目录试查新来源。首次接入的存量职位单独统计。只有招聘板标识时，请到官网核实公司名称。</p>
+    <p>在完整项目中双击 <strong>Explore.cmd</strong> 查下一批公司。只读公开招聘板，首次接入的存量职位单独统计。只有招聘板标识时，请到官网核实公司名称。</p>
     <p>在项目根目录创建空文件 Discovery.off 可暂停自动发现及其来源，原有记录保留。移走该文件后恢复。运行一次离线构建或刷新，再重新打开页面即可生效。</p>
   </details>
   <details class="expand">

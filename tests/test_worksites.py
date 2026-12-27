@@ -5,6 +5,14 @@ from test_catalog import post, board
 
 
 class Worksites(unittest.TestCase):
+    def test_full_state_suffix_does_not_override_foreign_location(self):
+        for place in ("Tysons, Virginia","Pittsburgh, Pennsylvania","Madison, Wisconsin (Hybrid)",
+                      "Raleigh, North Carolina","Jersey City, New Jersey","Las Cruces, New Mexico"):
+            self.assertTrue(worksites.is_us(place),place)
+        for place in ("Tbilisi, Georgia","Victoria, Australia","Virginia, Ireland","Virginia",
+                      "San Juan, Virginia, Spain","Remote outside the US, Virginia","London, Virginia"):
+            self.assertFalse(worksites.is_us(place),place)
+
     def test_postal_codes_geographic_context_and_country_boundaries(self):
         self.assertEqual(len(set(worksites.STATES)),51)
         for text in ["Remote, U.S.", "United States (remote)", "Indianapolis, IN", "San Diego, CA",

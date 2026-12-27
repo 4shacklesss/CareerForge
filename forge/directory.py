@@ -13,6 +13,11 @@ FILE = Path(__file__).resolve().parents[1]/"data/directory.json"
 PROVIDERS = {"greenhouse":"gh", "lever":"lv", "ashby":"ash"}
 PROBE_LIMIT = 3
 TRACK_LIMIT = 40
+# Deliberate "find more" requests have their own budget. They neither consume
+# Watch.txt trials nor change the scheduled scan's three-probe allowance.
+EXPLORE_BATCH = 8
+EXPLORE_LIMIT = 24
+EXTRA = "more:"
 PRIORITY = """applied chicagotradingcampus spotify 8451university openai alltrails
     idmeuniversityrecruiting benchling veeva drwuniversityjobs belvederetrading cerebras
     alarmcom handshake quantco- addepar1 exa field-ai amplitude baseten kitware
@@ -81,6 +86,9 @@ def pool(path=FILE):
 
 def validate_row(row):
     board,p,slug,name,day,result,seen,matches,note=row
+    if not isinstance(note,str):
+        raise ValueError("invalid discovery note")
+    note=note.removeprefix(EXTRA)
     if (p not in feeds.PLATFORMS or not watchlist.SLUG.fullmatch(slug) or board!=watchlist.key(p,slug)
             or board in feeds.SITES or (p,slug.lower()) in watchlist.KNOWN or
             not valid_name(name) or day!=date.fromisoformat(day).isoformat() or
@@ -113,17 +121,28 @@ def registry(db):
 
 
 def reserved(db,today):
-    return db.execute("SELECT count(*) FROM directory_checks WHERE day=?",
+    return db.execute("SELECT count(*) FROM directory_checks WHERE day=? AND note NOT GLOB 'more:*'",
                       (today.isoformat(),)).fetchone()[0]
 
 
-def select(db,items,today):
-    """Allocate up to three of the five shared daily trial slots after manual links."""
-    sites=registry(db)
+def available(db,today,expand):
+    day=today.isoformat()
+    if db.execute("SELECT 1 FROM directory_checks WHERE day=? AND note='more:limit'",(day,)).fetchone():
+        return 0
+    if expand:
+        if db.execute("SELECT 1 FROM directory_checks WHERE day=? AND note='limit'",(day,)).fetchone():
+            return 0
+        used=db.execute("SELECT count(*) FROM directory_checks WHERE day=? AND note GLOB 'more:*'",(day,)).fetchone()[0]
+        return max(0,min(EXPLORE_BATCH,EXPLORE_LIMIT-used))
     used=reserved(db,today)
-    personal=db.execute("SELECT count(*) FROM watch_sources WHERE probe_day=?",
-                        (today.isoformat(),)).fetchone()[0]
-    left=min(PROBE_LIMIT-used,watchlist.BUDGET-used-personal)
+    personal=db.execute("SELECT count(*) FROM watch_sources WHERE probe_day=?",(day,)).fetchone()[0]
+    return max(0,min(PROBE_LIMIT-used,watchlist.BUDGET-used-personal))
+
+
+def select(db,items,today,*,expand=False):
+    """Skip active, paused and recently checked boards in either mode."""
+    sites=registry(db)
+    left=available(db,today,expand)
     if left<=0 or len(tracked(db))>=TRACK_LIMIT:
         return []
     prior={b:(date.fromisoformat(d),r) for b,d,r in
@@ -174,16 +193,17 @@ def evaluate(board,provider,slug,data,sites,qualifies):
     return name,"tracked" if matched else "empty",len(posts),matched
 
 
-def discover(db,today,items,qualifies,loader=None,progress=None):
-    """Try eligible directory entries before the regular run. Reuse successful responses."""
+def discover(db,today,items,qualifies,loader=None,progress=None,*,adopt=None):
+    """Prefetch for a daily run, or save each extra board on explicit request."""
     ready={}
     sites=registry(db)
     room=max(0,TRACK_LIMIT-len(tracked(db)))
-    for board in select(db,items,today):
+    tag=EXTRA if adopt is not None else ""
+    for board in select(db,items,today,expand=adopt is not None):
         if len(ready)>=room:
             break
         p,s=items[board]
-        checking=(board,p,s,s,today.isoformat(),"checking",0,0,"")
+        checking=(board,p,s,s,today.isoformat(),"checking",0,0,tag)
         validate_row(checking)
         with db:
             db.execute("INSERT OR REPLACE INTO directory_checks VALUES(?,?,?,?,?,?,?,?,?)",checking)
@@ -191,18 +211,27 @@ def discover(db,today,items,qualifies,loader=None,progress=None):
         try:
             data=loader(board) if loader else read_board(board,{board:(p,s,s)})
             name,result,seen,matches=evaluate(board,p,s,data,sites,qualifies)
+            row=(board,p,s,name,today.isoformat(),result,seen,matches,tag)
+            validate_row(row)
+            proposed={**sites,board:(p,s,name)}
+            with db:
+                db.execute("INSERT OR REPLACE INTO directory_checks VALUES(?,?,?,?,?,?,?,?,?)",row)
+                if result=="tracked" and adopt is not None:
+                    # One board and all its listings share a transaction. A
+                    # malformed posting rolls back to the reserved trial.
+                    adopt(board,data,proposed)
             if result=="tracked":
-                ready[board]=data
-                sites[board]=(p,s,name)
+                ready[board]=data if adopt is None else matches
+                sites=proposed
         except (OSError,HTTPException,ValueError,TypeError,AttributeError,KeyError,RuntimeError) as exc:
             name,result,seen,matches=s,"error",0,0
             note=("limit" if isinstance(exc,HTTPError) and exc.code==429 else
                   "unlisted" if isinstance(exc,feeds.EmptyBoard) else
                   "network" if isinstance(exc,(OSError,HTTPException)) else "invalid")
-        row=(board,p,s,name,today.isoformat(),result,seen,matches,note)
-        validate_row(row)
-        with db:
-            db.execute("INSERT OR REPLACE INTO directory_checks VALUES(?,?,?,?,?,?,?,?,?)",row)
+            row=(board,p,s,name,today.isoformat(),result,seen,matches,tag+note)
+            validate_row(row)
+            with db:
+                db.execute("INSERT OR REPLACE INTO directory_checks VALUES(?,?,?,?,?,?,?,?,?)",row)
         if progress:
             progress(board,"Discovery: "+result)
         if note=="limit":
@@ -215,6 +244,17 @@ def summary(db,enabled=True):
     for r in history:
         validate_row(r)
     recent=[dict(board=b,source=feeds.PLATFORMS[p],slug=s,name=n,day=d,result=r,seen=v,
-                 matches=m,note=note) for b,p,s,n,d,r,v,m,note in history[:12]]
+                 matches=m,note=note.removeprefix(EXTRA),extra=note.startswith(EXTRA))
+            for b,p,s,n,d,r,v,m,note in history[:12]]
+    extra=[r for r in history if r[8].startswith(EXTRA)]
+    last=None
+    if extra:
+        day=extra[0][4]
+        batch=[r for r in extra if r[4]==day]
+        last=dict(day=day,tried=len(batch),boards=[r[0] for r in batch if r[5]=="tracked"],
+                  seen=sum(r[6] for r in batch),matches=sum(r[7] for r in batch),
+                  failures=sum(r[5] in ("error","checking") for r in batch),
+                  limited=any(r[8]==EXTRA+"limit" for r in batch))
     return dict(enabled=enabled,checked=len(history),tracked=list(tracked(db)),recent=recent,
-                maxProbes=PROBE_LIMIT,maxTracked=TRACK_LIMIT)
+                maxProbes=PROBE_LIMIT,maxTracked=TRACK_LIMIT,extraBatch=EXPLORE_BATCH,extraLimit=EXPLORE_LIMIT,
+                lastExplore=last)

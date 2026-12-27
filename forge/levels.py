@@ -19,7 +19,8 @@ TYPES={"Summer Internship":"intern","Intern":"intern","Internship":"intern","Ful
 # qualifying phrase, including preferred qualifications and experience credits.
 DESCRIPTION={
     "experience":re.compile(
-        r"\b(?:0\s*[-–—]\s*[12] years? of (?:(?:software|product) development experience|experience(?=\.|;|$))"
+        r"\b(?:0\+ years of professional software development experience|"
+        r"0\s*[-–—]\s*[12] years? of (?:(?:software|product) development experience|experience(?=\.|;|$))"
         r"(?: \(internships, personal projects, and bootcamps count\))?|"
         r"preferred qualifications:? 0\s*[-–—]\s*2 years of experience of software engineering, "
         r"technical consulting, or solutions architecture experience)(?=\W|$)",re.I),
@@ -30,6 +31,8 @@ DESCRIPTION={
     "graduation":re.compile(
         r"\b(?:graduation timeframe between May 2026\s*[-–—]\s*June 2027|"
         r"current university student graduating between September 2026\s*[-–—]\s*July 2027)\b",re.I),
+    "temporary":re.compile(r"\btypically last for twelve weeks, and are salaried roles designed for new grads "
+                           r"who have graduated from a four-year university\b",re.I),
 }
 CONFLICT=re.compile(
     r"(?<![-–—])(?<![-–—] )\b(?:[1-9]\d+|[2-9])\s*(?:\+|[-–—]\s*\d+)?\s*(?:years?|yrs?) (?:of |in )"
@@ -100,4 +103,6 @@ def resolve(title,post,text=""):
     if intern or grad:
         return ("intern" if intern else "grad"),None
     proof=description(text) if not RESEARCH.search(title) else None
+    if proof and proof["field"]=="temporary" and not re.search(r"\bassociate\b",title,re.I):
+        return None,None
     return ("grad" if proof else None),proof

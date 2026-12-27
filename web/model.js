@@ -82,7 +82,8 @@ const Forge = (() => {
     if(!proof)return "";
     if(proof.source!=="description")return proof.field;
     if(proof.field==="experience"&&/^preferred /i.test(proof.quote))return "经验偏好，非硬性门槛";
-    return {experience:"经验范围",career:"初级岗位线索",graduation:"毕业时间范围"}[proof.field]||"岗位正文";
+    return {experience:"经验范围",career:"初级岗位线索",graduation:"毕业时间范围",
+      temporary:"面向已毕业者的短期岗位，通常约 12 周"}[proof.field]||"岗位正文";
   }
   function roundRobin(rows,grad){
     // Work from the already ordered list. Every company gets a first appearance
@@ -269,6 +270,7 @@ const Forge = (() => {
   function filter(jobs,state,f,match=()=>({rank:4,entries:[],overlap:[]}),now=Date.now()){
     const terms = f.search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = jobs.filter(j => {
+      if(f.extraBoards&&!f.extraBoards.has(j.board))return false;
       if (f.platform==="directory"&&!j.discovered) return false;
       if (f.platform&&f.platform!=="directory"&&j.source!==f.platform) return false;
       if (f.keys ? !f.keys.has(j.key) : info(state,j.key).status !== f.tab) return false;

@@ -7,6 +7,15 @@ import re
 STATES=("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE "
         "NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC").split()
 STATE=re.compile(r",\s*(?:"+"|".join(STATES)+r")(?=\s*(?:$|,|\(|\)|-|·|/|\d{5}\b))")
+# Full state names are only evidence after a city and at the end of a
+# location segment. Georgia alone can also be a country.
+STATE_NAME=re.compile(
+    r"^[A-Za-z][A-Za-z .’'-]{1,65},\s*(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|"
+    r"Delaware|Florida|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|"
+    r"Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|"
+    r"New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|"
+    r"Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|"
+    r"West Virginia|Wisconsin|Wyoming|District of Columbia)(?:\s*\((?:hybrid|onsite|remote)\))?$",re.I)
 USA=re.compile(r"(?i:\bUnited States\b|\bUSA\b|(?<!\w)U\.S\.?(?:A\.?)?(?!\w))|\bUS\b")
 PLACE=re.compile(r"\b(?:California|New York|Washington|Texas|San Francisco|San Mateo|Seattle|Boston|"
                  r"Chicago|Los Angeles|Santa Monica|Redwood City|San Jose|Denver|Austin|Sunnyvale|NYC)\b",re.I)
@@ -36,7 +45,7 @@ def is_us(location):
             continue
         if OTHER.search(part):
             continue
-        if STATE.search(part) or PLACE.search(part):
+        if STATE.search(part) or PLACE.search(part) or STATE_NAME.fullmatch(part.strip()):
             return True
     return False
 

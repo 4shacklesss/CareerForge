@@ -32,6 +32,17 @@ test("clock redraws only on a civil day or exact upcoming and expiry boundaries"
 const opt={tab:"new",order:"fit",search:"",area:"",kind:"",sponsor:false,more:false};
 const matches=(options={},s=blank)=>Forge.filter(jobs,s,{...opt,...options});
 
+test("extra discovery scope intersects current eligibility, search and personal status",()=>{
+  const first=matches()[0],scope={extraBoards:new Set([first.board])};
+  const filtered=matches(scope);
+  assert.ok(filtered.length&&filtered.every(j=>j.board===first.board));
+  assert.deepEqual(matches({...scope,search:"not-a-real-place-or-job-zz"}),[]);
+  const state={...blank,records:{[first.key]:{status:"saved"}}};
+  assert.ok(!matches(scope,state).includes(first));
+  assert.deepEqual(matches({...scope,tab:"saved"},state),[first]);
+  assert.equal(matches({extraBoards:null}).length,matches().length);
+});
+
 test("midyear cutoffs preserve the exact month while summer is unresolved",()=>{
   for(const [window,m] of [["june",6],["july",7]]){
     const job={window};

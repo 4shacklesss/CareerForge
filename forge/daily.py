@@ -8,7 +8,7 @@ import sqlite3
 import time
 from tempfile import NamedTemporaryFile
 
-from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target
+from .catalog import ROOT, connect, render, seed, snapshot, refresh, is_target, apply_board
 from . import directory, health, public_data, recovery, watchlist
 from .feeds import EMPLOYERS
 from .public_data import TABLES
@@ -150,7 +150,7 @@ def repair_page(folder):
 
 def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory=True, **kwargs):
     """Guard both the database and HTML. Daily checks do not fetch before the chosen hour."""
-    if mode not in ("startup","offline","manual","daily") or hour not in range(24):
+    if mode not in ("startup","offline","manual","daily","explore") or hour not in range(24):
         raise ValueError("unknown build mode or hour")
     local=folder/".local"
     local.mkdir(exist_ok=True)
@@ -183,7 +183,7 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
                     publish(snapshot(db,enabled),page)
                     marker.unlink(missing_ok=True)
                 return 0
-        if mode in ("manual","daily","retry"):
+        if mode in ("manual","daily","retry","explore"):
             try:
                 health.checkpoint(db,local,current.date())
             except (health.IntegrityError,OSError,sqlite3.Error) as exc:
@@ -191,7 +191,28 @@ def build(folder, mode, hour=8, now=None, boards=EMPLOYERS, *, include_directory
         summary_info=watchlist.configure(db,folder/"Watch.txt")
         errors={}
         warning=""
-        if mode=="retry":
+        if mode=="explore":
+            if not enabled:
+                print("Discovery is paused. Existing listings retained.",flush=True)
+            else:
+                candidates=directory.pool()
+                marker.touch()
+                attempts=[]
+                def record(board,status):
+                    attempts.append(board)
+                    if status=="Discovery: error":
+                        errors[board]="candidate check failed"
+                    if kwargs.get("progress"):
+                        kwargs["progress"](board,status)
+                def adopt(board,data,sites):
+                    apply_board(db,board,data,started_at,sites=sites,outer_transaction=True)
+                added=directory.discover(db,current.date(),candidates,is_target,loader=kwargs.get("loader"),
+                                         progress=record,adopt=adopt)
+                print(f"Exploration: {len(attempts)} candidates checked, {len(added)} boards added, "
+                      f"{sum(added.values())} target listings. No full refresh.",flush=True)
+                if not attempts:
+                    print("No available candidates or trial allowance. Check the directory panel.",flush=True)
+        elif mode=="retry":
             # A paused or removed source must not be brought back by a retry.
             active=active_sources(db,boards,enabled)
             targets=[b for b in retry if b in active]

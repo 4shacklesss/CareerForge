@@ -9,7 +9,7 @@
   const f={tab:"new",kind:"",area:"",search:"",order:"fit",sponsor:false,more:false};
   const extraFilters=["workMode","payMode","conditionMode","closingMode","publishedMode"];
   const officeNames={remote:"远程",hybrid:"混合办公",onsite:"现场办公",attendance:"有出勤要求",conflict:"办公方式有冲突"};
-  const conditionNames={experience:"经验条件",schedule:"实习时间",education:"学历与在读要求",
+  const conditionNames={experience:"经验条件",schedule:"实习或入职时间",education:"学历与在读要求",
     authorization:"工作许可原文",clearance:"安全许可条款"};
   const scheduleNotes={different:"实习日期有不同版本",review:"实习日期待核",past:"原文开始月份已过"};
   let state=Forge.blank(), selected="", timer, writable=true, lastSaved=null;
@@ -406,7 +406,7 @@
   }
   function clearFilters(){
     resetConditions();
-    segment=""; f.keys=null; f.platform=$("platform").value="";
+    segment=""; f.keys=null; f.extraBoards=null; f.platform=$("platform").value="";
     f.matchMode=$("matchMode").value="";
     f.kind=""; f.search=$("search").value=""; f.area=$("area").value="";
     f.sponsor=$("sponsor").checked=false; f.more=$("more").checked=false;
@@ -423,6 +423,7 @@
       panel.append(action);
     };
     if(segment)chip(labels[segment],()=>{segment="";f.keys=null;});
+    if(f.extraBoards)chip("手动扩展 · "+discovery.lastExplore.day,()=>{f.extraBoards=null;});
     if(f.kind)chip(kinds[f.kind],()=>{f.kind="";});
     if(f.sponsor)chip("明确担保",()=>{f.sponsor=$("sponsor").checked=false;});
     for(const id of ["area","platform","matchMode",...extraFilters]){
@@ -496,6 +497,7 @@
       meta.append(el("span","location",j.location),jobComparison.badge(j));
       if(segment) meta.append(el("span","status",Forge.tabs[Forge.info(state,j.key).status]));
       if(j.related?.length) meta.append(el("span","status","可能重复"));
+      if(j.levelEvidence?.field==="temporary")meta.append(el("span","status","短期 · 约 12 周"));
       if(j.visaQuote&&!j.missing) meta.append(el("span","visa","明确担保"));
       if(j.noSponsorQuote&&!j.missing) meta.append(el("span","visa restricted","不提供担保"));
       if((j.visaCaution||j.visaConflict)&&!j.missing) meta.append(el("span","visa restricted","担保待核"));
@@ -515,7 +517,9 @@
       else if(j.degree?.status==="conflict")factsForRow.push(["学历表述有不同说法",true]);
       const due=Forge.deadline(j,now);
       if(due)factsForRow.unshift([due.label,!!due.soon||["review","elapsed"].includes(due.status)]);
-      if(j.conditions?.some(row=>row.type==="clearance"))factsForRow.push(["提及安全许可",true]);
+      if(j.conditions?.some(row=>row.type==="authorization"&&row.quote.includes("Refugee/Asylee")))
+        factsForRow.unshift(["有身份限制，核对原文",true]);
+      else if(j.conditions?.some(row=>row.type==="clearance"))factsForRow.push(["提及安全许可",true]);
       else if(j.authQuote||j.conditions?.some(row=>row.type==="authorization"))factsForRow.push(["提及工作许可",false]);
       if(j.submission?.some(item=>["limit","annual"].includes(item.kind)))factsForRow.push(["有申请次数上限",true]);
       if(!j.missing&&!j.paused&&!j.changed&&factsForRow.length){
@@ -1038,7 +1042,7 @@
     const row=el("div","directoryCheck"+(item.result==="error"?" failedProbe":""));
     const state=states[item.result]||notes[item.note]||"未通过";
     row.append(el("strong","",item.name),el("span","",state+(item.matches?" · "+item.matches+" 条符合初筛":"")),
-      el("small","",item.day+" · "+item.source+" · "+item.slug+(item.seen?" · "+item.seen+" 条原始职位":"")));
+      el("small","",item.day+(item.extra?" · 手动扩展":" · 日报")+" · "+item.source+" · "+item.slug+(item.seen?" · "+item.seen+" 条原始职位":"")));
     return row;
   }
   function showDirectory(){
@@ -1047,9 +1051,25 @@
     const total=automated.size;
     $("directoryTitle").textContent="自动发现 · "+(active?"已接入 "+total+" 个招聘板":"已暂停")+" · 已试查 "+checked+" 个";
     $("directoryState").textContent=discovery.warning||(active?
-      "每日最多试查 "+(discovery.maxProbes||3)+" 个，累计最多接入 "+(discovery.maxTracked||40)+
+      "日报每天最多试查 "+(discovery.maxProbes||3)+" 个。Explore.cmd 每次另查最多 "+(discovery.extraBatch||8)+
+      " 个，每天最多 "+(discovery.extraLimit||24)+" 个。两种方式累计最多接入 "+(discovery.maxTracked||40)+
       " 个。有美国目标岗位才接入。这里显示最近 12 个入口的试查记录，日常更新结果见下方来源列表。":
       "自动来源已暂停。已有岗位可以从包含受限记录的视图中找到。");
+    const latest=discovery.lastExplore,extra=$("extraReport");
+    extra.replaceChildren();
+    if(latest){
+      extra.append(el("strong","","手动扩展 · "+latest.day+" 当日累计"),
+        el("p","","试查 "+latest.tried+" 个候选，接入 "+latest.boards.length+" 个招聘板。读取 "+
+          latest.seen.toLocaleString("en-US")+" 条公开职位，其中 "+latest.matches+" 条通过初筛。"+
+          (latest.failures?"有 "+latest.failures+" 个来源未完成核验。":"")+
+          (latest.limited?"当日触发接口限流，已暂停当天的扩展。":
+            latest.tried>=discovery.extraLimit?"当天手动名额已用完，从下一个本机日开始可继续。刷新已有来源不受影响。":"")));
+      if(active&&latest.boards.length)extra.append(btn("查看当天手动接入的公司岗位","",()=>{
+        $("backup").close();clearFilters();selected="";f.tab="new";
+        f.extraBoards=new Set(latest.boards);
+        draw();
+      }));
+    }
     $("directoryChecks").replaceChildren();
     for(const item of discovery.recent||[])$("directoryChecks").append(directoryCheck(item));
     $("showDiscovered").hidden=!jobs.some(j=>j.discovered);
@@ -1069,6 +1089,15 @@
     const active=Object.keys(custom).filter(k=>custom[k]);
     const passed=active.filter(k=>syncs[k]?.success).length;
     $("runinfo").textContent=base+" 家内置公司"+(found?" + "+found+" 个自动发现":"")+(passed?" + "+passed+" 个自选招聘板":"")+" · "+jobs.length+" 条记录 · 最近数据 "+date(dates.at(-1))+(failed?" · "+failed+" 个来源失败":"");
+    const how=btn("找更多公司","exploreGuide",()=>{
+      $("settings").click();
+      const section=$("directoryTitle").parentElement;
+      section.open=true;
+      $("directoryTitle").focus();
+      section.scrollIntoView({block:"start"});
+    });
+    how.setAttribute("aria-haspopup","dialog");
+    $("runinfo").append(how);
     $("watchState").textContent=watchInfo.warning||("自选招聘板 · 已通过 "+passed+" 个，待验证 "+(active.length-passed)+" 个，已暂停 "+(Object.keys(custom).length-active.length)+" 个。"+
       (watchInfo.duplicates?"已跳过重复链接 "+watchInfo.duplicates+" 条。":"")+(watchInfo.rejected?"未识别 "+watchInfo.rejected+" 行，请核对 Watch.txt。":""));
     $("sources").replaceChildren();
