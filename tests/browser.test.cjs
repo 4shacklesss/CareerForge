@@ -1832,6 +1832,132 @@ function archiveLab(book,at=Date.now()){
   book.active.correction="store the job number separately from the label";
   assert.equal(Dive.finish(book,at),"");
 }
+const Interview=require("../web/interview.js");
+const duty44=[{area:"full",kind:"option",quote:"Build a user-facing dashboard"},
+  {area:"ai",kind:"work",quote:"Evaluate AI agents with held-out tests <literal>"}];
+test("interview prompts require a usable dated responsibility and keep optional teams separate",()=>{
+  const job=shortJob(121,{areas:["backend"],areaEvidence:duty44,skills:["Python"]});
+  const get=(change={},sync={success:today},drop)=>Interview.directions({...job,...change},sync,drop);
+  assert.deepEqual(get(),[duty44[1],duty44[0]]);
+  assert.equal(job.areaEvidence[0].area,"full");
+  for(const patch of [{changed:true},{missing:today},{withdrawn:today},{paused:true},{last:""},
+    {key:"https://example.org"},{areaEvidence:[]},{areaEvidence:[{...duty44[1],kind:"title"}]},
+    {areaEvidence:[{...duty44[1],area:"unknown"}]},{areaEvidence:[{...duty44[1],quote:"   "}]}])
+    assert.deepEqual(get(patch),[]);
+  assert.deepEqual(get({},{}),[]);
+  assert.deepEqual(get({},{success:today,error:"incomplete"}),[]);
+  assert.deepEqual(get({},undefined,{before:80,now:12}),[]);
+});
+test("role practice keeps the original reply, an independent follow-up and the old notebook format",()=>{
+  for(const focus of Object.keys(Interview.prompts)){
+    const track=Interview.prompts[focus].track,book=Dive.empty();
+    const s=Dive.start(book,cases,3,Dive.route(book,3,track,cases));
+    s.interview={key:"demo:44",focus,answer:"",locked:false,reply:""};
+    assert.deepEqual(Dive.parse(JSON.stringify(book),cases),book);
+    s.interview.locked=true;
+    assert.throws(()=>Dive.parse(JSON.stringify(book),cases));
+    s.interview.locked=false;
+    submitLab(s);
+    Object.assign(s.interview,{answer:"original reply",locked:true,reply:"different failure mode"});
+    archiveLab(book);
+    const raw=JSON.stringify(book),map=new Map();
+    const session=Dive.notebook({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},cases);
+    assert.equal(session.restore(raw),"");
+    assert.deepEqual(session.book,book);
+    delete s.interview;
+    assert.deepEqual(Dive.stats(session.book),Dive.stats(book));
+    assert.deepEqual(Dive.parse(JSON.stringify(book),cases),book);
+    for(const patch of [{key:"demo:0"},{key:"<bad>"},{focus:"constructor"},{focus:track==="sync"?"ai":"data"},
+       {answer:"z".repeat(Dive.maxText+1)},{reply:[]},{locked:"yes"},{locked:false},{body:"unexpected profile data"}]){
+      const bad=JSON.parse(raw);
+      Object.assign(bad.history[0].interview,patch);
+      assert.throws(()=>Dive.parse(JSON.stringify(bad),cases));
+    }
+  }
+});
+test("opening a role exercise never replaces an unfinished notebook or writes on preview",()=>{
+  const job=shortJob(44,{areaEvidence:duty44,skills:["Python"]});
+  const feed={jobs:[job],boards:{demo:"Demo"},syncs:{demo:{success:today}}};
+  const storage=new Map(),ui=mount(storage,false,feed),find=id=>ui.diveBody.all().find(n=>n.id===id);
+  ui.btn("detail","按岗位练项目").click();
+  assert.equal(storage.size,0);
+  assert.ok(ui.diveBody.all().some(n=>n.textContent===duty44[1].quote));
+  find("practice-full").click();
+  assert.match(find("practice-full").textContent,/可选/);
+  assert.equal(storage.size,0);
+  ui.diveBody.all().filter(n=>n.className==="labLevel")[2].click();
+  const record=storage.get(Dive.key),saved=Dive.parse(record,cases);
+  assert.equal(saved.active.id,"scan");
+  assert.deepEqual(saved.active.interview,{key:"demo:44",focus:"full",answer:"",locked:false,reply:""});
+  assert.ok(!record.includes(duty44[0].quote));
+  const other=mount(storage,false,{...feed,jobs:[{...job,key:"demo:45",id:45}]});
+  other.btn("detail","按岗位练项目").click();
+  assert.match(other.diveAlert.textContent,/已保留之前的练习/);
+  assert.equal(storage.get(Dive.key),record);
+  assert.equal(other.diveBody.all().some(n=>n.id==="interviewFirst"),false);
+  const ordinary=mount(new Map(),false,feed);
+  ordinary.btn("detail","按岗位练项目").click();ordinary.btn("diveBody","切回普通练习").click();
+  assert.equal(ordinary.diveBody.all().filter(n=>n.className==="labLevel").length,5);
+  assert.ok(!ordinary.diveBody.all().some(n=>n.className==="jobPractice"));
+});
+test("drawing a follow-up without a first interview reply is explicit, preserved, and not graded",()=>{
+  const store=new Map(),job=shortJob(44,{areaEvidence:duty44,skills:["Python"]});
+  const feed={jobs:[job],boards:{demo:"Demo"},syncs:{demo:{success:today}}};
+  const ui=mount(store,false,feed),find=id=>ui.diveBody.all().find(n=>n.id===id);
+  ui.btn("detail","按岗位练项目").click();
+  ui.diveBody.all().filter(n=>n.className==="labLevel")[2].click();
+  const {expected}=JSON.parse(store.get(Dive.key)).active;
+  for(let i=0;i<3;i++){
+    const item=find("divePick"+i);item.value=expected[i];item.onchange();
+  }
+  write(find("diveReason"),"original reasoning");find("diveCheck").click();
+  assert.ok(!find("interviewReply"));
+  assert.match(find("interviewAsk").textContent,/暂时不会/);
+  find("interviewAsk").click();
+  write(find("interviewReply"),"I would test one more case");
+  const active=Dive.parse(store.get(Dive.key),cases).active;
+  assert.ok(active.interview.locked);
+  assert.equal(active.interview.answer,"");
+  assert.ok(!find("interviewFirst"));
+  assert.equal(active.interview.reply,"I would test one more case");
+  assert.equal(active.attempts.length,1);
+  assert.ok(Dive.independent(active));
+  const gone=mount(store,false,{...feed,jobs:[{...job,missing:today}]});
+  gone.diveOpen.click();
+  assert.ok(gone.diveBody.all().some(n=>n.textContent.includes("原岗位或职责已无法核实")));
+  assert.equal(gone.diveBody.all().find(n=>n.id==="interviewReply").value,active.interview.reply);
+});
+test("interview explanations use the current case and never expose another case's answer",()=>{
+  for(const [id,g] of Object.entries(cases)){
+    const sync=g.provider==="sync",book=Dive.empty(),key="demo:23";
+    const at=Date.now()-2*Dive.day;
+    if(Dive.reviews.includes(id)){
+      const seed=Dive.start(book,cases,3,sync?"scan":"origin",at);
+      submitLab(seed,seed.expected,"previous topic",at+1);archiveLab(book,at+2);
+    }
+    const s=Dive.start(book,cases,3,id);
+    submitLab(s);
+    s.interview={key,focus:sync?"data":"ai",answer:"one",reply:"two",locked:true};
+    const mem=new Map([[Dive.key,JSON.stringify(book)]]);
+    const ui=mount(mem,false,{jobs:[shortJob(23)],boards:{demo:"Demo"},syncs:{demo:{success:today}}});
+    ui.diveOpen.click();
+    const box=ui.diveBody.all().find(n=>n.className==="labMemory practiceProof");
+    assert.ok(box);
+    const compared=box.all().map(n=>n.textContent).join(" ");
+    const expected=g.rows.filter(r=>r.reference.original!==r.reference.masked).length;
+    assert.ok(compared.includes(expected+" / 3 条结果发生变化"));
+    assert.ok(compared.includes((sync?"forge.sync_lab":"forge.lab")+" --case "+id));
+    for(const row of g.rows){
+      if(sync){
+        const {original:a,masked:b}=row.inputs,keys=Object.keys(a).filter(k=>a[k]!==b[k]);
+        assert.equal(keys.length,1);
+        assert.ok(compared.includes(keys[0]+" "+a[keys[0]]+" → "+b[keys[0]]));
+      }else assert.ok(compared.includes("隐藏 "+g.field));
+      assert.ok(compared.includes(Dive.names[row.reference.original]+" → "+Dive.names[row.reference.masked]));
+    }
+    assert.equal(mem.get(Dive.key),JSON.stringify(book));
+  }
+});
 test("every initial or boundary condition occurs in a different transfer and every tag has delayed coverage",()=>{
   for(const topic of ["screen","sync"]){
     const ids=Dive.sets.filter(id=>Dive.topic(id)===topic);

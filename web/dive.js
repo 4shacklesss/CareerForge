@@ -1,7 +1,8 @@
 "use strict";
-// The state is independent of the job catalog, application log and CV data.
+// Optional interview practice keeps only a job key, topic and user response.
 // No clock or storage access until a user actually opens the practice panel.
 const DiveLab=(()=>{
+  const interview=typeof module!=="undefined"?require("./interview.js"):ProjectInterview;
   const key="careerforge:deepdive:v1",day=86400000,maxText=2400;
   const tracks={
     screen:{main:"origin",edge:"conflict",transfer:["transfer","alternate","handoff"],review:["recall","review"]},
@@ -263,7 +264,10 @@ const DiveLab=(()=>{
     const book=JSON.parse(raw);
     require(exact(book,"version active history")&&book.version===1&&Array.isArray(book.history));
     function validate(s,active){
-      require(exact(s,"id level opened end finished expected fresh delayed draft attempts helps runs evidence correction probe"));
+      const linked=Object.hasOwn(s,"interview");
+      require(exact(s,"id level opened end finished expected fresh delayed draft attempts helps runs evidence correction probe"+
+        (linked?" interview":"")));
+      if(linked)require(interview.valid(s.interview,topic(s.id),maxText));
       const allowed=options(s.id);
       const answers=(a,blank)=>Array.isArray(a)&&a.length===3&&a.every(v=>allowed.includes(v)||blank&&v==="");
       const hasDraft=(d,submitted=false)=>exact(d,"reason actions answers"+(submitted?" at":""))&&
@@ -275,6 +279,8 @@ const DiveLab=(()=>{
         typeof s.finished==="boolean"&&typeof s.fresh==="boolean"&&typeof s.delayed==="boolean"&&
         (active?s.end===0&&!s.finished:stamp(s.end))&&hasDraft(s.draft)&&string(s.evidence)&&string(s.correction));
       require(answers(s.expected,false)&&Array.isArray(s.attempts)&&s.attempts.every(a=>hasDraft(a,true)));
+      if(linked&&(s.interview.locked||s.interview.answer))
+        require(s.attempts.some(a=>mark(a.answers,s.expected)===3));
       const event=h=>stamp(h.at)&&count(h.before)&&h.before<=s.attempts.length;
       require(Array.isArray(s.helps)&&s.helps.length<=helpTypes.length*(s.attempts.length+1)&&s.helps.every(h=>
         exact(h,"type before at draft")&&helpTypes.includes(h.type)&&event(h)&&hasDraft(h.draft)));

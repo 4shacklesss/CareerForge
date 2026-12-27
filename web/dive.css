@@ -1,4 +1,18 @@
 /* This sheet belongs to the single offline practice dialog. */
+.practiceOffer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:var(--soft);border-radius:10px;padding:9px 12px;color:var(--green);font-size:13px;margin:9px 0 14px}
+.practiceOffer button{font-size:13px;padding:8px 12px}
+#dive .jobPractice{background:#f2f7ef;border:1px solid #d2e5d2;border-radius:14px;padding:16px;margin:0 0 16px}
+#dive .jobPractice .labActions{margin:10px 0}
+#dive .jobPractice .labActions button{white-space:normal}
+#dive .jobPractice button[aria-pressed=true]{background:var(--green);color:white}
+#dive .jobPractice blockquote{margin:7px 0;padding:9px 13px;border-left:3px solid #8fab8d;background:white;
+  font-size:13px;color:var(--fg);line-height:1.55;max-height:125px;overflow:auto}
+#dive .jobPractice h4{margin:11px 0 4px}
+#dive .jobPractice .answerCopy{white-space:pre-wrap;border-radius:9px;background:white;padding:10px;margin:6px 0}
+#dive .labReflection .jobPractice{margin-top:15px}
+#dive #interviewAsk{white-space:normal}
+@media(max-width:460px){#dive .jobPractice{padding:12px}.practiceOffer button{width:100%}}
 #dive{width:min(880px,95vw);max-width:95vw;max-height:min(92vh,1020px);max-height:min(92dvh,1020px);
   padding:0;overflow:hidden;box-shadow:0 24px 86px #132b2438}
 #dive[open]{display:flex;flex-direction:column;gap:0}

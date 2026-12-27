@@ -135,6 +135,81 @@ async function verifyDeepDive(browser){
   }finally{await context.close();}
 }
 
+async function verifyJobPractice(browser){
+  const ctx=await browser.newContext({viewport:{width:1280,height:950},timezoneId:"America/Los_Angeles"});
+  try{
+    const page=await ctx.newPage(),errors=[];
+    page.setDefaultTimeout(6500);
+    page.on("pageerror",e=>errors.push(e.message));
+    await ctx.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
+    const q=x=>page.locator(x),read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem(DiveLab.key)));
+    await page.goto(url);
+    const sample=await page.evaluate(()=>{
+      const {jobs,syncs,reports}=JSON.parse(document.getElementById("feed").textContent);
+      return jobs.find(j=>{
+        if(j.limit||j.higher||!j.skills.includes("Python"))return false;
+        const rows=ProjectInterview.directions(j,syncs[j.board],reports[0]?.drops?.[j.board]);
+        return ["backend","ai"].every(a=>rows.some(r=>r.area===a&&r.kind==="work"));
+      });
+    });
+    assert.ok(sample,"release needs an example with both backend and AI duties");
+    await page.goto(url+"#job="+sample.key);
+    await q(".practiceOffer button").waitFor();
+    await q("#personal").click();await q("#goEntries").click();
+    await q("#newEntry").click();
+    await q("#entryRows input").first().fill("Local example <em>literal</em>");
+    await q("#entryRows textarea").fill("Developed a mock Python client with localTestData.");
+    await q("#saveProfile").click();await q("#profile").waitFor({state:"hidden"});
+    await q(".practiceOffer button").click();
+    await q("#practice-backend").click();
+    assert.match(await q(".labHero").innerText(),/下架/);
+    await q("#practice-ai").click();
+    assert.match(await q(".labHero").innerText(),/漏掉/);
+    assert.equal(await q(".jobPractice blockquote").textContent(),sample.areaEvidence.find(r=>r.area==="ai").quote);
+    await q(".jobPractice details summary").click();
+    assert.match(await q(".jobPractice").innerText(),/Local example <em>literal/);
+    assert.equal(await q(".jobPractice em").count(),0);
+    const widths=[1280,900,768,480,390,320];
+    for(const width of widths){
+      await page.setViewportSize({width,height:870});
+      await layout(page,width);
+      assert.equal(await q("#diveBody").evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+    }
+    assert.equal(await read(),null);
+    await q(".labLevel").nth(2).click();
+    const session=(await read()).active;
+    assert.equal(session.interview.key,sample.key);assert.equal(session.interview.focus,"ai");
+    assert.equal(await q("#interviewAsk").count(),0);
+    const pick=async answers=>{for(let i=0;i<3;i++)await q("#divePick"+i).selectOption(answers[i]);};
+    await pick(["grad","grad","grad"]);await q("#diveReason").fill("First prediction");await q("#diveCheck").click();
+    assert.equal(await q("#interviewFirst").count(),0);
+    await pick(session.expected);await q("#diveReason").fill("A different explanation");await q("#diveCheck").click();
+    const original="My first answer <i>literal</i>",follow="Retest after changing one input";
+    await q("#interviewFirst").fill(original);await q("#interviewAsk").click();
+    assert.equal(await q("#interviewFirst").count(),0);
+    await q("#interviewReply").fill(follow);
+    await q("#interviewAnswer .practiceProof summary").click();
+    assert.match(await q("#interviewAnswer .practiceProof").innerText(),/2 \/ 3.*变化/);
+    assert.match(await q("#interviewAnswer .practiceProof pre").innerText(),/forge\.lab --case origin/);
+    assert.equal(await q("#diveBody").evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+    await page.reload();await q("#diveOpen").click();
+    assert.equal(await q("#interviewReply").inputValue(),follow);
+    assert.equal(await q(".answerCopy").textContent(),original);
+    assert.equal(await q(".answerCopy i").count(),0);
+    await q("#diveEvidence").fill("Read the relevant fields");await q("#diveCorrection").fill("Check the contract");
+    await q("#diveFinish").click();
+    const data=await read(),saved=data.history[0];
+    assert.equal(saved.attempts[0].reason,"First prediction");
+    assert.equal(saved.interview.answer,original);assert.equal(saved.interview.reply,follow);
+    assert.doesNotMatch(JSON.stringify(data),/Local example|localTestData/);
+    await q("#diveHistory").click();await q(".labEntry summary").first().click();
+    const history=await q(".labEntry").first().innerText();
+    assert.ok(history.includes(original)&&history.includes(follow)&&history.includes(sample.key));
+    assert.equal(await q(".labEntry .practiceProof").count(),1);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({jobPractice:true,jobPracticeWidths:widths.length,lockedAnswer:true,profileCopied:false}));
+  }finally{await ctx.close();}
+}
 async function verifySyncPractice(browser){
   const ctx=await browser.newContext({viewport:{width:1366,height:900}});
   try{
@@ -1343,6 +1418,7 @@ async function run(){
     await verifySnapshotClock(browser);
     await verifyDeepDive(browser);
     await verifySyncPractice(browser);
+    await verifyJobPractice(browser);
     await verifyNumbers(browser);
     await verifyPreparation(browser);
     await verifyLiveDeadline(browser);

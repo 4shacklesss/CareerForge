@@ -1,5 +1,5 @@
 "use strict";
-function practicePanel({$,el,btn,download,today}){
+function practicePanel({$,el,btn,download,today,practiceFor}){
   const {sets,change,recovery}=/*CASES*/{},d=DiveLab,panel=$("dive"),body=$("diveBody");
   const at=stamp=>new Date(stamp).toLocaleString("zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",year:"numeric"});
   const note=text=>el("p","labNote",text);
@@ -12,6 +12,8 @@ function practicePanel({$,el,btn,download,today}){
   const runName={original:"原字段",masked:"隐藏类型",changed:"替换类型"};
   const sync=syncPractice({el,btn,note,save,paint,recovery});
   let track="screen";
+  let pending=null;
+  const prompts=ProjectInterview.prompts;
   let session,book,page="learn",aid="",intro=false,completed=null;
   function alert(text=""){
     $("diveAlert").hidden=!text;
@@ -31,6 +33,10 @@ function practicePanel({$,el,btn,download,today}){
   function begin(level,id){
     try{
       const s=d.start(book,sets,level,id||d.route(book,level,track,sets));
+      if(pending&&!id&&prompts[pending.focus].track===d.topic(s.id)){
+        s.interview={key:pending.key,focus:pending.focus,answer:"",locked:false,reply:""};
+      }
+      pending=null;
       track=d.topic(s.id);
       page="learn";completed=null;intro=level<=2;
       aid=level<=2?s.helps[0].type:"";
@@ -60,8 +66,37 @@ function practicePanel({$,el,btn,download,today}){
     }
     body.append(menu);
   }
+  function jobContext(current){
+    const {job,rows,day,example}=current,focus=pending.focus;
+    const row=rows.find(r=>r.area===focus),prompt=prompts[focus];
+    const box=el("section","jobPractice");
+    box.append(cap("岗位项目深挖　/　模拟面试"),head(job.company+" · "+job.title));
+    const tabs=group();
+    for(const entry of rows){
+      const id=entry.area;
+      const pick=btn(prompts[id].label+(entry.kind==="option"?"（可选）":""),"",()=>{
+        pending.focus=id;track=prompts[id].track;paint();$("practice-"+id)?.focus?.();
+      });
+      pick.id="practice-"+id;pick.setAttribute("aria-pressed",String(id===focus));tabs.append(pick);
+    }
+    box.append(tabs,note(job.source+" · "+day+" · "+(row.kind==="option"?"可选团队，实际分工待确认":"工作内容原文")));
+    if(row.lead)box.append(note(row.lead));
+    box.append(el("blockquote","",row.quote),el("h4","",prompt.ask),el("p","",prompt.goal));
+    if(example){
+      const own=el("details","labMemory");
+      own.append(el("summary","","可参考的个人经历 · "+example.matched.join("、")),
+        el("strong","",example.title),el("p","",example.quote),
+        note("这些技术同时出现在岗位和个人记录中。请自己确认项目是否适合回答这道题。"));
+      box.append(own);
+    }
+    box.append(note("模拟题由 CareerForge 编写。"+prompt.bridge),
+      note("选起点后，练习备份会包含岗位编号、方向和你写的内容。不会自动复制简历或经历。"),
+      btn("切回普通练习","quiet",()=>{pending=null;paint();}));
+    body.append(box);
+  }
   function home(){
-    topicTabs();
+    if(pending)jobContext(practiceFor(pending.key));
+    else topicTabs();
     const hero=el("div","labHero");
     if(track==="sync")hero.append(cap("CAREERFORGE　/　02　 ·　PROJECT DEEP DIVE"),head("官网少了一个岗位，什么时候能判定下架？"),
       el("p","","从接入 SmartRecruiters 时的故障测试出发。用模拟响应和真实的数据库写入逻辑，比较详情读取失败、重复检查与跨日未见。"));
@@ -82,7 +117,7 @@ function practicePanel({$,el,btn,download,today}){
       list.append(pick);
     }
     section.append(list);body.append(section);
-    retest(body);
+    if(!pending)retest(body);
   }
   function teaching(target,type){
     if(track==="sync")return sync.teach(target,type);
@@ -98,11 +133,11 @@ function practicePanel({$,el,btn,download,today}){
         note("如果一个字段只写全职，它还缺少哪条信息？"));
     }
   }
-  function textarea(label,placeholder,record,field,id){
+  function textarea(label,placeholder,record,field,id,edited){
     const wrap=el("label","labInput"),area=el("textarea");
     area.id=id;area.rows=2;area.maxLength=d.maxText;area.placeholder=placeholder;
     area.value=record[field];area.autocomplete="off";area.spellcheck=false;
-    area.oninput=()=>{record[field]=area.value;alert();save();};
+    area.oninput=()=>{record[field]=area.value;edited?.();alert();save();};
     wrap.append(el("span","",label),area);
     return wrap;
   }
@@ -240,6 +275,65 @@ function practicePanel({$,el,btn,download,today}){
       target.append(note("实验记录　"+(g.provider==="sync"?sync.probeResult():probeResult())));
     }
     block("证据和尝试",s.evidence);block("我的解释",s.correction);
+    if(s.interview){
+      const i=s.interview,p=prompts[i.focus];
+      target.append(el("h4","","岗位模拟 · "+p.label),note(interviewLabel(i)),el("p","",p.ask));
+      block(i.locked?"看追问前的原话":"我的回答草稿",i.answer);
+      if(i.locked){
+        if(!i.answer.trim())target.append(note("未写首答，直接查看了追问。"));
+        target.append(el("p","",p.follow));block("追问后的解释",i.reply);
+        target.append(practiceProof(s,p));
+      }
+    }
+  }
+  function interviewLabel(i){
+    const latest=practiceFor(i.key);
+    return latest?.rows.some(row=>row.area===i.focus)?
+      "当前岗位 · "+latest.job.company+" · "+latest.job.title+" · "+i.key:
+      "原岗位或职责已无法核实 · "+i.key+" · 保留原模拟题";
+  }
+  function practiceProof(s,p){
+    const source=sets[s.id],box=el("details","labMemory practiceProof");
+    const syncCase=source.provider==="sync";
+    const delta=source.rows.filter(r=>r.reference.original!==r.reference.masked).length;
+    box.append(el("summary","","对照本题实验，看看结论能说到哪一步"),
+      note("构建时的 Python 对照 · "+(syncCase?"每行改变一个输入":"每行隐藏招聘类型")+"，"+delta+" / "+source.rows.length+" 条结果发生变化。"));
+    source.rows.forEach((row,n)=>{
+      const pair=row.reference;
+      let action="隐藏 "+source.field;
+      if(syncCase){
+        const {original:a,masked:b}=row.inputs;
+        action=Object.keys(a).filter(k=>a[k]!==b[k]).map(k=>k+" "+a[k]+" → "+b[k]).join("、");
+      }
+      box.append(note(caseNo(n)+"　"+action+"　·　"+d.names[pair.original]+" → "+d.names[pair.masked]));
+    });
+    box.append(el("p","",p.limit),note("在完整项目根目录可离线复现本题。上面的延伸测试需要另行设计。"),
+      el("pre","",".\\Python.cmd -B -m forge."+(syncCase?"sync_lab":"lab")+" --case "+s.id));
+    return box;
+  }
+  function interviewAnswer(s,correct){
+    const i=s.interview;
+    const p=prompts[i.focus],box=el("section","jobPractice");
+    box.id="interviewAnswer";
+    box.append(cap("岗位模拟　/　"+p.label),note(interviewLabel(i)),el("h4","",p.ask),el("p","",p.goal),
+      note("先试着讲 60 秒。只记真实经历和实验结果。文字不计入判断成绩。"));
+    if(!correct&&!i.locked&&!i.answer){
+      box.append(note("先完成三条判断，随后可以记录岗位回答和追问。"));
+    }else if(i.locked){
+      box.append(el("strong","","看追问前的原话"),el("p","answerCopy",i.answer.trim()?i.answer:"未填写，直接查看了追问。"),
+        el("h4","","换一个条件"),el("p","",p.follow),note(p.check),
+        textarea("追问后的解释（可选）","哪项原假设会失效？怎样用证据修正？",i,"reply","interviewReply"),
+        practiceProof(s,p));
+    }else{
+      const ask=btn(i.answer.trim()?"保留原话，查看追问":"暂时不会，先看追问","",()=>{
+        i.locked=true;save();paint("interviewAnswer");$("interviewReply")?.focus?.();
+      });
+      ask.id="interviewAsk";
+      const field=textarea("我的项目回答（可选）","我的实现、当时的取舍、一次失败和验证方式。",i,"answer","interviewFirst",
+        ()=>{ask.textContent=i.answer.trim()?"保留原话，查看追问":"暂时不会，先看追问";});
+      box.append(field,ask);
+    }
+    return box;
   }
   function probeResult(){
     const a=change.before,b=change.after;
@@ -299,6 +393,7 @@ function practicePanel({$,el,btn,download,today}){
     const first=s.attempts[0],last=s.attempts.at(-1),turns=s.attempts.length;
     const section=el("div","labQuestion");
     section.append(cap(g.platform+"　/　"+d.levels[s.level]),head(g.name),note(g.source));
+    if(s.interview)section.append(note("关联追问 · "+prompts[s.interview.focus].label+"。完成判断后可用自己的项目回答。"));
     body.append(section);
     if(intro){
       const basics=el("div","labHelp labBasics");
@@ -350,6 +445,7 @@ function practicePanel({$,el,btn,download,today}){
         textarea("哪条证据支持或推翻了原判断？","记录你看到了什么或运行了哪个实验。",s,"evidence","diveEvidence"),
         textarea(d.score(s)===3?"能从头解释规则和一个边界条件吗？":"最初哪里想错了？你现在会怎么解释？",
           "我原来以为…… 现在会先…… 因为……",s,"correction","diveCorrection"));
+      if(s.interview)reflection.append(interviewAnswer(s,answer));
       const done=btn("保存复盘","primary",()=>{
         const problem=d.finish(book);
         if(problem){alert(problem);return;}
@@ -481,7 +577,7 @@ function practicePanel({$,el,btn,download,today}){
     for(const s of [...history].reverse()){
       const g=sets[s.id],detail=el("details","labEntry");
       const summary=el("summary","");
-      summary.append(el("strong","",g.name),el("small","",at(s.end)+"　·　"+(s.finished?"已复盘":"待复习")+"　·　"+
+      summary.append(el("strong","",g.name+(s.interview?" · "+prompts[s.interview.focus].label:"")),el("small","",at(s.end)+"　·　"+(s.finished?"已复盘":"待复习")+"　·　"+
         (!s.attempts.length?"未提交首答":(d.independent(s)?"独立":"有帮助")+"首答 "+d.score(s)+" / 3")));
       detail.append(summary);
       detail.ontoggle=()=>{
@@ -514,19 +610,28 @@ function practicePanel({$,el,btn,download,today}){
       intro=true;aid=s.level===1?"foundation":"example";
     }
   }
-  $("diveOpen").onclick=()=>{
+  function open(key,area){
     if(!session||!session.warning){
       session=d.notebook({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},sets);
       book=session.book;
     }
-    page="learn";resume();
+    pending=null;page="learn";resume();
+    const offer=key&&practiceFor(key);
+    if(offer&&!book.active){
+      const focus=offer.rows.find(r=>r.area===area)?.area||offer.rows[0].area;
+      pending={key,focus};track=prompts[focus].track;
+    }
     panel.showModal();paint();$("diveLearn").focus();
-  };
-  $("diveHistory").onclick=()=>{page="history";paint();};
+    if(offer&&book.active&&book.active.interview?.key!==key)
+      alert("已保留之前的练习。请先完成，或点「存为待复习」，再从目标岗位进入。");
+  }
+  $("diveOpen").onclick=()=>open();
+  $("diveHistory").onclick=()=>{pending=null;page="history";paint();};
   $("diveLearn").onclick=()=>{page="learn";paint();};
   $("diveClose").onclick=()=>panel.close();
   $("diveExport").onclick=()=>{
     const file=new Blob([JSON.stringify(book)],{type:"application/json"});
     download(file,"CareerForge-DeepDive-"+today()+".json");
   };
+  return open;
 }
