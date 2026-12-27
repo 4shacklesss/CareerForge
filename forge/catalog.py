@@ -439,6 +439,7 @@ def document(data):
         "/*SHORT_STYLE*/":read("shortlist.css"),"/*SHORT_CORE*/":read("shortlist.js"),
         "/*SHORT_PANEL*/":read("shortlist_panel.js"),
         "/*DIVE_STYLE*/":read("dive.css"),"/*DIVE_CORE*/":read("dive.js"),
+        "/*SYNC_PANEL*/":read("sync_panel.js"),
         "/*DIVE_PANEL*/":insert("dive_panel.js","/*CASES*/{}",lab.bundle())
     }
     if (any(template.count(key)!=1 for key in parts) or not template.rstrip().endswith("</html>") or

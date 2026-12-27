@@ -1,4 +1,4 @@
-"""Only make GET requests to three fixed public recruiting API hosts."""
+"""Only make GET requests to four fixed public recruiting API hosts."""
 import json
 import re
 import time

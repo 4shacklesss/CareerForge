@@ -181,7 +181,8 @@ def reconcile():
 @lru_cache(maxsize=1)
 def bundle():
     # Static, public cases only. Exclude browser answers and local data files.
-    return json.dumps(dict(sets=build(),change=reconcile()),ensure_ascii=False,
+    from . import sync_lab
+    return json.dumps(dict(sets={**build(),**sync_lab.build()},change=reconcile(),recovery=sync_lab.recovery()),ensure_ascii=False,
                       separators=(",",":")).replace("<",r"\u003c")
 
 

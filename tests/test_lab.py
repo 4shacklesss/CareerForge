@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from forge import catalog, feeds, lab
+from forge import catalog, feeds, lab, sync_lab
 
 
 class OfflineLab(unittest.TestCase):
@@ -47,7 +47,8 @@ class OfflineLab(unittest.TestCase):
         self.assertEqual(lab.reconcile(),result)
 
     def test_public_bundle_is_deterministic_and_independent_of_the_starter(self):
-        self.assertEqual(json.loads(lab.bundle()),dict(sets=lab.build(),change=lab.reconcile()))
+        self.assertEqual(json.loads(lab.bundle()),dict(sets={**lab.build(),**sync_lab.build()},
+                                                      change=lab.reconcile(),recovery=sync_lab.recovery()))
         self.assertNotIn("<",lab.bundle())
         self.assertNotIn("careerforge:v1",lab.bundle())
         body=catalog.document({"jobs":[]})

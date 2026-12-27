@@ -3,16 +3,27 @@
 // No clock or storage access until a user actually opens the practice panel.
 const DiveLab=(()=>{
   const key="careerforge:deepdive:v1",day=86400000,maxText=2400;
-  const reviews=["recall","review"];
-  const sets=["origin","conflict","transfer","alternate",...reviews];
+  const tracks={
+    screen:{main:"origin",edge:"conflict",transfer:["transfer","alternate"],review:["recall","review"]},
+    sync:{main:"scan",edge:"boundary",transfer:["roster","shelf"],review:["rescan","repeat"]}
+  };
+  const reviews=Object.values(tracks).flatMap(t=>t.review);
+  const sets=Object.values(tracks).flatMap(t=>[t.main,t.edge,...t.transfer,...t.review]);
+  const transfers=Object.values(tracks).flatMap(t=>t.transfer);
+  const topic=id=>["scan","boundary",...tracks.sync.transfer,...tracks.sync.review].includes(id)?"sync":"screen";
   const choices=["intern","grad","skip"];
+  const options=id=>topic(id)==="sync"?["hold","missing","withdrawn","returned"]:choices;
   const modes=["original","masked","changed"];
   const helpTypes=["foundation","example","hint","counter","experiment","answer","history"];
-  const names={intern:"实习",grad:"应届或初级",skip:"暂不收录"};
+  const names={intern:"实习",grad:"应届或初级",skip:"暂不收录",
+    hold:"无新增事件",missing:"首次未见",withdrawn:"标记下架",returned:"重新出现"};
   const assistance={foundation:"补基础",example:"看例子",hint:"提示",counter:"反例",
     experiment:"运行实验",answer:"参考答案",history:"查旧记录"};
   const predictions={silent:"只凭摘要，判断为无变化",update:"原编号更新，仍保留两条",
     insert:"另外插入一条，变成三条",merge:"和同名岗位合并，只剩一条"};
+  const probeOptions=id=>topic(id)==="sync"?{partial:"失败时写入第一条新记录，重试后共 3 条",
+    atomic:"失败后仍为 2 条，重试成功后才有 3 条",erased:"失败后清掉原记录，重试后重建",
+    double:"重试会把相同编号重复插入"}:predictions;
   const levels=["","基本概念还不会","只知道基本概念","有些背景，还没串起来","大致能讲通","可以从头推导"];
   const empty=()=>({version:1,active:null,history:[]});
   const draft=()=>({answers:["","",""],reason:"",actions:""});
@@ -23,17 +34,18 @@ const DiveLab=(()=>{
   const firstHelp=s=>s.helps.filter(h=>h.before===0);
   const independent=s=>!!first(s)&&firstHelp(s).length===0;
   const fresh=(book,id)=>!book.history.some(s=>s.id===id);
-  function nextTransfer(book){
-    const routes=["transfer","alternate"];
+  function nextTransfer(book,track="screen"){
+    const routes=[...tracks[track].transfer];
     return routes.find(id=>fresh(book,id))||routes.sort((a,b)=>
       book.history.filter(s=>s.id===a).length-book.history.filter(s=>s.id===b).length)[0];
   }
-  function route(book,level){
-    return level===5?nextTransfer(book):level===4?"conflict":"origin";
+  function route(book,level,track="screen"){
+    return level===5?nextTransfer(book,track):level===4?tracks[track].edge:tracks[track].main;
   }
-  function dueAt(book){
-    if(!book.history.some(s=>s.finished))return 0;
-    const last=[...book.history].reverse().find(s=>s.attempts.length||s.helps.length);
+  function dueAt(book,track="screen"){
+    const history=book.history.filter(s=>topic(s.id)===track);
+    if(!history.some(s=>s.finished))return 0;
+    const last=history.reverse().find(s=>s.attempts.length||s.helps.length);
     return last?last.end+day:0;
   }
   function misses(history,cases){
@@ -46,12 +58,12 @@ const DiveLab=(()=>{
     }
     return result;
   }
-  function reviewCase(book,cases){
+  function reviewCase(book,cases,track="screen"){
     // Prefer unseen tests. Within that pool, exercise the user's prior errors.
     const missed=misses(book.history,cases);
     const weight=id=>cases[id].rows.reduce((n,r)=>n+(missed.get(r.tag)||0),0);
     const used=id=>book.history.filter(s=>s.id===id).length;
-    return [...reviews].sort((a,b)=>used(a)-used(b)||weight(b)-weight(a))[0];
+    return [...tracks[track].review].sort((a,b)=>used(a)-used(b)||weight(b)-weight(a))[0];
   }
   function revisit(history,cases){
     let tested=0,repeated=0;
@@ -83,7 +95,7 @@ const DiveLab=(()=>{
       "全职与校招":["现在能确定的是工作时间，还是招聘对象的经验水平？","想象一位实习结束的应届生和一位资深工程师。他们能否签相同的全职合同？"],
       "地点范围":["先不看职级，岗位的城市符合这轮求职范围吗？","同一团队也可能在两个国家发岗位。职位名称能证明工作地点吗？"]
     };
-    const next=questions[g.rows[i].tag]?.[type==="hint"?0:1]||g[type];
+    const next=g.rows[i][type]||questions[g.rows[i].tag]?.[type==="hint"?0:1]||g[type];
     return "你把 "+"ABC"[i]+" 判为「"+names[last.answers[i]]+"」。"+next;
   }
   function help(s,type,now=Date.now()){
@@ -96,7 +108,7 @@ const DiveLab=(()=>{
     if(book.active||!Number.isInteger(level)||!levels[level])throw Error("invalid start");
     id=id||route(book,level);
     if(!sets.includes(id))throw Error("invalid case");
-    const due=dueAt(book);
+    const due=dueAt(book,topic(id));
     if(reviews.includes(id)&&(!due||now<due))throw Error("retest not due");
     const s={id,level,opened:now,end:0,finished:false,
       expected:cases[id].rows.map(r=>r.reference.original),fresh:fresh(book,id),
@@ -107,7 +119,7 @@ const DiveLab=(()=>{
     return s;
   }
   function check(s,now=Date.now()){
-    if(s.draft.answers.some(a=>!choices.includes(a)))return "请给三条记录各选一个判断。";
+    if(s.draft.answers.length!==3||s.draft.answers.some(a=>!options(s.id).includes(a)))return "请给三条记录各选一个判断。";
     if(!s.draft.reason.trim())return "请先用自己的话写一句判断依据。";
     const last=s.attempts.at(-1);
     if(last&&JSON.stringify(copy(last))===JSON.stringify(copy(s.draft)))return "和上次相同。改一下判断或补充新的思路，再提交。";
@@ -132,7 +144,7 @@ const DiveLab=(()=>{
   }
   function predictChange(s,now=Date.now()){
     if(s.probe.at)return "已经记录过本次预测。";
-    if(!Object.hasOwn(predictions,s.probe.guess)||!s.probe.why.trim())return "先选一个预测，写一句为什么。";
+    if(!Object.hasOwn(probeOptions(s.id),s.probe.guess)||!s.probe.why.trim())return "先选一个预测，写一句为什么。";
     s.probe.at=now;
     return "";
   }
@@ -152,9 +164,20 @@ const DiveLab=(()=>{
         (provider==="lv"&&value?.toLowerCase()==="internship"))return "intern";
     return intern?"intern":grad?"grad":"skip";
   }
+  function predictSync({prior,base,count,listed,quality}){
+    if(quality!=="ok")return "hold";
+    if(listed)return prior==="live"?"hold":"returned";
+    if(base>=20&&count*4<=base)return "hold";
+    if(prior==="live")return "missing";
+    return prior==="earlier"?"withdrawn":"hold";
+  }
   function experiment(group,mode){
     if(!modes.includes(mode))throw Error("unknown variant");
     return group.rows.map(row=>{
+      if(group.provider==="sync"){
+        const inputs=row.inputs[mode];
+        return {id:row.id,values:[JSON.stringify(inputs)],result:predictSync(inputs),reference:row.reference[mode]};
+      }
       const values=mode==="masked"?[]:mode==="changed"?row.changed:row.values;
       const result=predict(group.provider,row,values);
       return {id:row.id,values:[...values],result,reference:row.reference[mode]};
@@ -172,7 +195,7 @@ const DiveLab=(()=>{
   function stats(book){
     const attempts=book.history.filter(first);
     const clean=attempts.filter(independent);
-    const transfer=clean.filter(s=>s.fresh&&["transfer","alternate"].includes(s.id));
+    const transfer=clean.filter(s=>s.fresh&&transfers.includes(s.id));
     const recall=clean.filter(s=>s.delayed);
     const tally=xs=>({total:xs.length,correct:xs.filter(s=>score(s)===3).length});
     return {attempted:attempts.length,finished:book.history.filter(s=>s.finished).length,
@@ -186,16 +209,17 @@ const DiveLab=(()=>{
     const string=x=>typeof x==="string"&&x.length<=maxText;
     const stamp=x=>Number.isSafeInteger(x)&&x>0&&x<8640000000000000;
     const count=x=>Number.isSafeInteger(x)&&x>=0;
-    const answers=(a,blank)=>Array.isArray(a)&&a.length===3&&a.every(v=>choices.includes(v)||blank&&v==="");
-    const hasDraft=(d,submitted=false)=>exact(d,"reason actions answers"+(submitted?" at":""))&&
-      string(d.reason)&&string(d.actions)&&answers(d.answers,!submitted)&&(!submitted||stamp(d.at)&&d.reason.trim());
     require(typeof raw==="string"&&raw.length<=2400000);
     const book=JSON.parse(raw);
     require(exact(book,"version active history")&&book.version===1&&Array.isArray(book.history));
     function validate(s,active){
       require(exact(s,"id level opened end finished expected fresh delayed draft attempts helps runs evidence correction probe"));
+      const allowed=options(s.id);
+      const answers=(a,blank)=>Array.isArray(a)&&a.length===3&&a.every(v=>allowed.includes(v)||blank&&v==="");
+      const hasDraft=(d,submitted=false)=>exact(d,"reason actions answers"+(submitted?" at":""))&&
+        string(d.reason)&&string(d.actions)&&answers(d.answers,!submitted)&&(!submitted||stamp(d.at)&&d.reason.trim());
       require(exact(s.probe,"guess why at")&&string(s.probe.why)&&
-        (s.probe.guess===""||Object.hasOwn(predictions,s.probe.guess))&&
+        (s.probe.guess===""||Object.hasOwn(probeOptions(s.id),s.probe.guess))&&
         (s.probe.at===0||stamp(s.probe.at)&&s.probe.guess&&s.probe.why.trim()));
       require(sets.includes(s.id)&&Number.isInteger(s.level)&&!!levels[s.level]&&stamp(s.opened)&&
         typeof s.finished==="boolean"&&typeof s.fresh==="boolean"&&typeof s.delayed==="boolean"&&
@@ -208,7 +232,7 @@ const DiveLab=(()=>{
         exact(r,"mode before rows at")&&modes.includes(r.mode)&&event(r)&&Array.isArray(r.rows)&&r.rows.length===3&&
         r.rows.every((v,i)=>exact(v,"id values result reference")&&v.id===cases[s.id].rows[i].id&&
           Array.isArray(v.values)&&v.values.length<=2&&v.values.every(string)&&
-          choices.includes(v.result)&&choices.includes(v.reference))));
+          allowed.includes(v.result)&&allowed.includes(v.reference))));
       if(s.finished)require(score(s,s.attempts.length-1)===3&&s.evidence.trim()&&s.correction.trim());
     }
     if(book.active!==null)validate(book.active,true);
@@ -252,7 +276,7 @@ const DiveLab=(()=>{
         // a forged first encounter or an early review must not change the scores.
         const previous=empty();
         for(const s of [...loaded.history,...(loaded.active?[loaded.active]:[])]){
-          const due=dueAt(previous);
+          const due=dueAt(previous,topic(s.id));
           if(s.expected.some((v,i)=>v!==cases[s.id].rows[i].reference.original)||
             s.fresh!==fresh(previous,s.id)||reviews.includes(s.id)!==s.delayed||
             s.delayed&&(!due||s.opened<due)||
@@ -270,7 +294,7 @@ const DiveLab=(()=>{
     return {book,save,restore,get warning(){return warning;}};
   }
   return {key,day,maxText,sets,reviews,choices,modes,names,levels,assistance,predictions,predictChange,empty,
-    route,nextTransfer,dueAt,help,misses,reviewCase,revisit,prompt,
+    route,nextTransfer,dueAt,help,misses,reviewCase,revisit,prompt,transfers,topic,options,predictSync,probeOptions,
     score,independent,firstHelp,start,check,finish,predict,experiment,run,stats,parse,notebook};
 })();
 if(typeof module!=="undefined")module.exports=DiveLab;

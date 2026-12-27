@@ -116,6 +116,61 @@ async function verifyDeepDive(browser){
   }finally{await context.close();}
 }
 
+async function verifySyncPractice(browser){
+  const ctx=await browser.newContext({viewport:{width:1366,height:900}});
+  try{
+    const page=await ctx.newPage(),errors=[];
+    page.setDefaultTimeout(5500);
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("request",r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+    const q=s=>page.locator(s),b=name=>page.getByRole("button",{name,exact:true});
+    const book=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("careerforge:deepdive:v1")));
+    await page.goto(url);
+    await q("#diveOpen").click();
+    await q("#topicsync").click();
+    await q(".labLevel").nth(2).click();
+    await q("#diveReason").fill("The last known state");
+    await q("#diveActions").fill("Looked at row B");
+    for(let i=0;i<3;i++)await q("#divePick"+i).selectOption("withdrawn");
+    await q("#diveCheck").click();
+    await b("提示").click();
+    assert.match(await q("#diveHelp").textContent(),/A.*写库/);
+    await b("反例").click();
+    await b("运行实验").click();await b("再改一个条件").click();
+    assert.match(await q(".labVerified").textContent(),/9 组输入/);
+    assert.equal(await q(".labTrial").count(),9);
+    for(const width of [320,375,640,760,1410]){
+      await page.setViewportSize({width,height:770});
+      assert.ok(await q("#diveBody").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+      assert.ok(await q(".labTrial").evaluateAll(ns=>ns.every(n=>n.scrollWidth<=n.clientWidth+1)));
+    }
+    await page.reload();await q("#diveOpen").click();
+    assert.equal(await q("#diveReason").inputValue(),"The last known state");
+    for(const [i,v] of ["hold","missing","withdrawn"].entries())await q("#divePick"+i).selectOption(v);
+    await q("#diveReason").fill("Check completeness before absence.");
+    await q("#diveCheck").click();await q("#diveProbe summary").click();
+    await q("#diveGuess").selectOption("atomic");await q("#diveProbeWhy").fill("One complete batch.");
+    await b("对照数据库实测结果").click();
+    assert.match(await q("#diveProbe").textContent(),/2 → 2 → 3/);
+    await q("#diveEvidence").fill("Compared the database events");
+    await q("#diveCorrection").fill("Check the evidence before applying missing.");
+    await q("#diveFinish").click();await q("#diveHistory").click();
+    const record=(await book()).history[0];
+    assert.equal(record.id,"scan");
+    assert.equal(record.runs.length,3);
+    assert.equal(record.attempts[0].actions,"Looked at row B");
+    assert.equal(record.helps[0].before,1);
+    assert.match(await q(".labMetrics").innerText(),/0 \/ 1/);
+    await q("#topicscreen").click();
+    assert.equal(await q(".labEntry").count(),0);
+    await q("#topicsync").click();
+    await q("#diveLearn").click();await q(".labLevel").first().click();
+    assert.equal((await book()).active.id,"roster");
+    assert.equal(await page.evaluate(()=>localStorage.getItem("careerforge:v1")),null);
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({syncPractice:true,syncLabCases:9,syncLabWidths:5,independentFirstAnswer:true}));
+  }finally{await ctx.close();}
+}
 async function verifyExtraction(page){
   const read=(name,buffer)=>page.evaluate(async f=>{
     try{return await ResumeReader.extract(f);}catch(e){return "Failed: "+e.message;}
@@ -1221,6 +1276,7 @@ async function run(){
     await verifyEducation(browser);
     await verifySnapshotClock(browser);
     await verifyDeepDive(browser);
+    await verifySyncPractice(browser);
     await verifyNumbers(browser);
     await verifyLiveDeadline(browser);
     await verifyTimezones(browser);
