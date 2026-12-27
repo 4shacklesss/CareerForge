@@ -153,6 +153,7 @@
       }
       $("try").disabled=on||!code||(!data.ready&&!isLab());
       $("send").disabled=on||!code||!data.ready;
+      $("keep").disabled=on||!session.draft.trim();
       $("inspect").disabled=on||!code;
     }
     if(!on&&data)preview();
@@ -185,6 +186,34 @@
     }
     return row;
   }
+  function appendOriginal(box,t){
+    if(!t)return;
+    box.append(node("p",(t.kind==="lab"?"预测与实测　":"原话　")+t.text));
+    if(t.thought)box.append(node("p","当时的推理　"+t.thought));
+    if(t.did)box.append(node("p","当时的操作　"+t.did));
+  }
+  function finding(s,f){
+    const box=node("div","","finding"),turn=s.turns[f.selected];
+    box.append(node("strong","已核对 · 第 "+(f.selected+1)+" 条对话"));
+    appendOriginal(box,turn);
+    box.append(node("p","假设　"+f.cause),node("p","证据　"+f.proof),node("p","修正　"+f.fix));
+    return box;
+  }
+  function review(){
+    const target=$("original"),s=session;
+    target.replaceChildren();
+    s.turns.forEach((t,i)=>{
+      if(c.eligible(t))opt(target,i,(i+1)+" · "+(t.kind==="lab"?"实验预测":t.text.slice(0,36)));
+    });
+    if(s.selected===-1)opt(target,-1,"先提交一次回答或实验预测");
+    target.value=String(s.selected);target.disabled=s.selected===-1;
+    $("originalDetail").hidden=s.selected===-1;
+    $("originalText").replaceChildren();appendOriginal($("originalText"),s.turns[s.selected]);
+    $("pin").disabled=!s.confirmed;
+    $("pins").hidden=!s.findings.length;
+    $("pinsLabel").textContent="已记下的错因 · "+s.findings.length;
+    $("findings").replaceChildren(...s.findings.map(f=>finding(s,f)));
+  }
   function turns(){
     const items=session.turns,box=$("dialogue");
     box.replaceChildren();
@@ -203,12 +232,13 @@
     box.scrollTop=box.scrollHeight;
     const last=items.at(-1);
     $("writeLabel").textContent=last&&c.transfer(last)?"不看旧答案，试着迁移":"说说你的判断";
-    sendLabel();
+    review();sendLabel();
   }
   function sendLabel(){
     if(!session)return;
     const last=session.turns.at(-1);
     const empty=!$("draft").value.trim();
+    $("keep").disabled=working||empty;
     $("length").textContent=$("draft").value.length+" / 1600";
     $("send").textContent=empty&&!last?(session.level===1?"补基础":"生成开场问题"):
       empty&&last.kind==="student"?"继续追问":empty&&last.kind==="teach"?"开始提问":"保留回答并追问　↑";
@@ -290,6 +320,13 @@
       await ask(s.level===1?"teach":"open");
     }catch(err){issue(err.message);busy(false);}
   }
+  function keep(){
+    if(working||!session.draft.trim())return false;
+    c.record(session,"student",session.draft);
+    for(const k of ["draft","thought","did"])$(k).value="";
+    $("scratch").open=false;issue("");
+    save();turns();busy(false);return true;
+  }
   function send(){
     if(working||!code)return;
     if(!session.draft.trim()){
@@ -299,10 +336,7 @@
       if(last.kind==="teach")return ask("open");
       $("draft").focus();return;
     }
-    c.record(session,"student",session.draft);
-    for(const k of ["draft","thought","did"])$(k).value="";
-    $("scratch").open=false;
-    save();turns();return ask("follow");
+    if(keep())return ask("follow");
   }
   async function runLab(){
     if(working||!isLab())return;
@@ -331,11 +365,13 @@
     for(const s of book.sessions){
       const item=node("section","","record");
       const first=s.turns.find(t=>t.kind==="student");
-      item.append(node("strong",where(s)),node("p",stamp(s.at)+" · "+(s.confirmed?"已确认错因":"待自行核对"),"fine"));
+      item.append(node("strong",where(s)),node("p",stamp(s.at)+" · "+
+        (s.confirmed||s.findings.length?"已确认 "+(s.findings.length+Number(s.confirmed))+" 条错因":"待自行核对"),"fine"));
       if(first)item.append(node("p","首答　"+first.text));
       if(s.cause)item.append(node("p","假设　"+s.cause));
       if(s.proof)item.append(node("p","依据　"+s.proof));
       if(s.fix)item.append(node("p","修正　"+s.fix));
+      for(const f of s.findings)item.append(finding(s,f));
       const link=node("button","查看与继续");link.onclick=()=>resume(s);
       item.append(link);box.append(item);
     }
@@ -360,21 +396,35 @@
     $("filePick").onclick=()=>pick("files");$("folderPick").onclick=()=>pick("folders");
     $("bind").onclick=()=>pick("files",true);$("bindFolder").onclick=()=>pick("folders",true);
     for(const id of ["files","folders"])$(id).onchange=()=>choose($(id));
-    $("send").onclick=send;
+    $("send").onclick=send;$("keep").onclick=keep;
     $("draft").onkeydown=e=>{
       if(e.key==="Enter"&&!e.isComposing&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}
     };
     for(const k in c.caps)$(k).oninput=()=>{
       session[k]=$(k).value;
-      if(["cause","proof","fix"].includes(k))session.confirmed=$("confirmed").checked=false;
+      if(["cause","proof","fix"].includes(k)){
+        session.confirmed=$("confirmed").checked=false;$("pin").disabled=true;
+      }
       if(k==="draft")sendLabel();
       save();
     };
     $("confirmed").onchange=()=>{
-      if($("confirmed").checked&&(!session.cause.trim()||!session.fix.trim()||!session.proof.trim())){
-        $("confirmed").checked=false;issue("请先写下假设、证据和修正，再确认错因。");return;
+      if($("confirmed").checked&&!c.complete(session)){
+        $("confirmed").checked=false;issue("请选择一次回答，写下假设、证据和修正再确认。");return;
       }
-      issue("");session.confirmed=$("confirmed").checked;save();
+      issue("");session.confirmed=$("confirmed").checked;$("pin").disabled=!session.confirmed;save();
+    };
+    $("original").onchange=()=>{
+      session.selected=Number($("original").value);
+      session.confirmed=$("confirmed").checked=false;review();save();
+    };
+    $("pin").onclick=()=>{
+      try{
+        c.pin(session);
+        $("confirmed").checked=false;
+        for(const k of ["cause","fix","proof"])$(k).value="";
+        issue("");review();$("pins").open=true;save();
+      }catch(err){issue(err.message);}
     };
     $("currentLevel").onchange=()=>{
       session.level=Number($("currentLevel").value);save();

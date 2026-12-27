@@ -151,6 +151,30 @@ test("long answers stay verbatim in the notebook while model input remains bound
   assert.equal(s.turns.length,15);
 });
 
+test("two corrections can link to different turns without losing the initial reasoning",()=>{
+  const s=example();
+  c.record(s,"open","Why?",1);
+  assert.throws(()=>c.pin(s));
+  s.thought="I assumed the API was correct";s.did="inspected HTTP status";
+  c.record(s,"student","First answer");
+  c.record(s,"hint","检查输入",1);
+  c.record(s,"lab","Experiment 1");
+  assert.equal(s.selected,1);
+  Object.assign(s,{cause:"first",proof:"test A",fix:"correction A"});
+  assert.throws(()=>c.pin(s));
+  s.confirmed=true;c.pin(s);
+  assert.equal(s.selected,3);
+  assert.equal(s.cause+s.proof+s.fix,"");
+  Object.assign(s,{cause:"second",proof:"test B",fix:"correction B",confirmed:true});c.pin(s);
+  const raw=()=>JSON.stringify({version:1,current:s.at,sessions:[s]});
+  const copy=c.restore(raw()).sessions[0];
+  assert.equal(copy.findings.length,2);
+  assert.equal(copy.turns[copy.findings[0].selected].did,"inspected HTTP status");
+  assert.equal(copy.turns[copy.findings[1].selected].text,"Experiment 1");
+  s.findings[0].selected=2;
+  assert.throws(()=>c.restore(raw()));
+});
+
 test("a hypothetical example and an AI explanation never turn into observed facts in later prompts",()=>{
   const s=example();
   for(const kind of ["open","student","follow","hint","counter","diagnose","answer","lab"]){

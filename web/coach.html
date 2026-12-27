@@ -99,6 +99,7 @@
           </details>
           <div class="row sendRow">
             <small id="length"></small>
+            <button id="keep" title="只记录原话，先自己查，不请求模型">先留原话</button>
             <button id="send" class="primary">保留回答并追问　↑</button>
           </div>
           <div class="group" id="aids">
@@ -137,10 +138,15 @@
             <button data-mode="transfer" id="other">换场景测试</button>
           </div>
           <p class="fine">保留首答、依据和修改过程。模型的猜测只有经过你的核实才能记为错因。</p>
+          <label for="original">对应哪次回答或预测</label>
+          <select id="original"></select>
+          <details id="originalDetail"><summary>当时的原话和思路</summary><div id="originalText"></div></details>
           <label for="cause">当时的假设或误区</label><textarea id="cause" rows="2" maxlength="800"></textarea>
           <label for="proof">我用什么证据核对</label><textarea id="proof" rows="2" maxlength="800"></textarea>
           <label for="fix">现在我会怎么解释</label><textarea id="fix" rows="3" maxlength="1200"></textarea>
           <label class="check"><input type="checkbox" id="confirmed">我已核对并确认这条错因</label>
+          <button id="pin" class="wide">记下这条，继续复盘</button>
+          <details id="pins" hidden><summary id="pinsLabel"></summary><div id="findings"></div></details>
           <button id="finish" class="wide">保存复盘，结束本次面试</button>
         </div>
       </aside>

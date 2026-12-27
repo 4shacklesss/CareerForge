@@ -129,6 +129,7 @@ const CoachCore=(()=>{
   const blank=()=>({version:1,current:0,sessions:[]});
   function begin(code,digest,level,job,at=Date.now()){
     return {at,path:code.path,start:code.start,end:code.end,digest,level,related:null,angle:"flow",claim:"",
+      selected:-1,findings:[],
       job:job?.key||"",area:job?.area||"",date:job?.date||"",turns:[],
       draft:"",thought:"",did:"",cause:"",fix:"",proof:"",confirmed:false};
   }
@@ -140,7 +141,23 @@ const CoachCore=(()=>{
       s.draft=s.thought=s.did="";
     }
     s.turns.push(turn);
+    if((kind==="student"||kind==="lab")&&s.selected<0)s.selected=s.turns.length-1;
     return turn;
+  }
+  const eligible=t=>t?.kind==="student"||t?.kind==="lab";
+  function complete(s){
+    return eligible(s.turns[s.selected])&&["cause","proof","fix"].every(k=>
+      validText(s[k],caps[k])&&s[k].trim());
+  }
+  function pin(s){
+    if(!s.confirmed||!complete(s))throw Error("先选择一条原话或预测，核实依据，再确认错因。");
+    const {selected,cause,proof,fix}=s;
+    if(s.findings.some(f=>f.selected===selected&&f.cause===cause&&f.fix===fix&&f.proof===proof)){
+      throw Error("这条错因已经保存。");
+    }
+    s.findings.push({selected,cause,proof,fix});
+    s.confirmed=false;s.cause=s.proof=s.fix="";
+    s.selected=s.turns.findLastIndex(eligible);
   }
   function questionInfo(s,index){
     const prior=s.turns.slice(0,index);
@@ -221,7 +238,7 @@ const CoachCore=(()=>{
     Object.keys(x).sort().join(" ")===keys.split(" ").sort().join(" ");
   const level=x=>Number.isInteger(x)&&x>=1&&x<=5;
   function validSession(s){
-    if(!exact(s,"at path start end digest level job area date turns draft thought did cause fix proof confirmed related angle claim")||
+    if(!exact(s,"at path start end digest level job area date turns draft thought did cause fix proof confirmed related angle claim selected findings")||
       !Number.isSafeInteger(s.at)||s.at<=0||s.at>8640000000000000||!allowed(s.path)||!level(s.level)||
       !Number.isInteger(s.start)||s.start<1||s.start>500000||!Number.isInteger(s.end)||s.end<s.start||s.end-s.start>=48||
       !validText(s.digest,64)||!/^[a-f0-9]{64}$/.test(s.digest)||
@@ -229,7 +246,10 @@ const CoachCore=(()=>{
       typeof s.angle!=="string"||!Object.hasOwn(angles,s.angle)||
       (s.job?!Object.hasOwn(jobs,s.area)||!/^\d{4}-\d\d-\d\d$/.test(s.date):s.area!==""||s.date!=="")||
       !Object.entries(caps).every(([k,n])=>validText(s[k],n))||!Array.isArray(s.turns)||
-      typeof s.confirmed!=="boolean"||(s.confirmed&&(!s.cause.trim()||!s.fix.trim()||!s.proof.trim())))return false;
+      !Number.isInteger(s.selected)||(s.selected!==-1&&!eligible(s.turns[s.selected]))||
+      !Array.isArray(s.findings)||!s.findings.every(f=>exact(f,"selected cause proof fix")&&
+        Number.isInteger(f.selected)&&complete({...f,turns:s.turns}))||
+      typeof s.confirmed!=="boolean"||(s.confirmed&&!complete(s)))return false;
     const b=s.related;
     if(b!==null&&(!exact(b,"path start end digest")||!allowed(b.path)||!Number.isInteger(b.start)||b.start<1||
        b.start>500000||!Number.isInteger(b.end)||b.end<b.start||b.end-b.start>=14||
@@ -247,7 +267,13 @@ const CoachCore=(()=>{
     const book=JSON.parse(raw);
     if(book?.version===1&&Array.isArray(book.sessions)){
       for(const s of book.sessions){
-        if(!Object.hasOwn(s,"related"))Object.assign(s,{related:null,angle:"flow",claim:""});
+        if(!Object.hasOwn(s,"related")&&!Object.hasOwn(s,"angle")&&!Object.hasOwn(s,"claim")){
+          Object.assign(s,{related:null,angle:"flow",claim:""});
+        }
+        if(!Object.hasOwn(s,"selected")&&!Object.hasOwn(s,"findings")&&Array.isArray(s.turns)){
+          s.selected=s.turns.findIndex(eligible);s.findings=[];
+          if(s.selected===-1&&s.confirmed===true)s.confirmed=false;
+        }
       }
     }
     if(!exact(book,"version current sessions")||book.version!==1||!Array.isArray(book.sessions)||
@@ -270,6 +296,6 @@ const CoachCore=(()=>{
     }};
   }
   return {key,levels,labels,jobs,angles,caps,allowed,safeCode,read,symbols,excerpt,indexFiles,links,fingerprint,begin,
-          record,questionInfo,history,request,restore,notebook,control,transfer};
+          record,questionInfo,history,request,restore,notebook,control,transfer,eligible,complete,pin};
 })();
 if(typeof module!=="undefined")module.exports=CoachCore;
