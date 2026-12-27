@@ -376,7 +376,7 @@ const Forge = (() => {
       related:new Set(jobs.filter(j=>j.related?.length&&!j.missing).map(j=>j.key))
     };
   }
-  function breakdown(jobs,state,report){
+  function breakdown(jobs,state,report,now=Date.now()){
     // Account for each snapshot row once. An applied role can also be missing.
     const visible=[],companies=new Set();
     let handled=0,hidden=0;
@@ -394,7 +394,20 @@ const Forge = (() => {
     const after=new Set(jobs.filter(j=>(groups.new.has(j.key)||groups.baseline.has(j.key))&&
       precise(j.first)>end).map(j=>j.key));
     const subset=keys=>({keys,count:visible.filter(j=>keys.has(j.key)).length});
-    return {visible:visible.length,companies:companies.size,handled,hidden,
+    // Partition existing-board discoveries only, independent of their posting
+    // date. A successful check must be evidenced, never guessed by day or time.
+    const sources={batch:new Set(),review:new Set(),replay:new Set(),unverified:new Set()};
+    const captured=new Set(report?.captured),records=new Map(jobs.map(j=>[j.key,j]));
+    for(const key of groups.new){
+      const kind=records.get(key)?.intakeProof?.kind;
+      if(kind==="review"||kind==="replay")sources[kind].add(key);
+      else if(captured.has(key))sources.batch.add(key);
+      else sources.unverified.add(key);
+    }
+    const origin=Object.fromEntries(Object.entries(sources).map(([k,v])=>[k,subset(v)]));
+    const posted=Object.fromEntries(["week","month","unknown"].map(publishedMode=>
+      [publishedMode,visible.filter(j=>meetsConditions(j,{publishedMode},now)).length]));
+    return {visible:visible.length,companies:companies.size,handled,hidden,origin,posted,
       new:subset(groups.new),baseline:subset(groups.baseline),after:subset(after),
       sponsor:visible.filter(j=>j.visaQuote&&!j.changed).length};
   }

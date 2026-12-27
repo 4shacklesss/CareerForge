@@ -118,8 +118,19 @@ def reports(db):
     days=db.execute("SELECT DISTINCT day FROM runs ORDER BY day DESC LIMIT 14").fetchall()
     for (day,) in days:
         summary=recovery.batch(db,day)
+        # A day can include full runs, retries and out-of-band imports. The
+        # refresh transaction stamps a successful board and its events with
+        # the same start time. A mere timestamp inside a run is not proof.
+        checked=set(db.execute("""
+            SELECT c.board,r.started FROM checks c JOIN runs r ON c.run=r.id
+            WHERE r.day=? AND c.error IS NULL""",(day,)))
         events=defaultdict(list)
-        for b,pid,kind in db.execute("SELECT board,post,kind FROM events WHERE day=? ORDER BY observed DESC",(day,)):
-            events[kind].append(f"{b}:{pid}")
-        items.append(dict(summary,events=dict(events)))
+        captured=[]
+        for b,pid,kind,observed in db.execute("""
+                SELECT board,post,kind,observed FROM events WHERE day=? ORDER BY observed DESC""",(day,)):
+            key=f"{b}:{pid}"
+            events[kind].append(key)
+            if kind=="new" and (b,observed) in checked:
+                captured.append(key)
+        items.append(dict(summary,events=dict(events),captured=captured))
     return items

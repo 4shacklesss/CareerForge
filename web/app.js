@@ -105,6 +105,11 @@
   }
 
   const labels={new:"新增发现",updated:"内容更新",returned:"重新出现",missing:"暂未列出",withdrawn:"来源下架",baseline:"首次接入",related:"当前疑似重复"};
+  const origins={batch:"当天同步",review:"单独复核",replay:"修复后补收",unverified:"收录方式待核"};
+  function intakeNote(job){
+    const proof=job.intakeProof;
+    return proof&&(proof.kind==="review"||proof.kind==="replay")?"V"+proof.version+" · "+origins[proof.kind]:"";
+  }
   const hints={
     new:"已有来源中新发现的岗位，发布日期以官网为准。",
     updated:"岗位标题、地点或描述有变化，打开官网核对最新条件。",
@@ -322,8 +327,14 @@
       "选择上方数字查看记录。首次接入单列，同编号重复返回已合并 "+daily.duplicates+" 条。";
     const warning=drops.length?"以下来源返回的职位数骤降，本轮暂停判断缺失和下架。"+
       drops.map(([b,v])=>(boards[b]||b)+"（"+v.before+" → "+v.now+"）").join("、")+"。 ":"";
+    let sourceNote="";
+    if(segment==="new"){
+      const parts=Forge.breakdown(jobs,state,daily).origin;
+      const numbers=Object.entries(parts).filter(([,v])=>v.keys.size).map(([k,v])=>origins[k]+" "+v.keys.size);
+      if(numbers.length)sourceNote=numbers.join(" · ")+"。";
+    }
     $("explain").textContent=warning+(!daily.end?"本轮仅统计已提交的公司，其余来源可能尚无数据。 ":
-      previous?"所选日期的历史记录。 ":"")+m;
+      previous?"所选日期的历史记录。 ":"")+sourceNote+m;
     $("alljobs").hidden=!segment&&!f.intake;
   }
   function jump(target,markVisit=true){
@@ -531,7 +542,8 @@
       if(f.publishedMode||["published","time"].includes(f.order)||segment==="new"||f.intake){
         const pub=Forge.publication(j,now);
         factsForRow.unshift([pub?.text||"发布日待核",!pub?.known]);
-        if(f.order==="time"||segment==="new"||f.intake)factsForRow.unshift(["首次发现 "+date(j.first),false]);
+        if(f.order==="time"||segment==="new"||f.intake)factsForRow.unshift(
+          [(intakeNote(j)?intakeNote(j)+" · 采集 ":"首次发现 ")+date(j.first),false]);
       }
       const track=f.area&&Forge.selectedArea(j,f.area);
       if(track)factsForRow.unshift([Forge.areaNames[track.area]+" · "+Forge.areaKinds[track.kind],track.kind==="option"]);
@@ -917,6 +929,7 @@
     detailClock.push(()=>{published.textContent=Forge.publication(j)?.text||"发布日待核";});
     stamps.append(published,el("span","","首次发现 "+date(j.first)),el("span","","最近见到 "+date(j.last)));
     panel.append(stamps);
+    if(intakeNote(j))panel.append(el("small","discoveryTag",intakeNote(j)+"。首次发现沿用当时的招聘板采集时间，发布日期请看招聘方字段。"));
     if(j.levelEvidence?.source==="metadata"){
       const proof=j.levelEvidence;
       panel.append(el("p",Forge.contractReview(j)?"verifyFact":"place",
@@ -1131,7 +1144,17 @@
       const cell=el("div","");
       cell.append(el("small","",name),el("strong","",n));totals.append(cell);
     }
-    box.append(overview,totals,note("已处理包括待投、已投和暂缓。其余记录中，受限、要求研究生学历或暂未列出的岗位默认隐藏。"),
+    box.append(overview,totals,note("已处理包括待投、已投和暂缓。受限、要求研究生学历或暂未列出的岗位默认隐藏。"),
+      title("招聘方最近发布了哪些？"));
+    const dates=el("div","numbersDates");
+    for(const [key,name] of [["week","近 7 天"],["month","近 30 天"],["unknown","发布日待核"]]){
+      const open=btn(name+" · "+tally.posted[key],"",()=>go(()=>{
+        f.publishedMode=$("publishedMode").value=key;
+        f.order=$("order").value=key==="unknown"?"time":"published";
+      }));
+      open.disabled=!tally.posted[key];dates.append(open);
+    }
+    box.append(dates,note("按本机今天往前数，30 天包含近 7 天。招聘板有时给出最近一次发布日，可能是重发。这里查全部待看的默认岗位。"),
       title("从哪里找岗位？"),
       note("项目自带 "+base+" 个公开招聘板，后续发现并验证 "+found+" 个，自选并验证 "+passed+" 个。有的公司有多个招聘板，也有公司暂时没有合适的岗位。"));
     if(daily)box.append(title(daily.day+" 的日报"),
@@ -1152,7 +1175,19 @@
       });
     }
     if(daily){
-      intake("new","新增发现","这天才从已有招聘板找到的职位。可能早已发布，也可能是修复漏报后才找到的。");
+      intake("new","新增发现","从已有招聘板首次收录。按采集日归档，可能早已发布。");
+      if(tally.new.keys.size){
+        const parts=el("div","numbersParts");
+        parts.append(note("这 "+tally.new.keys.size+" 条从哪里来？右侧只看尚未处理的默认岗位。"));
+        for(const [key,{keys,count}] of Object.entries(tally.origin)){
+          if(!keys.size)continue;
+          const name=origins[key],line=el("div","line");
+          const open=btn("查看 "+count+" 条","",()=>go(()=>{f.intake={keys,name:daily.day+" · "+name};}));
+          open.disabled=!count;open.setAttribute("aria-label",name+"，查看 "+count+" 条");
+          line.append(el("span","",name+" · "+keys.size),open);parts.append(line);
+        }
+        box.append(parts);
+      }
       intake("baseline","首次接入","新招聘板第一次接入时已有的职位。和新增发现分开统计。");
       if(tally.after.keys.size)intake("after","日报后补收","上面两组中，在本批结束后才收录的部分，不要重复相加。");
     }

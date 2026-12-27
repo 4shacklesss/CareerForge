@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 
 from . import (__version__, board_fields, changes, closing, conditions, directory, education, eligibility, reader,
-               duties, experience, lab, levels, records, technical, tracks, watchlist, worksites)
+               duties, experience, intake, lab, levels, records, technical, tracks, watchlist, worksites)
 from .feeds import SITES, EMPLOYERS, PLATFORMS, fetch, validate, job_url, publication_day
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -369,11 +369,14 @@ def snapshot(db, directory_enabled=True):
     discovery=directory.summary(db,directory_enabled)
     automatic=set(discovery["tracked"])-custom.keys()
     withdrawn={(b,p):t for b,p,t in db.execute("SELECT board,post,withdrawn FROM observations WHERE withdrawn IS NOT NULL")}
+    audited=intake.proof(ROOT/"docs/intake-audit.json")
     for b,pid,payload,first,last,missing in db.execute("SELECT * FROM listings ORDER BY rowid"):
         record = json.loads(payload)
         record.pop("fieldsChecked",None)
         record.update(key=f"{b}:{pid}",company=sites[b][2],first=first,last=last,missing=missing,
                       source=PLATFORMS[sites[b][0]],url=job_url(b,pid,sites),withdrawn=withdrawn.get((b,str(pid))))
+        if (record["key"],first) in audited:
+            record["intakeProof"]=audited[record["key"],first]
         if record.get("changed"):
             for field in ("ruleLimit","experienceQuote","roleQuote","roleOption","poolQuote","noSponsorQuote","visaCaution",
                           "visaConflict","dateConflict","technical","areaEvidence","locationEvidence","levelEvidence","deadline","degree","boardPay",*conditions.FIELDS):
